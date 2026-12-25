@@ -5,7 +5,7 @@ import {request, readNotice} from '/static/work.js';
 import {India, PLACES} from '/static/india.js';
 import {desk} from '/static/desk.js';
 
-const FIRST = ['hi-IN', 'bn-IN', 'mr-IN', 'te-IN', 'ta-IN', 'gu-IN', 'ur-IN', 'kn-IN', 'od-IN', 'ml-IN', 'pa-IN', 'as-IN'], BARS = 36, calm = matchMedia('(prefers-reduced-motion: reduce)');
+const FIRST = ['hi-IN', 'en-IN', 'bn-IN', 'mr-IN', 'te-IN', 'ta-IN', 'gu-IN', 'ur-IN', 'kn-IN', 'od-IN', 'ml-IN', 'pa-IN', 'as-IN'], BARS = 36, calm = matchMedia('(prefers-reduced-motion: reduce)');
 let sky, ear = null, busy = false, shows = [], turn = 0, timer = 0, box, bars, levels = Array(BARS).fill(0), stopped = false;
 
 export function talk(open) {
@@ -24,7 +24,7 @@ export function talk(open) {
   bars = [...box.querySelectorAll('.bars s')]; box.open = open;
   if (!S.setup.online) $('.mic b', box).textContent = t('type');
   queueMicrotask(() => {
-    const land = $('.land', box); if (!sky) { sky = new India(land, $('.sunmark') ?? document.body.appendChild(h('i.sunmark')), PLACES[S.lang] ?? 1); } else { land.replaceWith(sky.box); if (S.picked) sky.go(PLACES[S.lang] ?? 1); }
+    const land = $('.land', box); if (!sky) sky = new India(land, PLACES[S.lang] ?? 1); else { land.replaceWith(sky.box); sky.wake(); if (S.picked) sky.go(PLACES[S.lang] ?? 1); }
     if (!shows.length) fetch('/static/examples.json').then(r => r.json()).then(x => { shows = x; begin(); }).catch(() => heads()); else begin();
   });
   return box;

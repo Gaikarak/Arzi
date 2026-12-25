@@ -26,3 +26,28 @@ def test_output_never_echoes_ids():
 
 def test_citations_must_be_official():
     assert allowed_citations(["https://evil.example", "https://a.gov.in/x"], ["https://a.gov.in/x"]) == ["https://a.gov.in/x"]
+
+
+def test_an_aadhaar_number_said_in_words_is_removed_too():
+    for text in ["मेरा आधार नंबर दो तीन चार पाँच छह सात आठ नौ शून्य एक दो चार है", "my Aadhaar is two three four five, six seven eight nine, zero one two four",
+                 "என் ஆதார் எண் இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பூஜ்யம் ஒன்று இரண்டு நான்கு", "আমার আধার নম্বর দুই তিন চার পাঁচ ছয় সাত আট নয় শূন্য এক দুই চার",
+                 "دو تین چار پانچ چھ سات آٹھ نو صفر ایک دو چار", "two three four five 6789 zero one two four", "मेरा आधार दो तीन चार पांच छः सात आठ नौ शून्य एक"]:
+        g = check_input(text)
+        assert g.removed_ids == ["aadhaar"] and g.text.count("[removed]") == 1, text
+        assert not any(w in g.text for w in ("सात", "seven", "ஏழு", "সাত", "سات", "6789")), g.text
+    assert check_input("मेरा आधार नंबर दो तीन चार पाँच छह सात आठ नौ शून्य एक दो चार है").text == "मेरा आधार नंबर [removed] है"
+
+
+def test_every_language_has_its_ten_digits():
+    from app.guardrails import DIGIT_WORDS
+    from app.lang import LANGS
+    assert set(DIGIT_WORDS) == set(LANGS)
+    for lang, words in DIGIT_WORDS.items():
+        d = [w.split("/")[0] for w in words.split()]
+        assert len(d) == 10, lang
+        assert check_input(" ".join(d + d[:2])).removed_ids == ["aadhaar"], lang
+
+
+def test_other_numbers_in_words_stay():
+    for text in ["मेरा फोन नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है", "एक दो दिन में तीन लोग आए", "my Aadhaar card came in one or two days", "मेरा पता है 12 गांधी स्ट्रीट"]:
+        assert check_input(text).removed_ids == [], text

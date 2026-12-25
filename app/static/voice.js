@@ -23,7 +23,7 @@ export class Ear {
       const m = JSON.parse(e.data);
       if (m.type === 'ready') { this.ready = true; for (const p of this.waiting.splice(0)) ws.send(p); if (this.ending) ws.send('end'); }
       else if (m.type === 'partial' && m.text) this.words(this.heard = m.text);
-      else if (m.type === 'final') { this.heard = m.text || this.heard; this.final?.(this.heard); this.over = true; }
+      else if (m.type === 'final') { this.words(this.heard = m.text || this.heard); this.final?.(this.heard); this.over = true; }
       else if (m.type === 'off') { this.ws = null; this.final?.(''); }
     };
     ws.onclose = ws.onerror = () => { if (!this.over) { this.ws = null; this.final?.(''); } };

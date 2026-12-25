@@ -69,26 +69,16 @@ def test_marathi_can_be_printed_when_output_is_not_utf8():
     assert r.returncode == 0, r.stderr.decode(errors="replace")[-300:]
 
 
-def test_each_line_is_drawn_centred_on_its_own(monkeypatch, tmp_path):
-    """One drawtext per line: lines are centred, and a Devanagari line is shaped as Devanagari."""
+def test_each_caption_stands_until_the_next_one():
     import stitch
-    monkeypatch.setattr(stitch, "WORK", tmp_path)
-    f = stitch.text_filter("अर्जी\nBuilt on Sarvam AI", "title", 40, 360, "")
-    assert f.count("drawtext=") == 2 and f.count("x=(w-text_w)/2") == 2
-    assert [p.read_bytes().decode("utf-8") for p in sorted(tmp_path.glob("title_*.txt"))] == ["अर्जी", "Built on Sarvam AI"]
+    assert stitch.captions([(10.5, "a"), (12.0, "b")], 10.0, 15.0) == [("", .5), ("a", 1.5), ("b", 3.0)]
 
 
-def test_title_and_captions_fit_the_frame():
-    cfg = common.scenes()
-    for line in "\n".join([cfg["title"], cfg["end"]]).splitlines():
-        assert len(line) <= 55, line
-    assert all(len(s["caption"]) <= 80 for s in cfg["scenes"])
-
-
-def test_end_card_names_document_ai_only_when_the_photo_scene_was_filmed():
+def test_the_end_card_says_who_made_it():
     import stitch
-    cfg = common.scenes()
-    speech = [{"id": s["id"]} for s in cfg["scenes"] if s["kind"] == "speech"]
-    photo = [{"id": s["id"]} for s in cfg["scenes"] if s["kind"] == "photo"]
-    assert "Document AI" in stitch.end_text(cfg, speech + photo)
-    assert stitch.end_text(cfg, speech) == "Saaras · Sarvam 105B · Bulbul\ngithub.com/Gaikarak/Arzi"
+    card = stitch.end_card(common.scenes())
+    assert "Designed and developed by AK" in card and "github.com/Gaikarak/Arzi" in card
+
+
+def test_the_narrator_is_not_shown_as_a_person_speaking():
+    assert all(("caption" in x) == (x["kind"] == "speech") for x in common.scenes()["scenes"])

@@ -1,4 +1,4 @@
-"""Step 1: make sure every spoken scene has a request clip in demo/audio/NN.wav.
+"""Step 1: make sure every spoken line, the narrator's too, has a clip in demo/audio/NN.wav.
 
 If you recorded your own voice (best), put it there as NN.wav (16-bit PCM WAV) and this step keeps it.
 Otherwise it asks Bulbul to voice the line, and the video says so in a caption.
@@ -26,8 +26,6 @@ def main() -> None:
     made = json.loads(made_path.read_text(encoding="utf-8")) if made_path.exists() else {}
     voiced = {}
     for sc_ in scenes()["scenes"]:
-        if sc_["kind"] != "speech":
-            continue
         path = AUDIO / f"{sc_['id']}.wav"
         if path.exists() and made.get(sc_["id"]) == _sha(path.read_bytes()):
             voiced[sc_["id"]] = "bulbul"
@@ -48,7 +46,7 @@ def main() -> None:
     (DEMO / "work").mkdir(exist_ok=True)
     (DEMO / "work" / "voiced.json").write_text(json.dumps(voiced, indent=2), encoding="utf-8")
     # Lines to read aloud if you'd rather record your own voice
-    lines = "\n".join(f"{x['id']}.wav ({x['lang']}): {x['text']}" for x in scenes()["scenes"] if x["kind"] == "speech")
+    lines = "\n".join(f"{x['id']}.wav ({x['lang']}): {x['text']}" for x in scenes()["scenes"])
     (DEMO / "lines.md").write_text("# Lines to record (save as demo/audio/NN.wav)\n\n" + lines + "\n", encoding="utf-8")
 
 

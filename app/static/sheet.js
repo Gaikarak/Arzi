@@ -142,7 +142,7 @@ function bar(c) {
   const put = async f => { b.classList.add('busy'); await request('/api/ask', {...f, case: id}, {}); };
   const text = h('input', {type: 'text', placeholder: hint, 'aria-label': hint, maxlength: 1000}), bars = Array.from({length: 24}, () => h('s')), b = h('form.bar', {onsubmit: e => { e.preventDefault(); const v = text.value.trim(); if (v) { text.value = ''; put({text: v}); } }},
     S.setup.online && h('button.mic', {type: 'button', 'aria-label': t('press'), onclick: async () => {
-      if (ear) { const m = ear; ear = null; b.classList.remove('hearing'); b.classList.add('busy'); const got = await m.close(); return put(got.text ? {text: got.text} : {audio: [got.blob, got.name]}); }
+      if (ear) { const m = ear; ear = null; b.classList.remove('hearing'); b.classList.add('busy'); const got = await m.close(); text.value = got.text ?? ''; return put(got.text ? {text: got.text} : {audio: [got.blob, got.name]}); }
       quiet(); const m = new Ear({level: v => bars.forEach((x, k) => { x.style.transform = `scaleY(${.12 + Math.min(1, v * 7) * Math.abs(Math.sin(k * 1.7 + performance.now() / 160))})`; }), words: x => { text.value = x; }, quiet: () => ear && $('.mic', b).click()});
       try { await m.open(S.lang); ear = m; b.classList.add('hearing'); text.value = ''; } catch { m.off(); toast(t('e_mic'), true); text.focus(); }
     }}, icon('mic')), text, h('span.bars', {'aria-hidden': 'true'}, ...bars), h('em', {}, icon('shield'), t('no_ids')), h('button.go', {type: 'submit', 'aria-label': t('send')}, icon('check')));

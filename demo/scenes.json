@@ -1,17 +1,24 @@
 {
-  "title": "अर्जी\nArzi: government paperwork by voice\nIn Marathi and Hindi. Built on Sarvam AI.",
-  "end": "Saaras · Sarvam 105B · Bulbul · Document AI\ngithub.com/Gaikarak/Arzi",
+  "title": "Government paperwork, in your own language",
+  "promise": "Say it in your language. Submit it in the office's.",
+  "credit": "Designed and developed by AK",
+  "code": "github.com/Gaikarak/Arzi",
   "scenes": [
-    {"id": "01", "kind": "speech", "lang": "mr-IN",
-     "text": "मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे, आम्ही पुण्याला शिफ्ट झालो.",
-     "caption": "Voter ID address change, asked in Marathi", "show_draft": true},
-    {"id": "02", "kind": "speech", "lang": "hi-IN",
-     "text": "पैन कार्ड में जन्मतिथि गलत है, सुधार कैसे करूं?",
-     "caption": "PAN correction, asked in Hindi", "show_draft": false},
-    {"id": "03", "kind": "speech", "lang": "mr-IN",
-     "text": "माझा आधार नंबर 1234 5678 9012 आहे, आजीसाठी आयुष्मान कार्ड हवे आहे.",
-     "caption": "Arzi removes the Aadhaar number and never asks for it", "show_draft": false},
-    {"id": "04", "kind": "photo", "lang": "mr-IN", "image": "notice.jpg",
-     "caption": "A photo of a notice, read by Sarvam Vision (Document AI)", "show_draft": false}
+    {"id": "n0", "kind": "narration", "lang": "en-IN", "text": "Many people in India put off government paperwork, because the office works in a language they cannot write. This is Arzi."},
+    {"id": "n1", "kind": "narration", "lang": "en-IN", "text": "Anil speaks Hindi, and lives in Tamil Nadu. He just says what is wrong."},
+    {"id": "01", "kind": "speech", "lang": "hi-IN", "text": "मेरा नाम अनिल है। हमारे मोहल्ले में तीन महीने से कचरा नहीं उठाया गया है। मुझे शिकायत करनी है।", "caption": "In Hindi: “My name is Anil. Garbage hasn't been collected in our area for three months. I want to complain.”"},
+    {"id": "n2", "kind": "narration", "lang": "en-IN", "text": "The complaint is ready in Tamil, for the office, and in Hindi, for him. Every line is tied to its twin, and nothing is written that he did not say."},
+    {"id": "02", "kind": "speech", "lang": "hi-IN", "text": "मेरा पता है, बारह गांधी स्ट्रीट, अड्यार, चेन्नई। और मेरा आधार नंबर 2345 6789 0124 है।", "caption": "In Hindi: “My address is 12 Gandhi Street, Adyar, Chennai. And my Aadhaar number is…”"},
+    {"id": "n3", "kind": "narration", "lang": "en-IN", "text": "The address goes into both copies. The Aadhaar number does not: Arzi removes it before any language model sees it."},
+    {"id": "n4", "kind": "narration", "lang": "en-IN", "text": "And it reads the Tamil copy aloud."},
+    {"id": "n5", "kind": "narration", "lang": "en-IN", "text": "He can ask to be reminded, by voice."},
+    {"id": "03", "kind": "speech", "lang": "hi-IN", "text": "कल सुबह दस बजे", "caption": "In Hindi: “Tomorrow morning at ten.”"},
+    {"id": "n6", "kind": "narration", "lang": "en-IN", "text": "After he submits it, Arzi keeps the office's clock. Here, it was sent thirty days ago. The office had twenty one."},
+    {"id": "n7", "kind": "narration", "lang": "en-IN", "text": "So the next letter is already written, in both languages."},
+    {"id": "n8", "kind": "narration", "lang": "en-IN", "text": "Got a notice you cannot read? Take a photo. This one is a sample."},
+    {"id": "n9", "kind": "narration", "lang": "en-IN", "text": "Arzi says who sent it, what it is about, and the last day to answer. Then it writes the reply."},
+    {"id": "n10", "kind": "narration", "lang": "en-IN", "text": "Arzi works in twenty two Indian languages, and in English, from the Himalaya to Kerala."},
+    {"id": "n11", "kind": "narration", "lang": "en-IN", "text": "There is a laptop app too. One shortcut opens it from anywhere, and it reminds you even when its window is closed."},
+    {"id": "n12", "kind": "narration", "lang": "en-IN", "text": "Arzi. Say it in your language. Submit it in the office's."}
   ]
 }

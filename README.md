@@ -70,6 +70,7 @@ These are small sets written for this project, not an independent benchmark.
 - Voter ID, PAN, Ayushman card, information requests (RTI), complaints and bank complaints apply across India. Ration card, income and domicile certificates follow Maharashtra's rules only.
 - The app's words and legal sentences in most languages were written with AI help, and some by machine translation; those are marked in the app. Native speakers have not checked them all yet.
 - Bulbul speaks 11 of the 23 languages; the others are shown as text.
+- An Aadhaar number is recognised in digits, or read out digit by digit in any of the languages. Read out in pairs ("twenty-three forty-five") it can be missed.
 
 ## Run it
 
@@ -104,5 +105,6 @@ desktop/      the laptop app (Electron)
 eval/         the measurements above
 samvaad/      instructions for the Sahayak Line's agent
 demo/         makes the demo video
+art/          the four landscapes, modelled in code for Blender
 tests/        offline tests
 ```

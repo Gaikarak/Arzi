@@ -110,9 +110,25 @@ def test_a_reminder_rings_on_any_calendar():
 
 
 def test_a_spoken_time_becomes_a_date(monkeypatch):
-    now = datetime(2026, 12, 25, 18, 0, tzinfo=clock.IST)
-    def says(at):
-        monkeypatch.setattr(sc, "chat", lambda *a, **k: SimpleNamespace(content=json.dumps({"at": at})))
-        return clock.when("उद्या सकाळी दहा वाजता", now, ON)
-    assert says("2026-12-26T10:00").isoformat() == "2026-12-26T10:00:00+05:30"
-    assert says("2026-12-20T10:00") is None and says("2031-01-01T10:00") is None and says("") is None and says("soon") is None
+    now = datetime(2026, 12, 25, 18, 0, tzinfo=clock.IST)      # a Friday
+    def says(*answers):
+        left = [json.dumps({"day": d, "time": t}) for d, t in answers]
+        monkeypatch.setattr(sc, "chat", lambda *a, **k: SimpleNamespace(content=left.pop(0) if left else "{}"))
+        at = clock.when("उद्या सकाळी दहा वाजता", now, ON)
+        return at and at.isoformat()[:16]
+    assert says(("tomorrow", "10:00")) == "2026-12-26T10:00"
+    assert says(("day after tomorrow", "evening")) == "2026-12-27T18:00"
+    assert says(("Monday", "")) == "2026-12-28T10:00"
+    assert says(("friday", "9:30")) == "2027-01-01T09:30"
+    assert says(("5 January", "")) == "2027-01-05T10:00"
+    assert says(("in 2 hours", "")) == "2026-12-25T20:00"
+    assert says(("in 3 days", "morning")) == "2026-12-28T09:00"
+    assert says(("", "20:15")) == "2026-12-25T20:15" and says(("", "07:00")) == "2026-12-26T07:00"
+    assert says(("today", "10:00")) is None and says(("", "")) is None and says(("soon", "")) is None
+    assert says(("tomorrow", "25:00")) is None and says(("31 february", "")) is None and says(("in 90 days", "")) is None
+
+
+def test_a_time_the_model_missed_is_asked_for_once_more(monkeypatch):
+    now, answers = datetime(2026, 12, 25, 18, 0, tzinfo=clock.IST), ['{"day": "", "time": ""}', '{"day": "tomorrow", "time": "10:00"}']
+    monkeypatch.setattr(sc, "chat", lambda *a, **k: SimpleNamespace(content=answers.pop(0)))
+    assert clock.when("दो घंटे बाद", now, ON).day == 26

@@ -89,3 +89,52 @@ def test_a_reminder_rings_once_at_its_time_and_opens_its_paperwork(browser, site
     page.wait_for_timeout(4800)
     assert page.evaluate("rang") == [], "it must not ring again"
     ctx.close()
+
+
+def test_english_stands_in_the_first_row_of_languages_and_the_row_fits(browser, site):
+    for wide in (1000, 1241, 1366, 1920):
+        page = browser.new_page(viewport={"width": wide, "height": 768}, reduced_motion="reduce")
+        page.goto(site)
+        page.wait_for_selector(".langs button", timeout=8000)
+        assert page.is_visible(".langs [lang=en-IN]"), wide
+        assert page.evaluate("(() => { const r = document.querySelector('.langs'); return r.scrollWidth <= r.clientWidth; })()"), wide
+        page.close()
+
+
+def test_the_land_behind_the_first_page_plays_and_follows_the_language(browser, site):
+    page = browser.new_page(viewport={"width": 1366, "height": 768})
+    page.goto(site)
+    page.wait_for_selector(".land video", timeout=8000)
+    page.wait_for_timeout(1500)
+    assert page.evaluate("document.querySelector('.land video').currentTime") > .3
+    page.click(".langs [lang=ta-IN]")
+    page.wait_for_timeout(2600)
+    assert page.evaluate("[...document.querySelectorAll('.land video')].map(v => v.getAttribute('src'))") == ["/static/land-3.mp4"], "the old place is taken away"
+    page.goto(site + "/#/work")
+    page.wait_for_timeout(300)
+    page.goto(site + "/#/")
+    page.wait_for_timeout(900)
+    assert not page.evaluate("document.querySelector('.land video').paused"), "it goes on when they come back"
+    page.close()
+
+
+def test_with_reduced_motion_the_land_is_a_still_picture(browser, site):
+    page = browser.new_page(reduced_motion="reduce")
+    page.goto(site)
+    page.wait_for_selector(".langs button", timeout=8000)
+    page.wait_for_timeout(400)
+    assert page.locator(".land video").count() == 0 and "land-" in page.evaluate("getComputedStyle(document.querySelector('.land .view')).backgroundImage")
+    page.close()
+
+
+def test_an_id_number_does_not_stay_on_the_screen_after_it_was_spoken(browser, site):
+    page = browser.new_page()
+    page.goto(site)
+    seen = page.evaluate("""async () => {
+        const {Ear} = await import('/static/voice.js'), seen = [];
+        window.WebSocket = class { constructor() { window.sock = this; } send() {} };
+        const ear = new Ear({words: x => seen.push(x)}); ear.live('hi-IN');
+        for (const m of [{type: 'ready'}, {type: 'partial', text: 'आधार 2345 6789 01'}, {type: 'final', text: 'आधार [removed]'}]) window.sock.onmessage({data: JSON.stringify(m)});
+        return seen; }""")
+    page.close()
+    assert seen[-1] == "आधार [removed]"

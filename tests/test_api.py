@@ -157,12 +157,12 @@ def test_a_reply_that_settles_it_closes_the_case(web, online):
 
 def test_a_reminder_for_a_step_rings_on_the_phone(web, online):
     cid = ask(web)["case"]["case"]["id"]
-    online["json"]["when"] = {"at": __import__("datetime").datetime.now().replace(microsecond=0).isoformat()[:10] + "T23:59"}
+    online["json"]["when"] = {"day": "tomorrow", "time": "10:00"}
     r = web.post(f"/api/cases/{cid}/plan", data={"text": "tonight", "step": 0})
     assert r.status_code == 200 and r.json()["steps"][0]["at"].endswith("+05:30")
     ics = web.get(f"/api/cases/{cid}/reminder.ics")
     assert ics.headers["content-type"].startswith("text/calendar") and "BEGIN:VALARM" in ics.text and "Fill Form 8" in ics.text
-    online["json"]["when"] = {"at": ""}
+    online["json"]["when"] = {"day": "", "time": ""}
     assert web.post(f"/api/cases/{cid}/plan", data={"text": "hm", "step": 0}).status_code == 422
 
 

@@ -1,6 +1,6 @@
 # Arzi demo video, in one command
 
-Every answer in the video is a real call to Sarvam (Saaras, Sarvam 105B, Bulbul, Document AI) made by the running app. Nothing is edited in.
+One real take of the running app. Every answer in it is a live call to Sarvam (Saaras, Sarvam 105B, Prism, Translate, Bulbul, Document AI). The narrator and the person speaking are Bulbul voices, the notice is a sample and says so, and the laptop app at the end is shown in still pictures.
 
 ## Once
 ```
@@ -10,16 +10,16 @@ winget install Gyan.FFmpeg        # then open a new terminal
 ```
 Your `SARVAM_API_KEY` must be in `.env` (the app's own config).
 
-## Optional, makes it better
-- **Your own voice:** record each line in `demo/lines.md` (made on the first run) and save as `demo/audio/01.wav`, `02.wav`, `03.wav` (16-bit WAV). Without them, Bulbul voices the request and the caption says so.
-- **Photo scene:** put a photo of a real notice or letter at `demo/notice.jpg`. Without it, that scene is skipped.
-
 ## Run
 ```
 python demo/run_demo.py
 ```
-Output: `demo/arzi-demo.mp4` (1280x720). What Arzi heard and replied for each scene is in `demo/work/timeline.json`; watch the video once before you post it.
+Output: `demo/arzi-demo.mp4`, about three minutes. Watch it once before you post it.
 
-Steps it runs: `make_audio.py` (request clips), `record.py` (starts the app, plays each clip into Chromium's microphone, saves Arzi's spoken reply), `stitch.py` (title card, scenes with captions and both voices, end card).
+Steps it runs: `make_audio.py` (voices every line), `record.py` (starts the app, plays the spoken lines into Chromium's microphone and films the page), `stitch.py` (title, captions, sound, end card). If port 8000 is taken, set `DEMO_PORT` to another one.
 
-Scenes and captions are in `demo/scenes.json`.
+The recorder stops, instead of filming something untrue, if the Aadhaar number is still on the screen or the request was not taken as a complaint.
+
+## Optional
+- **Your own voice:** every line and its number is in `demo/scenes.json`. Save a recording as `demo/audio/01.wav` and so on (16-bit WAV) and it is used in place of Bulbul.
+- **The laptop app:** save two pictures of its window as `demo/work/laptop1.png` and `demo/work/laptop2.png`. Without them that scene is left out.
