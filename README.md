@@ -6,7 +6,7 @@
 
 **Say it in your language. Submit it in the office's.**
 
-**[Open Arzi](https://arzi.up.railway.app)** in a browser, or [download the laptop app](https://github.com/Gaikarak/Arzi/releases/latest).
+[Download the laptop app](https://github.com/Gaikarak/Arzi/releases/latest).
 
 *Arzi* means "application". You say what you need from a government office in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
 
