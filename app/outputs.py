@@ -15,9 +15,9 @@ from app.lang import ui
 LABELS = {
     "title": {"en-IN": "Draft application (check before you use it)", "mr-IN": "अर्जाचा मसुदा (वापरण्यापूर्वी तपासा)", "hi-IN": "आवेदन का मसौदा (इस्तेमाल से पहले जांचें)"},
     "note": {
-        "en-IN": "This is only a draft from Kaam Zala. Fill the official form yourself and submit it at the official office or portal.",
-        "mr-IN": "हा फक्त काम झाला ने तयार केलेला मसुदा आहे. अधिकृत फॉर्म स्वतः भरा आणि अधिकृत कार्यालयात किंवा पोर्टलवर जमा करा.",
-        "hi-IN": "यह काम झाला का बनाया सिर्फ़ मसौदा है। आधिकारिक फ़ॉर्म खुद भरें और आधिकारिक कार्यालय या पोर्टल पर जमा करें।",
+        "en-IN": "This is only a draft from Arzi. Fill the official form yourself and submit it at the official office or portal.",
+        "mr-IN": "हा फक्त अर्जीने तयार केलेला मसुदा आहे. अधिकृत फॉर्म स्वतः भरा आणि अधिकृत कार्यालयात किंवा पोर्टलवर जमा करा.",
+        "hi-IN": "यह अर्जी का बनाया सिर्फ़ मसौदा है। आधिकारिक फ़ॉर्म खुद भरें और आधिकारिक कार्यालय या पोर्टल पर जमा करें।",
     },
     "source": {"en-IN": "Official source", "mr-IN": "अधिकृत स्रोत", "hi-IN": "आधिकारिक स्रोत"},
     "reminder": {"en-IN": "Next step", "mr-IN": "पुढची पायरी", "hi-IN": "अगला कदम"},
@@ -62,8 +62,8 @@ def reminder_ics(service: dict, lang: str, out_dir: Path, days: int = 2, now: da
     title = f"{_l('reminder', lang)}: {service['title'].get(lang, service['title']['en-IN'])}"
     stamp = now.strftime("%Y%m%dT%H%M%SZ")
     body = "\r\n".join([
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kaam Zala//EN", "BEGIN:VEVENT",
-        f"UID:{uuid.uuid4()}@kaamzala", f"DTSTAMP:{stamp}",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Arzi//EN", "BEGIN:VEVENT",
+        f"UID:{uuid.uuid4()}@arzi", f"DTSTAMP:{stamp}",
         f"DTSTART;VALUE=DATE:{day.strftime('%Y%m%d')}",
         f"DTEND;VALUE=DATE:{(day + timedelta(days=1)).strftime('%Y%m%d')}",
         f"SUMMARY:{_ics_escape(title)}",

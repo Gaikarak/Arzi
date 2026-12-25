@@ -17,7 +17,7 @@ from app import agent, sarvam_client as sc
 from app.config import ROOT, Settings
 from app.lang import normalise
 
-app = FastAPI(title="Kaam Zala")
+app = FastAPI(title="Arzi")
 S = Settings()
 MAX_UPLOAD = 10 * 1024 * 1024
 

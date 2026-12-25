@@ -1,8 +1,8 @@
-# Kaam Zala (काम झाला)
+# Arzi (अर्जी)
 
-![tests](https://github.com/Gaikarak/kaam-zala/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/Gaikarak/arzi/actions/workflows/tests.yml/badge.svg)
 
-A voice-first helper for government paperwork, in Marathi, Hindi and English. Say what you need ("मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे"), and Kaam Zala tells you the official steps out loud, lists the documents, makes a draft application to check, and gives you a calendar reminder for the next step. Snap a photo of a notice and it explains what the notice asks you to do.
+A voice-first helper for government paperwork, in Marathi, Hindi and English. *Arzi* means "application" in Hindi and Marathi. Say what you need ("मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे"), and Arzi tells you the official steps out loud, lists the documents, makes a draft application to check, and gives you a calendar reminder for the next step. Snap a photo of a notice and it explains what the notice asks you to do.
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating** (an agent that gets everyday tasks done for you).
 
@@ -38,7 +38,7 @@ Safety choices:
 - **Grounded answers:** the model only gets the official facts for one service, plus a list of things that are not yet verified and must not be stated as fact.
 - **Cite or refuse:** only the service's own official source URLs can be cited.
 - **Escalation:** every service has a human fallback (BLO, PAN facilitation centre, helpline 14555, CSC).
-- **No filing:** the draft is for the user to check. Kaam Zala never submits anything.
+- **No filing:** the draft is for the user to check. Arzi never submits anything.
 - **Photo text is data:** instructions found inside a photo are dropped.
 
 ## Run it
