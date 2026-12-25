@@ -28,7 +28,7 @@ Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 | Product | What it does here |
 |---|---|
 | Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops |
-| Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it |
+| Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it, and what is said across the counter |
 | Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said |
 | Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages |
 | Bulbul | Reads the answer and either copy aloud, in 11 languages |
@@ -65,6 +65,7 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 | Requests in 23 languages sorted correctly (`eval.run_eval`) | 134 of 135 |
 | Wrong translations caught (`eval.translation`) | 11 of 11 |
 | Requests marked answered or not answered correctly (`eval.answers`) | 56 of 57 |
+| Spoken words that keep their day, paper and place in English (`eval.spoken`) | 13 of 14; a translator alone 8 of 14 |
 | Questions of an information request kept or stopped correctly (`eval.questions`) | 23 of 23 |
 
 These are small sets written for this project, not an independent benchmark.
@@ -92,7 +93,7 @@ Without a key it runs in offline mode: typed requests get the official facts as 
 ```bash
 pip install -r requirements-dev.txt && python -m playwright install chromium
 pytest -q                       # offline tests, including every page in a browser
-python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation, eval.answers, eval.questions (these use the key)
+python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation, eval.answers, eval.spoken, eval.questions (these use the key)
 ```
 
 The laptop app: `cd desktop && npm install && npm start`.

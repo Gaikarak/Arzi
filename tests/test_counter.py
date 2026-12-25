@@ -78,3 +78,27 @@ def test_when_the_officer_said_nothing_nothing_is_asked(web, case, monkeypatch):
 def test_a_strangers_paperwork_has_no_counter(web, case):
     web.cookies.clear()
     assert talk(web, case, who="me", desk="ta-IN", text="x").status_code == 404
+
+
+def test_spoken_words_are_understood_by_the_language_model_first(web, case, online):
+    """A plain translator turns 'the day after tomorrow' into 'tomorrow'. The person would come on the wrong day."""
+    online["json"]["cross"] = {"english": "Come the day after tomorrow."}
+    d = talk(web, case, who="desk", desk="mr-IN", text="परवा या.").json()
+    assert d["en"] == "Come the day after tomorrow." and d["shown"] == "hi:Come the day after tomorrow." and not d["doubt"]
+
+
+@pytest.mark.parametrize("answer", [{}, {"english": "..."}, {"english": "Come on monday."}])
+def test_a_missing_or_wrong_understanding_is_replaced_by_a_translator(web, case, online, answer):
+    online["json"]["cross"], online["wrong"] = answer, []
+    was = sc.decide
+    try:
+        sc.decide = lambda state, qs, s: {k: 0.9 if "Come on monday." in state else 0.02 for k in qs}
+        d = talk(web, case, who="desk", desk="mr-IN", text="परवा या.").json()
+    finally:
+        sc.decide = was
+    assert d["en"] == "en:परवा या." and not d["doubt"]
+
+
+def test_a_doubtful_understanding_is_marked(web, case, online, monkeypatch):
+    monkeypatch.setattr(sc, "decide", lambda state, qs, s: {k: 0.9 if "MARATHI" in state else 0.02 for k in qs})
+    assert talk(web, case, who="desk", desk="mr-IN", text="परवा या.").json()["doubt"] is True
