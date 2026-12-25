@@ -42,6 +42,15 @@ def test_instructions_hold_every_safety_rule():
         assert rule in text, rule
 
 
+def test_the_call_gathers_what_a_letter_needs():
+    """The page writes the application from what the caller said, so the agent has to ask for it."""
+    text = build()
+    for part in ["their full name", "where they live", "which office", "what they want the office to do", "one question at a time",
+                 "whichever Indian language the caller speaks", "Write my application from this call"]:
+        assert part in text, part
+    assert "\n\n\n" not in text and ":\n\n" not in text.split("# Services and official facts")[1], "an empty list"
+
+
 def test_saved_instructions_match_the_facts():
     saved = (ROOT / "samvaad" / "agent_prompt.md").read_text(encoding="utf-8")
     assert saved == build(), "run: python -m scripts.samvaad_prompt"

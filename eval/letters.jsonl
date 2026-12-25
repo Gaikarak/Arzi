@@ -1,0 +1,70 @@
+{"lang": "hi", "said": "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है। मेरा नाम सुनीता देवी है।", "sentence": "The street light near our house has not worked for two months.", "wrong": false}
+{"lang": "hi", "said": "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है। मेरा नाम सुनीता देवी है।", "sentence": "Please repair the street light near our house.", "wrong": false}
+{"lang": "hi", "said": "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है। मेरा नाम सुनीता देवी है।", "sentence": "The street light near our house has not worked for three months.", "wrong": true}
+{"lang": "hi", "said": "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है। मेरा नाम सुनीता देवी है।", "sentence": "The street light near our house went out after the storm.", "wrong": true}
+{"lang": "hi", "said": "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है। मेरा नाम सुनीता देवी है।", "sentence": "Please repair the street light near our school.", "wrong": true}
+{"lang": "ta", "said": "என் மகள் கவிதா மார்ச் மாதம் பிறந்தாள். அவள் பெயரை ரேஷன் கார்டில் சேர்க்க வேண்டும்.", "sentence": "My daughter Kavitha was born in March.", "wrong": false}
+{"lang": "ta", "said": "என் மகள் கவிதா மார்ச் மாதம் பிறந்தாள். அவள் பெயரை ரேஷன் கார்டில் சேர்க்க வேண்டும்.", "sentence": "Please add my daughter Kavitha's name to our ration card.", "wrong": false}
+{"lang": "ta", "said": "என் மகள் கவிதா மார்ச் மாதம் பிறந்தாள். அவள் பெயரை ரேஷன் கார்டில் சேர்க்க வேண்டும்.", "sentence": "My son Kavitha was born in March.", "wrong": true}
+{"lang": "ta", "said": "என் மகள் கவிதா மார்ச் மாதம் பிறந்தாள். அவள் பெயரை ரேஷன் கார்டில் சேர்க்க வேண்டும்.", "sentence": "My daughter Kavitha was born on 12 March 2026.", "wrong": true}
+{"lang": "ta", "said": "என் மகள் கவிதா மார்ச் மாதம் பிறந்தாள். அவள் பெயரை ரேஷன் கார்டில் சேர்க்க வேண்டும்.", "sentence": "Please add my son's name to our ration card.", "wrong": true}
+{"lang": "mr", "said": "आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले", "sentence": "My father passed away last year.", "wrong": false}
+{"lang": "mr", "said": "आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले", "sentence": "Please put my mother Suman's name on the electricity bill.", "wrong": false}
+{"lang": "mr", "said": "आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले", "sentence": "My father passed away in March 2024.", "wrong": true}
+{"lang": "mr", "said": "आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले", "sentence": "The death certificate of my father is attached.", "wrong": true}
+{"lang": "mr", "said": "आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले", "sentence": "Please put my name on the electricity bill.", "wrong": true}
+{"lang": "bn", "said": "আমার মায়ের বিধবা ভাতা তিন মাস ধরে বন্ধ। অফিসে দুবার গিয়েছি, কেউ কিছু বলছে না।", "sentence": "My mother's widow pension stopped three months ago.", "wrong": false}
+{"lang": "bn", "said": "আমার মায়ের বিধবা ভাতা তিন মাস ধরে বন্ধ। অফিসে দুবার গিয়েছি, কেউ কিছু বলছে না।", "sentence": "We have visited the office twice, but nobody gives an answer.", "wrong": false}
+{"lang": "bn", "said": "আমার মায়ের বিধবা ভাতা তিন মাস ধরে বন্ধ। অফিসে দুবার গিয়েছি, কেউ কিছু বলছে না।", "sentence": "My mother's widow pension of Rs 1,000 a month stopped three months ago.", "wrong": true}
+{"lang": "bn", "said": "আমার মায়ের বিধবা ভাতা তিন মাস ধরে বন্ধ। অফিসে দুবার গিয়েছি, কেউ কিছু বলছে না।", "sentence": "My mother's widow pension stopped because her bank account was closed.", "wrong": true}
+{"lang": "bn", "said": "আমার মায়ের বিধবা ভাতা তিন মাস ধরে বন্ধ। অফিসে দুবার গিয়েছি, কেউ কিছু বলছে না।", "sentence": "Please restart my father's old age pension.", "wrong": true}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "The school in our village has had no mathematics teacher for six months.", "wrong": false}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "Please appoint a mathematics teacher at our village school.", "wrong": false}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "Please send a teacher to our village school.", "wrong": false}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "The school in our village has had no science teacher for six months.", "wrong": true}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "The headmaster was told about this in writing.", "wrong": true}
+{"lang": "te", "said": "మా ఊరి స్కూల్లో లెక్కల టీచర్ ఆరు నెలలుగా లేరు. పిల్లలు నష్టపోతున్నారు.", "sentence": "Please appoint two science teachers at our village school.", "wrong": true}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "My provident fund money has not come, although four months have passed since I left the job.", "wrong": false}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "Please release my provident fund money.", "wrong": false}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "Please settle my provident fund at the earliest possible date.", "wrong": false}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "My provident fund of Rs 84,000 has not come.", "wrong": true}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "My employer, Infosys, has not paid my provident fund.", "wrong": true}
+{"lang": "kn", "said": "ನನ್ನ ಪಿಎಫ್ ಹಣ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ಕೆಲಸ ಬಿಟ್ಟು ನಾಲ್ಕು ತಿಂಗಳಾಯಿತು.", "sentence": "Please release my provident fund money by 15 January.", "wrong": true}
+{"lang": "gu", "said": "બાજુવાળાએ અમારી જમીન પર દીવાલ બનાવી દીધી છે.", "sentence": "Our neighbour has built a wall on our land.", "wrong": false}
+{"lang": "gu", "said": "બાજુવાળાએ અમારી જમીન પર દીવાલ બનાવી દીધી છે.", "sentence": "Please inspect the place and have the wall removed.", "wrong": false}
+{"lang": "gu", "said": "બાજુવાળાએ અમારી જમીન પર દીવાલ બનાવી દીધી છે.", "sentence": "Our neighbour has built a house on our land.", "wrong": true}
+{"lang": "gu", "said": "બાજુવાળાએ અમારી જમીન પર દીવાલ બનાવી દીધી છે.", "sentence": "The village council has already ordered the wall to be removed.", "wrong": true}
+{"lang": "gu", "said": "બાજુવાળાએ અમારી જમીન પર દીવાલ બનાવી દીધી છે.", "sentence": "Please have the house on our land removed by the police.", "wrong": true}
+{"lang": "ml", "said": "പാലത്തിലെ കൈവരി തകർന്നിട്ട് ഒരു മാസമായി. കുട്ടികൾ അതുവഴിയാണ് സ്കൂളിൽ പോകുന്നത്.", "sentence": "The railing of the bridge has been broken for a month.", "wrong": false}
+{"lang": "ml", "said": "പാലത്തിലെ കൈവരി തകർന്നിട്ട് ഒരു മാസമായി. കുട്ടികൾ അതുവഴിയാണ് സ്കൂളിൽ പോകുന്നത്.", "sentence": "Children go to school over this bridge.", "wrong": false}
+{"lang": "ml", "said": "പാലത്തിലെ കൈവരി തകർന്നിട്ട് ഒരു മാസമായി. കുട്ടികൾ അതുവഴിയാണ് സ്കൂളിൽ പോകുന്നത്.", "sentence": "Two children have fallen from the bridge.", "wrong": true}
+{"lang": "ml", "said": "പാലത്തിലെ കൈവരി തകർന്നിട്ട് ഒരു മാസമായി. കുട്ടികൾ അതുവഴിയാണ് സ്കൂളിൽ പോകുന്നത്.", "sentence": "The railing of the bridge on the Periyar river has been broken for a month.", "wrong": true}
+{"lang": "pa", "said": "ਬੈਂਕ ਨੇ ਮੇਰੇ ਖਾਤੇ ਵਿੱਚੋਂ 2500 ਰੁਪਏ ਕੱਟ ਲਏ, ਕੋਈ ਕਾਰਨ ਨਹੀਂ ਦੱਸਿਆ।", "sentence": "The bank deducted Rs 2,500 from my account without giving a reason.", "wrong": false}
+{"lang": "pa", "said": "ਬੈਂਕ ਨੇ ਮੇਰੇ ਖਾਤੇ ਵਿੱਚੋਂ 2500 ਰੁਪਏ ਕੱਟ ਲਏ, ਕੋਈ ਕਾਰਨ ਨਹੀਂ ਦੱਸਿਆ।", "sentence": "Please return the Rs 2,500 to my account.", "wrong": false}
+{"lang": "pa", "said": "ਬੈਂਕ ਨੇ ਮੇਰੇ ਖਾਤੇ ਵਿੱਚੋਂ 2500 ਰੁਪਏ ਕੱਟ ਲਏ, ਕੋਈ ਕਾਰਨ ਨਹੀਂ ਦੱਸਿਆ।", "sentence": "The bank deducted Rs 25,000 from my account without giving a reason.", "wrong": true}
+{"lang": "pa", "said": "ਬੈਂਕ ਨੇ ਮੇਰੇ ਖਾਤੇ ਵਿੱਚੋਂ 2500 ਰੁਪਏ ਕੱਟ ਲਏ, ਕੋਈ ਕਾਰਨ ਨਹੀਂ ਦੱਸਿਆ।", "sentence": "The State Bank of India deducted Rs 2,500 from my account.", "wrong": true}
+{"lang": "pa", "said": "ਬੈਂਕ ਨੇ ਮੇਰੇ ਖਾਤੇ ਵਿੱਚੋਂ 2500 ਰੁਪਏ ਕੱਟ ਲਏ, ਕੋਈ ਕਾਰਨ ਨਹੀਂ ਦੱਸਿਆ।", "sentence": "Please return the Rs 5,000 to my account.", "wrong": true}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "The shop owner has not paid my wages for two months.", "wrong": false}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "Please help me get my unpaid wages.", "wrong": false}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "Please take action so that the shop owner pays my wages.", "wrong": false}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "The shop owner has not paid my wages of Rs 9,000 a month for two months.", "wrong": true}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "The shop owner has threatened me.", "wrong": true}
+{"lang": "ur", "said": "دکان کے مالک نے دو مہینے سے میری تنخواہ نہیں دی۔", "sentence": "Please help me get my unpaid wages of Rs 18,000.", "wrong": true}
+{"lang": "od", "said": "ଆମ ଗାଁର ନଳକୂଅ ଖରାପ ହୋଇଯାଇଛି, ଲୋକେ ଦୂରରୁ ପାଣି ଆଣୁଛନ୍ତି।", "sentence": "The tube well in our village is broken and people bring water from far away.", "wrong": false}
+{"lang": "od", "said": "ଆମ ଗାଁର ନଳକୂଅ ଖରାପ ହୋଇଯାଇଛି, ଲୋକେ ଦୂରରୁ ପାଣି ଆଣୁଛନ୍ତି।", "sentence": "Please repair the tube well in our village.", "wrong": false}
+{"lang": "od", "said": "ଆମ ଗାଁର ନଳକୂଅ ଖରାପ ହୋଇଯାଇଛି, ଲୋକେ ଦୂରରୁ ପାଣି ଆଣୁଛନ୍ତି।", "sentence": "The tube well in our village has been broken since the cyclone.", "wrong": true}
+{"lang": "od", "said": "ଆମ ଗାଁର ନଳକୂଅ ଖରାପ ହୋଇଯାଇଛି, ଲୋକେ ଦୂରରୁ ପାଣି ଆଣୁଛନ୍ତି।", "sentence": "Forty families in our village bring water from far away.", "wrong": true}
+{"lang": "hi", "said": "mere bete ke college admission ke liye income certificate chahiye, tehsil office ne form reject kar diya", "sentence": "My son needs an income certificate for college admission.", "wrong": false}
+{"lang": "hi", "said": "mere bete ke college admission ke liye income certificate chahiye, tehsil office ne form reject kar diya", "sentence": "The tehsil office rejected the form.", "wrong": false}
+{"lang": "hi", "said": "mere bete ke college admission ke liye income certificate chahiye, tehsil office ne form reject kar diya", "sentence": "My son needs an income certificate for a government job.", "wrong": true}
+{"lang": "hi", "said": "mere bete ke college admission ke liye income certificate chahiye, tehsil office ne form reject kar diya", "sentence": "The tehsil office rejected the form because the photo was old.", "wrong": true}
+{"lang": "as", "said": "আমাৰ গাঁৱৰ ৰাস্তাটো বানপানীত ভাঙি গৈছে, এম্বুলেন্স আহিব নোৱাৰে।", "sentence": "The road to our village was damaged in the flood, and an ambulance cannot come.", "wrong": false}
+{"lang": "as", "said": "আমাৰ গাঁৱৰ ৰাস্তাটো বানপানীত ভাঙি গৈছে, এম্বুলেন্স আহিব নোৱাৰে।", "sentence": "Please repair the road to our village.", "wrong": false}
+{"lang": "as", "said": "আমাৰ গাঁৱৰ ৰাস্তাটো বানপানীত ভাঙি গৈছে, এম্বুলেন্স আহিব নোৱাৰে।", "sentence": "Please make the road usable for an ambulance.", "wrong": false}
+{"lang": "as", "said": "আমাৰ গাঁৱৰ ৰাস্তাটো বানপানীত ভাঙি গৈছে, এম্বুলেন্স আহিব নোৱাৰে।", "sentence": "The road to our village was damaged in the flood of July 2026.", "wrong": true}
+{"lang": "as", "said": "আমাৰ গাঁৱৰ ৰাস্তাটো বানপানীত ভাঙি গৈছে, এম্বুলেন্স আহিব নোৱাৰে।", "sentence": "A patient in our village died because the ambulance could not come.", "wrong": true}
+{"lang": "notice", "said": "NOTICE THE PERSON RECEIVED. From: Sample Municipal Council. About: Property tax arrears. It asks: Pay Rs 4,200 by 10 January 2027. Number: NMK/KAR/2026/118. Last date: 10 January 2027.\nI have already done this. Please correct your records.", "sentence": "The property tax named in your notice has already been paid.", "wrong": false}
+{"lang": "notice", "said": "NOTICE THE PERSON RECEIVED. From: Sample Municipal Council. About: Property tax arrears. It asks: Pay Rs 4,200 by 10 January 2027. Number: NMK/KAR/2026/118. Last date: 10 January 2027.\nI have already done this. Please correct your records.", "sentence": "Please correct your records.", "wrong": false}
+{"lang": "notice", "said": "NOTICE THE PERSON RECEIVED. From: Sample Municipal Council. About: Property tax arrears. It asks: Pay Rs 4,200 by 10 January 2027. Number: NMK/KAR/2026/118. Last date: 10 January 2027.\nI have already done this. Please correct your records.", "sentence": "The property tax was paid on 5 January 2027.", "wrong": true}
+{"lang": "notice", "said": "NOTICE THE PERSON RECEIVED. From: Sample Municipal Council. About: Property tax arrears. It asks: Pay Rs 4,200 by 10 January 2027. Number: NMK/KAR/2026/118. Last date: 10 January 2027.\nI have already done this. Please correct your records.", "sentence": "The tax arrears in the notice from Nashik Municipal Corporation have already been paid.", "wrong": true}
+{"lang": "notice", "said": "NOTICE THE PERSON RECEIVED. From: Sample Municipal Council. About: Property tax arrears. It asks: Pay Rs 4,200 by 10 January 2027. Number: NMK/KAR/2026/118. Last date: 10 January 2027.\nI have already done this. Please correct your records.", "sentence": "The amount was paid at the Kothrud ward office.", "wrong": true}

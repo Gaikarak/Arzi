@@ -83,3 +83,12 @@ def test_title_and_captions_fit_the_frame():
     for line in "\n".join([cfg["title"], cfg["end"]]).splitlines():
         assert len(line) <= 55, line
     assert all(len(s["caption"]) <= 80 for s in cfg["scenes"])
+
+
+def test_end_card_names_document_ai_only_when_the_photo_scene_was_filmed():
+    import stitch
+    cfg = common.scenes()
+    speech = [{"id": s["id"]} for s in cfg["scenes"] if s["kind"] == "speech"]
+    photo = [{"id": s["id"]} for s in cfg["scenes"] if s["kind"] == "photo"]
+    assert "Document AI" in stitch.end_text(cfg, speech + photo)
+    assert stitch.end_text(cfg, speech) == "Saaras · Sarvam 105B · Bulbul\ngithub.com/Gaikarak/Arzi"

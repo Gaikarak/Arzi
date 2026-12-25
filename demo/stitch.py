@@ -64,6 +64,14 @@ def scene_clip(ffmpeg, row, sc, voiced, font) -> str:
     return str(out)
 
 
+def end_text(cfg, timeline) -> str:
+    """The end card names only what the video shows: no photo scene, no Document AI."""
+    filmed = {row["id"] for row in timeline}
+    if any(s["kind"] == "photo" and s["id"] in filmed for s in cfg["scenes"]):
+        return cfg["end"]
+    return cfg["end"].replace(" · Document AI", "")
+
+
 def main() -> None:
     ffmpeg = need("ffmpeg")
     timeline = json.loads((WORK / "timeline.json").read_text(encoding="utf-8"))
@@ -74,7 +82,7 @@ def main() -> None:
     font = font_file()
     parts = [card(ffmpeg, cfg["title"], 3, "title", font)]
     parts += [scene_clip(ffmpeg, row, by_id[row["id"]], voiced, font) for row in timeline]
-    parts.append(card(ffmpeg, cfg["end"], 4, "end", font))
+    parts.append(card(ffmpeg, end_text(cfg, timeline), 4, "end", font))
     lst = WORK / "parts.txt"
     lst.write_text("".join(f"file '{p.replace(chr(92), '/')}'\n" for p in parts), encoding="utf-8")
     run([ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(OUT)])

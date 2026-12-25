@@ -46,7 +46,8 @@ def start_app() -> subprocess.Popen:
 
 def record_scene(p, sc: dict) -> dict:
     sid = sc["id"]
-    args = ["--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"]
+    args = ["--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required",
+            "--enable-gpu", "--ignore-gpu-blocklist"]   # the moving background needs the graphics chip
     req_wav = AUDIO / f"{sid}.wav"
     if sc["kind"] == "speech":
         args += ["--use-fake-device-for-media-stream",
@@ -104,8 +105,13 @@ def record_scene(p, sc: dict) -> dict:
     page.mouse.wheel(0, 250)
     time.sleep(max(0.0, hold - min(2.0, hold / 3)) + 0.8)
     if sc.get("show_draft") and data.get("form_url"):
-        page.goto(BASE + data["form_url"])
-        time.sleep(4.0)
+        with page.expect_response(lambda r: "/api/letter" in r.url, timeout=60_000) as letter:
+            page.click(".write")
+        if letter.value.status != 200 or letter.value.json()["by"] != "llm":
+            context.close(); browser.close()
+            sys.exit(f"Scene {sid}: Sarvam didn't write the letter. Run it again.")
+        page.wait_for_function("!document.querySelector('.letter').dataset.writing", timeout=20_000)
+        time.sleep(2.5)
     t_end = time.time() - t0
     video = page.video.path() if page.video else None
     context.close()

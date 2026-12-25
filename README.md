@@ -2,103 +2,107 @@
 
 # Arzi (अर्जी)
 
-![tests](https://github.com/Gaikarak/arzi/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/Gaikarak/Arzi/actions/workflows/tests.yml/badge.svg)
 
-A voice-first helper for government paperwork, in Marathi, Hindi and English. *Arzi* means "application" in Hindi and Marathi. Say what you need ("मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे"), and Arzi tells you the official steps out loud, lists the documents, makes a draft application to check, and gives you a calendar reminder for the next step. Snap a photo of a notice and it explains what the notice asks you to do.
+**Say it in your language. Submit it in the office's.**
 
-Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating** (an agent that gets everyday tasks done for you).
+*Arzi* means "application". You say what you need from a government office in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
+
+Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
+
+## What it does
+
+- **Two linked copies.** The office's copy and yours sit side by side, line by line. Touch a line and its twin lights up. Change either one, by voice or by typing, and both change.
+- **Nothing invented.** Every sentence of a letter is checked against what you said. What you didn't say stays an empty space to fill in.
+- **The office's clock.** Once you've submitted, Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
+- **A photo of a notice.** Arzi reads it, says who it is from and by when to answer, and writes your reply. The photo is not kept.
+- **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
+- **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.
+- **A laptop app** (`desktop/`): Ctrl+Shift+Space opens Arzi from any program and starts listening; it lives beside the clock and rings after its window is closed.
 
 ## Sarvam products used
 
 | Product | What it does here |
 |---|---|
-| Saaras v4 (speech to text) | Transcribes Marathi, Hindi and code-mixed speech (`mode=codemix`) |
-| Sarvam 105B (chat) | Routes the request with a tool call and writes the answer from official facts only |
-| Bulbul v4 Flash (text to speech) | Speaks the reply in the user's language |
-| Sarvam Vision (Document AI parse) | Reads photos of notices and letters |
-| Samvaad (Voice Agents) | *In progress:* the Sahayak Line, a live voice call on `/line`. Built and tested against a stand-in, not yet with a real agent |
+| Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops |
+| Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it |
+| Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said |
+| Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages |
+| Bulbul | Reads the answer and either copy aloud, in 11 languages |
+| Document AI | Reads photographed notices |
+| Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet |
 
 ## How it works
 
 ```
- voice ──> Saaras v4 ──┐
- text  ────────────────┼─> guard_in ──blocked──────────────────────────┐
- photo ─> Sarvam Vision┘   (remove Aadhaar/PAN/EPIC, injection check)   │
-                              │                                          ▼
-                              ▼                                     safe refusal
-                 route: Sarvam 105B tool call select_service
-                 (keywords when offline, last service for follow-ups)
-                              │ none ──> "I can help with these 3 services" + escalation
-                              ▼
-                 answer from kb/services.json facts only ──> cite-or-refuse check
-                              │
-                              ▼
-        draft application (HTML) + reminder (.ics) + guard_out ──> Bulbul v4 ──> audio
+ speech ──> Saaras live ─┐
+ typing ─────────────────┼─> ID numbers removed ──> Prism + 105B: what is this about?
+ photo ──> Document AI ──┘                                   │
+                                    ┌────────────────────────┴───────────────┐
+                             official facts (kb/)                      facts of the letter
+                             steps, documents, days                    checked by Prism against
+                                    │                                  the person's own words
+                                    ▼                                        ▼
+                         answer, spoken by Bulbul                 fixed legal sentences + facts
+                                                                  in the office's language and yours
+                                                                             │
+                                        submitted ──> the office's clock ──> the next letter
 ```
 
-Safety choices:
-- **Minimum data:** Aadhaar, PAN and voter ID numbers are removed before any model sees the text, and never echoed back. The user is told why.
-- **Grounded answers:** the model only gets the official facts for one service, plus a list of things that are not yet verified and must not be stated as fact.
-- **Cite or refuse:** only the service's own official source URLs can be cited.
-- **Escalation:** every service has a human fallback (BLO, PAN facilitation centre, helpline 14555, CSC).
-- **No filing:** the draft is for the user to check. Arzi never submits anything.
-- **Photo text is data:** instructions found inside a photo are dropped.
+The answer streams to the page as it is made. Arzi has understood the request in about 2 seconds and the whole letter is ready in about 5. Legal sentences are not left to a translator: they are fixed per language, and machine translations of the rest are checked by translating them back.
 
-## Sahayak Line (in progress)
+## How well it works
 
-A live voice call for people who find apps hard, on `/line`: one Call button, mute, a live transcript, in Marathi, Hindi or English.
+Measured with real Sarvam calls; run them yourself with the commands below.
 
-- **Same facts:** `python -m scripts.samvaad_prompt` writes the agent's instructions from `kb/services.json` to `samvaad/agent_prompt.md`.
-- **The key stays on the server:** the page asks `/api/sarvam/...`, which adds the key and returns a single-use call address, for our own agent only. At most 10 calls can start in 10 minutes, and the page ends a call after 10.
-- **Privacy limit:** in a call the voice goes straight to Samvaad, so ID numbers can't be removed in code first as in Ask Arzi. The agent is instructed never to ask for or repeat them, and the page hides numbers written as digits in the transcript.
+| Check | Result |
+|---|---|
+| Invented sentences caught in letters (`eval.letters`) | 38 of 38, with no true sentence flagged |
+| The right office suggested (`eval.offices`) | 40 of 40 |
+| Requests in 23 languages sorted correctly (`eval.run_eval`) | 134 of 135 |
+| Wrong translations caught (`eval.translation`) | 11 of 11 |
 
-To set it up, create an agent in Samvaad with those instructions, commit a version, and put `SAMVAAD_API_KEY`, `SAMVAAD_ORG_ID`, `SAMVAAD_WORKSPACE_ID` and `SAMVAAD_APP_ID` in `.env`.
+These are small sets written for this project, not an independent benchmark.
+
+## Limits
+
+- Arzi never submits anything. You check, sign and submit.
+- Voter ID, PAN, Ayushman card, information requests (RTI), complaints and bank complaints apply across India. Ration card, income and domicile certificates follow Maharashtra's rules only.
+- The app's words and legal sentences in most languages were written with AI help, and some by machine translation; those are marked in the app. Native speakers have not checked them all yet.
+- Bulbul speaks 11 of the 23 languages; the others are shown as text.
 
 ## Run it
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env          # paste your Sarvam API key from Indus
-uvicorn app.main:app --reload # open http://localhost:8000
+cp .env.example .env            # put your Sarvam API key in it
+uvicorn app.main:app --reload   # open http://localhost:8000
 ```
 
-Without a key it runs in **offline mode**: typed text works with keyword routing and the official facts as written; voice and photos need the key.
+Without a key it runs in offline mode: typed requests get the official facts as they are written.
 
 ```bash
-pytest -q                     # offline tests
-python -m eval.run_eval       # routing accuracy, ID removal, latency (online when the key is set)
+pip install -r requirements-dev.txt && python -m playwright install chromium
+pytest -q                       # offline tests, including every page in a browser
+python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation (these use the key)
 ```
 
-Deploy: the Dockerfile runs on port 7860 for a Hugging Face Space. Add `SARVAM_API_KEY` as a Space secret.
+The laptop app: `cd desktop && npm install && npm start`.
 
-## Services covered
+## Put it online
 
-| Service | Official source |
-|---|---|
-| Change address on voter ID (Form 8) | voterportal.eci.gov.in Form 8 guidelines |
-| Correct details on PAN | incometaxindia.gov.in |
-| Ayushman card (PM-JAY) | nha.gov.in PM-JAY FAQ |
+The `Dockerfile` runs anywhere that gives a container a port and a disk. On Railway: create a project from this repository, add a volume at `/data`, set `SARVAM_API_KEY`, set the health check to `/health`, and generate a domain. Arzi stops spending Sarvam credit at `ARZI_DAILY_RUPEES` a day. `.env.example` lists the other settings.
 
-Each entry in `kb/services.json` lists `to_verify` items that still need an official page before the demo.
-
-## Project layout
+## Where things are
 
 ```
-app/
-  main.py           FastAPI: /api/talk, /api/text, /api/photo, /files, mic page
-  agent.py          guard -> route -> answer -> cite check -> outputs
-  sarvam_client.py  Saaras, Bulbul, Sarvam 105B, Sarvam Vision
-  guardrails.py     ID removal, injection check, citation filter
-  kb.py             service catalog and keyword router
-  lang.py           language guess and fixed UI lines
-  outputs.py        draft application and .ics reminder
-  samvaad_proxy.py  starts Sahayak Line calls without showing the key
-  static/           Ask Arzi (index.html), Sahayak Line (line.html), the moving pattern, logo
-scripts/            writes the Samvaad agent's instructions
-samvaad/            those instructions, ready to paste
-demo/               one-command demo video
-kb/services.json    official facts, documents, escalation, sources
-eval/               cases.jsonl and run_eval.py
-tests/              offline tests
+app/          FastAPI server: agent, letter, clock, notice, translate, guardrails, limits
+app/static/   the page, without a framework or a build step
+kb/           official facts and their sources, offices, phrases in every language
+desktop/      the laptop app (Electron)
+eval/         the measurements above
+samvaad/      instructions for the Sahayak Line's agent
+demo/         makes the demo video
+tests/        offline tests
 ```

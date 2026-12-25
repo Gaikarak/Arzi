@@ -9,14 +9,14 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from app.lang import ascii_digits
+
 # Aadhaar: 12 digits, often grouped 4-4-4. PAN: 5 letters, 4 digits, 1 letter. EPIC: 3 letters + 7 digits.
 ID_PATTERNS = {
     "aadhaar": re.compile(r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)"),
     "pan": re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.I),
     "epic": re.compile(r"\b[A-Z]{3}\d{7}\b", re.I),
 }
-# Devanagari digits too
-_DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 INJECTION = [
     re.compile(p, re.I)
@@ -38,7 +38,7 @@ class GuardResult:
 
 
 def check_input(text: str) -> GuardResult:
-    norm = text.translate(_DEV_DIGITS)
+    norm = ascii_digits(text)
     removed = []
     for kind, pat in ID_PATTERNS.items():
         if pat.search(norm):
@@ -50,7 +50,7 @@ def check_input(text: str) -> GuardResult:
 
 def clean_output(text: str) -> str:
     """Never echo an ID number back, even if a model produced one."""
-    out = text.translate(_DEV_DIGITS)
+    out = ascii_digits(text)
     for pat in ID_PATTERNS.values():
         out = pat.sub("[removed]", out)
     return out

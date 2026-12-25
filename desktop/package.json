@@ -1,0 +1,70 @@
+{
+  "name": "arzi-desktop",
+  "productName": "Arzi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Arzi for laptops. Speak in your language, submit in the office's.",
+  "author": "Arzi",
+  "main": "main.js",
+  "arziUrl": "http://localhost:8010",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/rules.test.js",
+    "e2e": "node --test test/app.e2e.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "in.arzi.desktop",
+    "files": ["main.js", "preload.js", "rules.js", "offline.html", "icons/tray*.png", "icons/app.png", "icons/logo.svg"],
+    "directories": {
+      "buildResources": "icons",
+      "output": "dist"
+    },
+    "electronLanguages": ["en-US", "en-GB", "hi", "mr", "bn", "gu", "kn", "ml", "ta", "te", "ur"],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableCookieEncryption": true,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "icons/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Arzi-Setup.exe",
+      "deleteAppDataOnUninstall": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "icon": "icons/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "artifactName": "Arzi-${arch}.dmg",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Arzi listens while you say what you need."
+      },
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "icons/icon.png",
+      "category": "Office",
+      "artifactName": "Arzi.AppImage"
+    }
+  }
+}

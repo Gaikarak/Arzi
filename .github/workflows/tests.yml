@@ -4,16 +4,47 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  offline:
+  app:   # no Sarvam key needed
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - name: Offline tests (no Sarvam key needed)
-        run: pytest -q
-      - name: Eval set (offline routing)
-        run: python -m eval.run_eval
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: "requirements*.txt"}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest -q
+      - run: python -m eval.run_eval
+
+  laptop-app:
+    runs-on: windows-latest
+    defaults: {run: {working-directory: desktop}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: "requirements*.txt"}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json}
+      - run: pip install -r ../requirements.txt
+      - run: npm ci
+      - run: npm test
+      - run: npm run e2e
+
+  image:   # what the host will run: starts without root's rights and keeps its disk over a restart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t arzi .
+      - run: |
+          docker volume create disk
+          for turn in 1 2; do
+            docker run -d --name arzi -e PORT=9000 -p 9000:9000 -v disk:/data arzi
+            for i in $(seq 30); do curl -fs localhost:9000/health && break; sleep 1; done
+            curl -fs localhost:9000/health
+            test "$(docker exec arzi stat -c %U /proc/1)" = arzi
+            test "$(docker exec arzi stat -c %U /data/arzi.db)" = arzi
+            docker rm -f arzi
+          done

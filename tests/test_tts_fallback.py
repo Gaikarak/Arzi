@@ -17,6 +17,6 @@ class _TTS:
 
 def test_preview_tts_falls_back(monkeypatch):
     tts = _TTS()
-    monkeypatch.setattr(sc, "_client", lambda s: type("C", (), {"text_to_speech": tts})())
+    monkeypatch.setattr(sc, "client", lambda s: type("C", (), {"text_to_speech": tts})())
     out = sc.speak("नमस्कार", "mr-IN", Settings(api_key="k", tts_model="preview-model"))
     assert out == b"wav" and tts.calls == ["preview-model", sc.FALLBACK_TTS_MODEL]

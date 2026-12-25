@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-0yp96ieZ593zC2Tq3oEhJyJrnELRbgIk+aqqz0CnsuI='">
+<title>Arzi</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html{height:100%;-webkit-app-region:drag}
+body{min-height:100%;display:grid;place-content:center;justify-items:center;gap:22px;padding:40px;text-align:center;background:#14163a;color:#fff;font:500 21px/1.5 'Nirmala UI','Noto Sans',system-ui,sans-serif}
+img{width:72px}p{max-width:30ch}
+a{-webkit-app-region:no-drag;color:#14162e;background:#ffb51c;font-size:17px;font-weight:600;text-decoration:none;padding:11px 22px;border-radius:9px}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<img src="icons/logo.svg" alt="Arzi">
+<p></p>
+<a href="#"></a>
+<script>const q = new URLSearchParams(location.search), $ = s => document.querySelector(s), l = q.get('lang') || 'en-IN'; document.documentElement.lang = l; document.documentElement.dir = /^(ur|ks)/.test(l) ? 'rtl' : 'ltr'; $('p').textContent = q.get('words'); $('a').textContent = q.get('again'); $('a').href = q.get('home');</script>
+</html>

@@ -1,67 +1,197 @@
-"""HTTP API and the mic page.
+"""Arzi's server: the pages, the API they use, and what guards both.
 
-POST /api/talk   audio file  -> transcript, reply, steps, documents, sources, reply audio
-POST /api/text   typed text  -> same, without transcription
-POST /api/photo  image file  -> same, from a notice or letter read by Sarvam Vision
+POST /api/ask      words, typed or spoken -> a line of JSON for each part as it is ready (see agent.ask)
+POST /api/notice   a photo of a notice -> the same
+WS   /api/live     words while the person speaks (live.py)
+     /api/cases    saved paperwork: letter, steps, reminders, the office's clock and the next letter
+GET  /api/say      Arzi's own words, spoken
+
+A visitor is known only by a random secret in a cookie that scripts cannot read. It is set when they first ask for
+something, and DELETE /api/me removes everything saved under it.
 """
 from __future__ import annotations
 
-import base64
-import time
-from pathlib import Path
+import asyncio
+import hashlib
+import json
+import logging
+import re
+import secrets
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+from datetime import date, datetime, time as clock_time, timedelta
+from typing import Callable, Iterator
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from starlette.datastructures import MutableHeaders
+from starlette.requests import HTTPConnection
 
-from app import agent, samvaad_proxy, sarvam_client as sc
+from app import agent, clock, kb, letter as letters, limits, live, reminders, samvaad_proxy, sarvam_client as sc, translate
 from app.config import ROOT, Settings
-from app.lang import normalise
+from app.guardrails import check_input
+from app.lang import LANGS, STATES, guess, normalise
+from app.store import Store
 
-app = FastAPI(title="Arzi")
-app.include_router(samvaad_proxy.router)
+log = logging.getLogger("arzi")
+S = Settings()
+store: Store | None = None   # opened when the server starts
+STATIC = ROOT / "app" / "static"
+MAX_UPLOAD = 10 * 1024 * 1024
+YEAR = 365 * 86400
 
 
-class Scripts(StaticFiles):
+@asynccontextmanager
+async def _life(_: FastAPI):
+    global store
+    store = store or Store(S.db_path)
+    translate.store, sc.meter = store, store.meter
+
+    async def tidy() -> None:
+        while True:
+            store.purge(S.keep_days)
+            await asyncio.sleep(6 * 3600)
+    job = asyncio.create_task(tidy())
+    sc.warm(S)
+    yield
+    job.cancel()
+
+
+class Shell:
+    """Around every request: only Arzi's own pages may use the API, each visitor gets a secret, and pages get their
+    security headers. Written as plain ASGI so that streamed answers are not held back."""
+
+    CSP = "; ".join(["default-src 'self'", "script-src 'self' blob: 'wasm-unsafe-eval'", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                     "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob:", "media-src 'self' blob: data:",
+                     "connect-src 'self' blob: https://apps.sarvam.ai wss://apps.sarvam.ai https://*.sarvam.ai wss://*.sarvam.ai", "object-src 'none'", "base-uri 'none'",
+                     "form-action 'self'", "frame-ancestors 'self' https://huggingface.co"])
+    HEADERS = {"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin",
+               "Permissions-Policy": "microphone=(self), camera=(self), geolocation=(), payment=()"}
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        conn, api = HTTPConnection(scope), scope["path"].startswith("/api/")
+        if api and not limits.own_page(conn):
+            return await Response('{"detail":"not_here"}', 403, media_type="application/json")(scope, receive, send)
+        secret = conn.cookies.get("arzi", "")
+        new = not re.fullmatch(r"[\w-]{43}", secret)
+        if new:
+            secret = secrets.token_urlsafe(32)
+        scope.setdefault("state", {})["secret"] = secret
+        keep = new and api and scope["method"] == "POST"   # nothing is stored in the browser before it is needed
+
+        async def reply(message):
+            if message["type"] == "http.response.start":
+                h = MutableHeaders(scope=message)
+                for k, v in self.HEADERS.items():
+                    h.setdefault(k, v)
+                h.setdefault("Cache-Control", "no-store" if api else "no-cache")
+                if keep:
+                    h.append("Set-Cookie", _cookie(conn, secret))
+            await send(message)
+        await self.app(scope, receive, reply)
+
+
+def _cookie(conn: HTTPConnection, secret: str, age: int = YEAR) -> str:
+    https = conn.url.scheme == "https" or (S.behind_proxy and conn.headers.get("x-forwarded-proto", "").startswith("https"))
+    return f"arzi={secret}; Path=/; Max-Age={age}; HttpOnly; " + ("Secure; SameSite=None; Partitioned" if https else "SameSite=Lax")   # None: Hugging Face shows apps in a frame
+
+
+class Files(StaticFiles):
     """Windows can register .js as text/plain, and browsers refuse to run a module served that way."""
+    TYPES = {".js": "text/javascript; charset=utf-8", ".webmanifest": "application/manifest+json"}
 
     def file_response(self, full_path, *args, **kwargs):
         r = super().file_response(full_path, *args, **kwargs)
-        if str(full_path).endswith(".js"):
-            r.headers["content-type"] = "text/javascript; charset=utf-8"
+        for end, kind in self.TYPES.items():
+            if str(full_path).endswith(end):
+                r.headers["content-type"] = kind
         return r
 
 
-app.mount("/static", Scripts(directory=ROOT / "app" / "static"), name="static")
-S = Settings()
-MAX_UPLOAD = 10 * 1024 * 1024
+app = FastAPI(title="Arzi", lifespan=_life, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(Shell)
+app.include_router(samvaad_proxy.router)
+app.mount("/static", Files(directory=STATIC), name="static")
 
 
-def _with_audio(turn: agent.Turn) -> dict:
-    d = turn.to_dict()
-    d["form_url"] = f"/files/{Path(turn.form_path).parent.name}/{Path(turn.form_path).name}" if turn.form_path else None
-    d["ics_url"] = f"/files/{Path(turn.ics_path).parent.name}/{Path(turn.ics_path).name}" if turn.ics_path else None
-    d.pop("form_path", None)
-    d.pop("ics_path", None)
-    d["audio_b64"] = None
-    if not S.offline and turn.reply:
-        t = time.perf_counter()
+# helpers --------------------------------------------------------------------------------------------------
+
+def me(request: Request) -> str:
+    return request.state.secret
+
+
+def costly(request: Request) -> None:
+    limits.spend(request, S, store.spent_today() if store else 0)
+
+
+def mine(case_id: str, secret: str = Depends(me)) -> dict:
+    case = store.case(secret, case_id)
+    if not case:
+        raise HTTPException(404, "no_case")
+    return case
+
+
+def _full(case_id: str, secret: str, **more) -> dict:
+    case = store.case(secret, case_id)
+    if not case:
+        raise HTTPException(404, "no_case")
+    return {**agent.full(case, S, store), **more}
+
+
+def _upload(f: UploadFile) -> bytes:
+    data = f.file.read(MAX_UPLOAD + 1)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "big")
+    if S.offline:
+        raise HTTPException(503, "no_key")
+    return data
+
+
+_said: OrderedDict[str, tuple[str, str]] = OrderedDict()   # Arzi's last answers, by a random name, so they can be played
+
+
+def _sayable(text: str, lang: str) -> str | None:
+    if S.offline or not text or not LANGS[lang].voice:
+        return None
+    token = secrets.token_urlsafe(12)
+    _said[token] = (text, lang)
+    while len(_said) > 500:
+        _said.popitem(last=False)
+    return token
+
+
+def _stream(events: Callable[[], Iterator[dict]]) -> StreamingResponse:
+    def run() -> Iterator[str]:
+        lang = S.default_lang
         try:
-            d["audio_b64"] = base64.b64encode(sc.speak(turn.reply, turn.lang, S)).decode()
-        except Exception as e:  # text still works if speech fails
-            d["notes"].append(f"speech failed: {type(e).__name__}")
-        d["timings_ms"]["tts"] = int((time.perf_counter() - t) * 1000)
-    return d
+            for e in events():
+                yield json.dumps(e, ensure_ascii=False) + "\n"
+                lang = e.get("lang") or (e.get("case") or {}).get("lang") or lang
+                if e["type"] in ("answer", "reply") and (token := _sayable(e.get("reply") or e.get("text"), lang)):
+                    yield json.dumps({"type": "say", "id": token}) + "\n"
+        except Exception:
+            log.exception("a request failed")
+            yield json.dumps({"type": "error"}) + "\n"
+    return StreamingResponse(run(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
+
+# pages ----------------------------------------------------------------------------------------------------
 
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
-    return (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+    return (STATIC / "index.html").read_text(encoding="utf-8")
 
 
 @app.get("/line", response_class=HTMLResponse)
 def line() -> str:
-    return (ROOT / "app" / "static" / "line.html").read_text(encoding="utf-8")
+    return (STATIC / "line.html").read_text(encoding="utf-8")
 
 
 @app.get("/health")
@@ -69,45 +199,268 @@ def health() -> dict:
     return {"ok": True, "mode": "offline" if S.offline else "online"}
 
 
-@app.post("/api/text")
-def text(message: str = Form(...), session: str = Form("default"), lang: str = Form("auto")) -> dict:
-    hint = None if lang == "auto" else normalise(lang, S.default_lang)
-    return _with_audio(agent.handle_text(message[:2000], S, session=session, lang_hint=hint))
+@app.get("/api/setup")
+def setup(lang: str = "en-IN") -> dict:
+    lang = normalise(lang, "en-IN")
+    known = list(kb.services().values())
+    titles = translate.say([x["title"]["en-IN"] for x in known], lang, S)
+    return {"online": not S.offline, "line": samvaad_proxy.ready(), "app": S.app_link, "keep_days": S.keep_days,
+            "langs": [{"code": k, "en": l.en, "native": l.native, "voice": bool(l.voice), "rtl": l.rtl} for k, l in LANGS.items()],
+            "states": [{"code": k, "name": n, "lang": l} for k, (n, l) in STATES.items()],
+            "services": [{"id": x["id"], "title": x["title"].get(lang) or t, "states": x.get("states") or []} for x, t in zip(known, titles)]}
 
 
-@app.post("/api/talk")
-async def talk(audio: UploadFile = File(...), session: str = Form("default"), lang: str = Form("auto")) -> dict:
-    data = await audio.read()
-    if len(data) > MAX_UPLOAD:
-        raise HTTPException(413, "Audio too large")
-    if S.offline:
-        raise HTTPException(503, "Add SARVAM_API_KEY to .env to use voice. Typed text works offline.")
-    t = time.perf_counter()
-    hint = None if lang == "auto" else normalise(lang, S.default_lang)
-    transcript, detected = sc.transcribe(data, audio.filename or "speech.webm", S, language=hint)
-    stt_ms = int((time.perf_counter() - t) * 1000)
-    turn = agent.handle_text(transcript, S, session=session, lang_hint=hint or normalise(detected, S.default_lang))
-    turn.timings_ms["stt"] = stt_ms
-    d = _with_audio(turn)
-    d["transcript"] = turn.user_text  # after the guardrail, so a spoken ID number never reaches the page
-    return d
+# asking ---------------------------------------------------------------------------------------------------
+
+@app.post("/api/ask", dependencies=[Depends(costly)])
+def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str = Form("auto"), state: str = Form(""), office: str = Form(""),
+        case: str = Form(""), secret: str = Depends(me)) -> StreamingResponse:
+    data = _upload(audio) if audio else None
+    if not data and not text.strip():
+        raise HTTPException(422, "empty")
+
+    def events() -> Iterator[dict]:
+        words, spoken, trace = text, lang, []
+        if data:
+            hint = lang if lang in LANGS else None
+            words, heard = sc.start(lambda: sc.transcribe(data, audio.filename or "speech.webm", S, language=hint), trace).result()
+            if not words.strip():
+                yield {"type": "empty"}
+                return
+            spoken = hint or normalise(heard, guess(words, S.default_lang))
+        yield from agent.ask(words[:3000], S, store, secret, lang=spoken if spoken in LANGS else None, state=state if state in STATES else "",
+                             office=office if office in LANGS else None, case_id=case or None, steps=trace)
+    return _stream(events)
 
 
-@app.post("/api/photo")
-async def photo(image: UploadFile = File(...), session: str = Form("default"), lang: str = Form("mr-IN")) -> dict:
-    data = await image.read()
-    if len(data) > MAX_UPLOAD:
-        raise HTTPException(413, "Image too large")
-    if S.offline:
-        raise HTTPException(503, "Add SARVAM_API_KEY to .env to read photos.")
-    turn = agent.handle_photo(data, image.filename or "photo.jpg", S, session=session, lang=lang)
-    return _with_audio(turn)
+@app.post("/api/notice", dependencies=[Depends(costly)])
+def read_notice(image: UploadFile = File(...), lang: str = Form("auto"), secret: str = Depends(me)) -> StreamingResponse:
+    data = _upload(image)
+    kind = {b"\xff\xd8": "jpg", b"\x89P": "png", b"%P": "pdf", b"RI": "webp"}.get(data[:2])
+    if not kind:
+        raise HTTPException(415, "not_a_photo")
+    return _stream(lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None))
 
 
-@app.get("/files/{session}/{name}")
-def files(session: str, name: str):
-    base = S.out_dir.resolve()
-    path = (base / session / name).resolve()
-    if base not in path.parents or not path.is_file():
-        raise HTTPException(404)
-    return FileResponse(path)
+@app.websocket("/api/live")
+async def listen(ws: WebSocket, lang: str = "") -> None:
+    if not limits.own_page(ws):
+        return await ws.close(1008)
+    await ws.accept()
+    try:
+        if S.offline or lang not in LANGS:
+            raise HTTPException(503)
+        limits.spend(ws, S, store.spent_today())
+    except HTTPException:
+        await ws.send_json({"type": "off"})
+    else:
+        sc.warm(S)
+        await live.serve(ws, lang, S, store.meter)
+    try:
+        await ws.close()
+    except RuntimeError:   # the page closed it first
+        pass
+
+
+# saved paperwork ------------------------------------------------------------------------------------------
+
+@app.get("/api/cases")
+def cases(secret: str = Depends(me)) -> list[dict]:
+    return [agent.brief(c, S) for c in store.cases(secret)]
+
+
+@app.get("/api/cases/{case_id}")
+def one(case: dict = Depends(mine)) -> dict:
+    return agent.full(case, S, store)
+
+
+@app.delete("/api/cases/{case_id}", status_code=204)
+def drop(case: dict = Depends(mine), secret: str = Depends(me)) -> None:
+    store.drop(secret, case["id"])
+
+
+@app.delete("/api/me")
+def forget(request: Request, response: Response, secret: str = Depends(me)) -> dict:
+    response.headers["Set-Cookie"] = _cookie(request, "", 0)
+    return {"deleted": store.forget(secret)}
+
+
+class Line(BaseModel):
+    copy_: int = Field(alias="copy")
+    line: str
+    text: str = Field(max_length=2000)
+
+
+@app.post("/api/cases/{case_id}/line", dependencies=[Depends(costly)])
+def change_line(body: Line, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """One line of one copy was typed over. The other copy follows."""
+    d = letters.edit(case["letter"], body.copy_, body.line, body.text, S) if case.get("letter") else None
+    if not d:
+        raise HTTPException(404, "no_line")
+    with store.change(secret, case["id"]) as c:
+        c["letter"] = d
+        c["edits"] = {**(c.get("edits") or {}), body.line: re.sub(r"\[\[[^\]]*\]\]", "", check_input(body.text).text)[:600]}
+    return _full(case["id"], secret)
+
+
+class Office(BaseModel):
+    lang: str
+
+
+@app.post("/api/cases/{case_id}/office", dependencies=[Depends(costly)])
+def change_office(body: Office, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    if body.lang not in LANGS or not case.get("letter"):
+        raise HTTPException(422, "no_lang")
+    d = letters.readdress(case["letter"], kb.get(case["service"]), body.lang, case["lang"], S)
+    with store.change(secret, case["id"]) as c:
+        c.update(letter=d, office=body.lang, office_lang=d["office_lang"])
+    return _full(case["id"], secret)
+
+
+class Done(BaseModel):
+    done: bool
+
+
+def _step(case: dict, i: int) -> dict:
+    steps = case.get("steps") or []
+    if not 0 <= i < len(steps):
+        raise HTTPException(404, "no_step")
+    return steps[i]
+
+
+@app.post("/api/cases/{case_id}/steps/{i}")
+def tick(i: int, body: Done, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    _step(case, i)
+    with store.change(secret, case["id"]) as c:
+        c["steps"][i]["done"] = body.done
+    return _full(case["id"], secret)
+
+
+@app.post("/api/cases/{case_id}/steps/{i}/smaller", dependencies=[Depends(costly)])
+def make_smaller(i: int, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    old = _step(case, i)
+    new = agent.smaller(case, i, S)
+    if new:
+        with store.change(secret, case["id"]) as c:
+            if c["steps"][i]["do"] == old["do"]:   # nothing moved while Sarvam was thinking
+                c["steps"][i:i + 1] = new
+    return _full(case["id"], secret, same=not new)
+
+
+@app.post("/api/cases/{case_id}/plan", dependencies=[Depends(costly)])
+def plan(step: int = Form(...), text: str = Form(""), at: str = Form(""), audio: UploadFile | None = File(None), case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """When will you do it? Said, typed or picked."""
+    _step(case, step)
+    now, when = datetime.now(clock.IST), None
+    if at:
+        try:
+            when = datetime.fromisoformat(at).replace(tzinfo=clock.IST)
+        except ValueError:
+            pass
+    else:
+        said = sc.transcribe(_upload(audio), audio.filename or "speech.webm", S, language=case["lang"])[0] if audio else text
+        when = clock.when(check_input(said).text, now, S) if said.strip() and not S.offline else None
+    if not when or not now < when < now + timedelta(days=366):
+        raise HTTPException(422, "no_time")
+    with store.change(secret, case["id"]) as c:
+        c["steps"][step]["at"] = when.isoformat()
+    return _full(case["id"], secret)
+
+
+class Submitted(BaseModel):
+    date: date
+    receipt: str = ""
+
+
+@app.post("/api/cases/{case_id}/submitted")
+def submitted(body: Submitted, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    if not timedelta(0) <= clock.today() - body.date <= timedelta(days=365):
+        raise HTTPException(422, "no_date")
+    receipt = check_input(body.receipt).text.replace("[removed]", "").strip()[:60]
+    with store.change(secret, case["id"]) as c:
+        c["submitted"], c["receipt"] = body.date.isoformat(), receipt
+    store.event(case["id"], "submitted", on=body.date.isoformat(), receipt=receipt)
+    return _full(case["id"], secret)
+
+
+class Reply(BaseModel):
+    result: str = Field(pattern="^(none|refused|done)$")
+
+
+@app.post("/api/cases/{case_id}/reply")
+def replied(body: Reply, request: Request, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """What came of it: settled, nothing, or an answer that does not settle it."""
+    if body.result == "done":
+        with store.change(secret, case["id"]) as c:
+            c["closed"] = clock.today().isoformat()
+        store.event(case["id"], "done")
+        return _full(case["id"], secret)
+    c = clock.view(case)
+    if not case["submitted"] or not case.get("letter") or (body.result == "none" and c["official"] and not c["late"]):
+        raise HTTPException(409, "early")
+    costly(request)
+    return _full(agent.next_case(case, body.result, S, store, secret)["id"], secret)
+
+
+@app.get("/api/cases/{case_id}/reminder.ics")
+def reminder(request: Request, case: dict = Depends(mine)) -> Response:
+    """The planned steps, the notice's last date and the end of the office's time, as calendar alarms."""
+    title, ten = agent.brief(case, S)["title"], lambda d: datetime.combine(d, clock_time(10), clock.IST)
+    items = [(x["do"], datetime.fromisoformat(x["at"]), title) for x in case.get("steps") or [] if x.get("at") and not x.get("done")]
+    c, n = clock.view(case), case.get("notice")
+    if c["last"] and not case["closed"]:
+        items.append((title, ten(date.fromisoformat(c["last"]) + timedelta(days=1)), c["last"]))
+    if n and n["deadline"]:
+        items.append((title, ten(date.fromisoformat(n["deadline"]) - timedelta(days=2)), n["deadline"]))
+    items = [x for x in items if x[1] > datetime.now(clock.IST)] or items
+    if not items:
+        raise HTTPException(404, "no_time")
+    return Response(reminders.ics(case["id"], items, f"{request.base_url}#/work/{case['id']}"), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="arzi-reminder.ics"'})
+
+
+# speaking -------------------------------------------------------------------------------------------------
+
+_voices: OrderedDict[str, bytes] = OrderedDict()   # a sentence heard twice is paid for once
+
+
+def _voice(text: str, lang: str, request: Request) -> Response:
+    if S.offline or not LANGS[lang].voice:
+        raise HTTPException(404, "no_voice")
+    key = hashlib.sha256(f"{lang}:{text}".encode()).hexdigest()
+    if key in _voices:
+        _voices.move_to_end(key)
+        return Response(_voices[key], media_type="audio/mpeg")
+    costly(request)
+    parts = sc.speak_stream(text, lang, S)
+    first = next(parts)   # a failure must be an error code, not half a sound
+
+    def run() -> Iterator[bytes]:
+        whole = [first]
+        yield first
+        for p in parts:
+            whole.append(p)
+            yield p
+        _voices[key] = b"".join(whole)
+        while len(_voices) > 200:
+            _voices.popitem(last=False)
+    return StreamingResponse(run(), media_type="audio/mpeg")
+
+
+@app.get("/api/say/{token}")
+def say(token: str, request: Request) -> Response:
+    if token not in _said:
+        raise HTTPException(404, "gone")
+    return _voice(*_said[token], request)
+
+
+@app.get("/api/cases/{case_id}/copies/{n}/say")
+def read_aloud(n: int, request: Request, line: str = "", ahead: bool = False, case: dict = Depends(mine)) -> Response:
+    """The whole copy, or one line of it, so that the page can show which line is being read. ahead: the next letter."""
+    made = ((agent.ahead(case, S) if ahead else case.get("letter")) or {}).get("copies") or []
+    if not 0 <= n < len(made):
+        raise HTTPException(404, "no_copy")
+    text = letters.spoken(made[n], line)
+    if not text:
+        raise HTTPException(404, "no_line")
+    return _voice(text, made[n]["lang"], request)

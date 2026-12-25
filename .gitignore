@@ -14,3 +14,10 @@ demo/work/
 demo/*.mp4
 demo/lines.md
 demo/notice.jpg
+
+# saved paperwork
+data/
+
+# the laptop app
+desktop/node_modules/
+desktop/dist/

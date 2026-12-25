@@ -1,0 +1,106 @@
+// The opening screen: say it in your language, over a sunrise flight across India.
+import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, toast, oops, font} from '/static/core.js';
+import {Ear, hush, play} from '/static/voice.js';
+import {request, readNotice} from '/static/work.js';
+import {India, PLACES} from '/static/india.js';
+import {desk} from '/static/desk.js';
+
+const FIRST = ['hi-IN', 'bn-IN', 'mr-IN', 'te-IN', 'ta-IN', 'gu-IN', 'ur-IN', 'kn-IN', 'od-IN', 'ml-IN', 'pa-IN', 'as-IN'], BARS = 36, calm = matchMedia('(prefers-reduced-motion: reduce)');
+let sky, ear = null, busy = false, shows = [], turn = 0, timer = 0, box, bars, levels = Array(BARS).fill(0), stopped = false;
+
+export function talk(open) {
+  box = h('section.talk', {'data-state': 'idle'},
+    h('div.land'), h('div.shade'),
+    h('div.hero', {},
+      h('h1', {}, h('span', {}), h('span', {})), h('p.sub', {}, t('sub')),
+      h('div.askbar', {}, h('button.mic', {type: 'button', onclick: press}, h('i', {}, icon('mic')), h('span.bars', {'aria-hidden': 'true'}, ...Array.from({length: BARS}, () => h('s'))), h('b', {role: 'status'}, t('press')))),
+      h('form.typed', {hidden: true, onsubmit: e => { e.preventDefault(); const text = $('textarea', box).value.trim(); if (text) send({text}); }},
+        h('textarea', {rows: 2, maxlength: 3000, placeholder: t('placeholder'), 'aria-label': t('placeholder'), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }}), h('button.go', {type: 'submit'}, t('send'))),
+      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), button('quiet', 'paper', t('sample'), sample)),
+      h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
+    h('div.stagebox', {}, h('article.glass'), h('article.said')),
+    h('div.langs', {role: 'group', 'aria-label': t('pick_lang')}, ...FIRST.map(c => h('button', {type: 'button', 'data-c': c, ...tongue(c), onclick: () => choose(c), title: langOf(c).en}, langOf(c).native)),
+      h('button.more', {type: 'button', onclick: open.languages}, t('more', {n: S.setup.langs.length - FIRST.length})), h('button.pause', {type: 'button', 'aria-label': t('stop'), onclick: () => (stopped ? resume() : halt())}, icon('pause'))));
+  bars = [...box.querySelectorAll('.bars s')]; box.open = open;
+  if (!S.setup.online) $('.mic b', box).textContent = t('type');
+  queueMicrotask(() => {
+    const land = $('.land', box); if (!sky) { sky = new India(land, $('.sunmark') ?? document.body.appendChild(h('i.sunmark')), PLACES[S.lang] ?? 1); } else { land.replaceWith(sky.box); if (S.picked) sky.go(PLACES[S.lang] ?? 1); }
+    if (!shows.length) fetch('/static/examples.json').then(r => r.json()).then(x => { shows = x; begin(); }).catch(() => heads()); else begin();
+  });
+  return box;
+}
+export function leave() { clearInterval(timer); ear?.off(); ear = null; busy = false; }
+
+// the examples: real letters that Arzi wrote, one for each land --------------------------------------------------
+function begin() {
+  const here = sky?.place ?? 0, other = shows.filter(x => x.office_lang !== S.lang); turn = shows.indexOf((S.picked ? other : shows).find(x => x.place === here) ?? other[0]); show(false);
+  clearInterval(timer); if (!S.picked && !stopped && !calm.matches) timer = setInterval(() => { turn = (turn + 1) % shows.length; show(); }, 11000);
+  $('.pause', box).hidden = S.picked || calm.matches;
+}
+function halt() { stopped = true; clearInterval(timer); const p = $('.pause', box); p?.replaceChildren(icon('play')); p?.setAttribute('aria-label', t('listen')); }
+function resume() { stopped = false; $('.pause', box).replaceChildren(icon('pause')); begin(); }
+function show(fly = true) {
+  const x = shows[turn]; if (!x || !box?.isConnected) return; const spoke = S.picked ? S.lang : x.said.lang, text = S.picked ? t(x.key) : x.said.text;
+  if (fly) sky?.go(x.place); font(spoke); font(x.office_lang);
+  const line = (l, i) => h('p', {}, i === x.mark ? h('mark', {}, l) : l);
+  $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('example')), h('span', tongue(x.office_lang), langOf(x.office_lang).native)), h('div.letter', tongue(x.office_lang), !x.to.includes('[[') && h('p.to', {}, x.to), h('p.subj', {}, x.subject), ...x.lines.map(line)));
+  $('.said', box).replaceChildren(h('small', {}, t('said')), h('p', tongue(spoke), text));
+  $('.stagebox', box).animate?.([{opacity: 0}, {opacity: 1}], {duration: calm.matches ? 0 : 900, easing: 'ease-out'}); heads(x);
+}
+function heads(x) {
+  const mine = S.picked || !x ? S.lang : x.said.lang, office = S.picked && officeLang() ? officeLang() : x?.office_lang ?? officeLang() ?? 'mr-IN', [a, b] = $('h1', box).children;
+  const fill = (el, key, code) => { const [l, r] = t(key, {lang: '\u0000'}).split('\u0000'); el.replaceChildren(l, h('em', tongue(code), langOf(code).native), r ?? ''); };
+  fill(a, 'hero1', mine); fill(b, 'hero2', office);
+  fitter.disconnect(); for (const el of [a, b, a.parentElement]) fitter.observe(el);
+  fit(); for (const l of box.querySelectorAll('.langs [data-c]')) l.setAttribute('aria-pressed', l.dataset.c === mine);
+}
+const LEAST = 30, fitter = new ResizeObserver(() => fit());                      // the text changes width when its font arrives
+function fit() {                                                                // both lines at one size, each on one line where the screen allows it
+  const h1 = box && $('h1', box); if (!h1?.isConnected) return; h1.style.fontSize = ''; h1.classList.add('one');
+  const need = Math.max(...[...h1.children].map(x => x.offsetWidth)), have = h1.clientWidth, to = Math.floor(parseFloat(getComputedStyle(h1).fontSize) * have / need);
+  if (need <= have) return;
+  if (to >= LEAST) h1.style.fontSize = `${to}px`; else h1.classList.remove('one');
+}
+async function choose(code) { clearInterval(timer); await setLang(code, true); }                 // which redraws this screen
+
+// speaking ------------------------------------------------------------------------------------------------------
+const state = (name, words) => { box.dataset.state = name; $('.mic b', box).textContent = words; };
+function said(text, lang) { $('.said', box).replaceChildren(h('small', {}, t('said')), h('p', tongue(lang), text)); }
+function wave(level) { levels.push(Math.min(1, level * 7)); levels.shift(); sky?.level(level); bars.forEach((b, i) => { b.style.transform = `scaleY(${.10 + .90 * levels[i] * (1 - Math.abs(i - BARS / 2) / BARS)})`; }); }
+
+async function press() {
+  if (busy) return;
+  if (ear) return finish();
+  if (!S.setup.online) return typing();
+  clearInterval(timer); hush();
+  const mine = ear = new Ear({level: wave, words: x => said(x, S.lang), quiet: finish});
+  state('open', t('wait'));
+  try { await mine.open(S.picked ? S.lang : 'auto'); } catch { mine.off(); ear = null; state('idle', t('press')); toast(t('e_mic'), true); return typing(); }
+  if (ear !== mine) return mine.off();
+  state('hearing', t('listening')); $('.said', box).replaceChildren(h('small', {}, t('said')), h('p.hint', {}, t('finish')));
+}
+async function finish() {
+  if (!ear) return; const mine = ear; ear = null; busy = true; state('waiting', t('wait')); wave(0);
+  try { send(await mine.close()); } catch (e) { busy = false; state('idle', t('press')); oops(e); }
+}
+async function send({text, blob, name}) {
+  clearInterval(timer); busy = true; state('waiting', t('writing')); if (text) said(text, S.lang);
+  const idle = () => { busy = false; if (box.isConnected) state('idle', t('press')); };
+  await request('/api/ask', text ? {text} : {audio: [blob, name]}, {
+    heard: e => { said(e.text, e.lang); state('waiting', t('writing')); }, nothing: idle, case: id => { busy = false; box.open.work(id); },
+    reply: e => { idle(); $('.glass', box).replaceChildren(h('header', {}, h('span', {}, 'Arzi')), h('div.letter', tongue(e.lang), h('p', {}, e.text))); }});
+  idle();
+}
+export function say(text) { send({text}); }
+export function listen() { if (!box?.isConnected || busy || ear) return; if ($('.typed', box).hidden) press(); else $('textarea', box).focus(); }   // the laptop app's shortcut
+function typing() { const f = $('.typed', box), open = f.hidden; f.hidden = !open; $('.askbar', box).hidden = open && true; $('.other .quiet', box).replaceChildren(icon(open ? 'mic' : 'keys'), h('span', {}, t(open ? 'speak' : 'type'))); if (open) $('textarea', f).focus(); }
+
+// a photo of a notice ---------------------------------------------------------------------------------------------
+export async function notice(file) {
+  if (busy) return; busy = true; clearInterval(timer);
+  if (box?.isConnected) { state('waiting', t('reading')); const src = /^image\//.test(file.type) ? URL.createObjectURL(file) : null; $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('reading')), h('span', {}, t('not_kept'))), src ? h('div.scan', {}, h('img', {src, alt: ''})) : ''); $('.said', box).replaceChildren(); }
+  const idle = () => { busy = false; if (box?.isConnected) { state('idle', t('press')); show(false); } };
+  await readNotice(file, {nothing: idle, case: id => { busy = false; box.open.work(id); }}); busy = false;
+}
+async function sample() { notice(await (await fetch('/static/sample-notice.jpg')).blob()); }
+

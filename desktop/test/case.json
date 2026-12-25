@@ -1,0 +1,308 @@
+{
+ "id": "demo-1",
+ "service": "application",
+ "lang": "hi-IN",
+ "office_lang": "bn-IN",
+ "state": "WB",
+ "submitted": "2026-12-25",
+ "closed": null,
+ "touched": 1798191084.1226768,
+ "title": "सड़क पर स्ट्रीट लाइट की मरम्मत",
+ "kind": "",
+ "clock": {
+  "days": 15,
+  "why": "",
+  "source": "",
+  "official": false,
+  "submitted": "2026-12-25",
+  "last": "2027-01-09",
+  "gone": 0,
+  "left": 15,
+  "late": false,
+  "file_by": null
+ },
+ "done": 0,
+ "steps_total": 3,
+ "next_do": "आवेदन पढ़ें और खाली जगह भरें",
+ "plans": [],
+ "notice_by": null,
+ "next": null,
+ "parent": null,
+ "words": [
+  "मेरा नाम सुनीता देवी है। हावड़ा में हमारी गली की स्ट्रीट लाइट तीन हफ्ते से बंद है। रात में बहुत अंधेरा रहता है। इसे ठीक करवाना है।"
+ ],
+ "reply": "आपका आवेदन तैयार है। उसे अपनी भाषा में पढ़ें, खाली जगह भरें, छापें और जमा करें। फिर मुझे तारीख बताइए, दिन मैं गिनता रहूंगा।",
+ "steps": [
+  {
+   "do": "आवेदन पढ़ें और खाली जगह भरें",
+   "en": "Read the letter and fill the blanks",
+   "why": "",
+   "minutes": 5
+  },
+  {
+   "do": "उसे छापें और कार्यालय की प्रति पर हस्ताक्षर करें",
+   "en": "Print it and sign the office's copy",
+   "why": "",
+   "minutes": 10
+  },
+  {
+   "do": "उसे जमा करें और मुहर लगी प्रति या रसीद संभाल कर रखें",
+   "en": "Submit it and keep a stamped copy or receipt",
+   "why": "",
+   "minutes": 30
+  }
+ ],
+ "documents": [],
+ "sources": [],
+ "checked_for": [],
+ "letter": {
+  "by": "llm",
+  "state": "WB",
+  "office_lang": "bn-IN",
+  "copies": [
+   {
+    "lang": "bn-IN",
+    "to": "ওয়ার্ড অফিসার, পৌর কর্পোরেশন",
+    "subject": "রাস্তার বাতি মেরামত করুন",
+    "labels": {
+     "to": "প্রতি",
+     "subject": "বিষয়",
+     "sign": "স্বাক্ষর",
+     "date": "তারিখ",
+     "greeting": "মহাশয়/মহাশয়া,"
+    },
+    "lines": [
+     {
+      "id": "me",
+      "text": "আমার নাম সুনিতা দেবী। আমার ঠিকানা হাওড়া।",
+      "doubt": false
+     },
+     {
+      "id": "r0",
+      "text": "আমাদের হাওড়ার রাস্তায় তিন সপ্তাহ ধরে কোনো বাতি নেই, আর রাতে খুব অন্ধকার থাকে।",
+      "doubt": false
+     },
+     {
+      "id": "r1",
+      "text": "দয়া করে আমাদের রাস্তার বাতিটি মেরামত করে দিন।",
+      "doubt": false
+     },
+     {
+      "id": "end",
+      "text": "অনুগ্রহ করে এটি দেখুন এবং আমাকে লিখিতভাবে উত্তর দিন।",
+      "doubt": false
+     }
+    ]
+   },
+   {
+    "lang": "hi-IN",
+    "to": "वार्ड अधिकारी, नगर निगम",
+    "subject": "सड़क पर स्ट्रीट लाइट की मरम्मत",
+    "labels": {
+     "to": "सेवा में",
+     "subject": "विषय",
+     "sign": "हस्ताक्षर",
+     "date": "दिनांक",
+     "greeting": "महोदय/महोदया,"
+    },
+    "lines": [
+     {
+      "id": "me",
+      "text": "मेरा नाम सुनीता देवी है। मेरा पता हावड़ा है।",
+      "doubt": false
+     },
+     {
+      "id": "r0",
+      "text": "हावड़ा में हमारी गली में तीन हफ़्तों से स्ट्रीट लाइट नहीं है, और रात में बहुत अंधेरा रहता है।",
+      "doubt": false
+     },
+     {
+      "id": "r1",
+      "text": "कृपया हमारी गली की स्ट्रीट लाइट ठीक करवा दीजिए।",
+      "doubt": false
+     },
+     {
+      "id": "end",
+      "text": "कृपया इस पर ध्यान दें और मुझे लिखित उत्तर दें।",
+      "doubt": false
+     }
+    ]
+   }
+  ],
+  "subject_en": "Repair of street light on the street",
+  "to_en": "The Ward Officer, Municipal Corporation",
+  "lines_en": [
+   [
+    "me",
+    "My name is सुनीता देवी. My address is Howrah."
+   ],
+   [
+    "r0",
+    "Our street in Howrah has had no street light for three weeks, and it remains very dark at night."
+   ],
+   [
+    "r1",
+    "Please repair the street light on our street."
+   ],
+   [
+    "end",
+    "Please look into this and reply to me in writing."
+   ]
+  ],
+  "guess": true
+ },
+ "receipt": "2026/4471",
+ "trace": [],
+ "took_ms": 5128,
+ "notice": null,
+ "ahead": {
+  "by": "rules",
+  "state": "WB",
+  "office_lang": "bn-IN",
+  "copies": [
+   {
+    "lang": "bn-IN",
+    "to": "জন তথ্য আধিকারিক (ওয়ার্ড অফিসার, পৌর কর্পোরেশন)",
+    "named": "",
+    "subject": "আমার 25/12/2026 তারিখের আবেদন সম্পর্কে তথ্য",
+    "labels": {
+     "to": "প্রতি",
+     "subject": "বিষয়",
+     "sign": "স্বাক্ষর",
+     "date": "তারিখ",
+     "greeting": "মহাশয়/মহাশয়া,"
+    },
+    "lines": [
+     {
+      "id": "me",
+      "text": "আমার নাম সুনিতা দেবী। আমার ঠিকানা হাওড়া।",
+      "doubt": false
+     },
+     {
+      "id": "r0",
+      "text": "অনুগ্রহ করে তথ্যের অধিকার আইন, 2005-এর 6(1) ধারার অধীনে আমাকে নিচের তথ্যগুলি দিন:",
+      "doubt": false
+     },
+     {
+      "id": "r1",
+      "text": "“রাস্তার বাতি মেরামত করুন” বিষয়ে 25/12/2026 তারিখে জমা দেওয়া আবেদনটির (জমা দেওয়ার স্থান: ওয়ার্ড অফিসার, পৌর কর্পোরেশন) উপর এখন পর্যন্ত কী ব্যবস্থা নেওয়া হয়েছে, অনুগ্রহ করে জানান।",
+      "doubt": false
+     },
+     {
+      "id": "r2",
+      "text": "যে আধিকারিক এটি দেখছেন, অনুগ্রহ করে তাঁর নাম ও পদ জানান।",
+      "doubt": false
+     },
+     {
+      "id": "r3",
+      "text": "কোন তারিখের মধ্যে এর নিষ্পত্তি হবে, অনুগ্রহ করে তা জানান।",
+      "doubt": false
+     },
+     {
+      "id": "end",
+      "text": "এই তথ্য অন্য কোনো কার্যালয়ের কাছে থাকলে, অনুগ্রহ করে আইনের 6(3) ধারা অনুযায়ী এই আবেদনটি সেখানে পাঠান এবং আমাকে জানান।",
+      "doubt": false
+     }
+    ]
+   },
+   {
+    "lang": "hi-IN",
+    "to": "जन सूचना अधिकारी (वार्ड अधिकारी, नगर निगम)",
+    "named": "",
+    "subject": "दिनांक 25/12/2026 के मेरे आवेदन के बारे में सूचना",
+    "labels": {
+     "to": "सेवा में",
+     "subject": "विषय",
+     "sign": "हस्ताक्षर",
+     "date": "दिनांक",
+     "greeting": "महोदय/महोदया,"
+    },
+    "lines": [
+     {
+      "id": "me",
+      "text": "मेरा नाम सुनीता देवी है। मेरा पता हावड़ा है।",
+      "doubt": false
+     },
+     {
+      "id": "r0",
+      "text": "सूचना का अधिकार अधिनियम, 2005 की धारा 6(1) के अंतर्गत कृपया मुझे निम्नलिखित सूचना दें:",
+      "doubt": false
+     },
+     {
+      "id": "r1",
+      "text": "“सड़क पर स्ट्रीट लाइट की मरम्मत” के बारे में वार्ड अधिकारी, नगर निगम में दिनांक 25/12/2026 को दिए गए आवेदन पर अब तक क्या कार्रवाई हुई है, कृपया बताएं।",
+      "doubt": false
+     },
+     {
+      "id": "r2",
+      "text": "इस पर काम कर रहे अधिकारी का नाम और पद दें।",
+      "doubt": false
+     },
+     {
+      "id": "r3",
+      "text": "कृपया बताएं कि इस पर किस तारीख तक निर्णय होगा।",
+      "doubt": false
+     },
+     {
+      "id": "end",
+      "text": "यदि यह सूचना किसी अन्य कार्यालय के पास हो, तो कृपया अधिनियम की धारा 6(3) के अनुसार यह आवेदन उन्हें भेजें और मुझे सूचित करें।",
+      "doubt": false
+     }
+    ]
+   }
+  ],
+  "subject_en": "Information about my application dated 25 December 2026",
+  "to_en": "The Public Information Officer (The Ward Officer, Municipal Corporation)",
+  "office_en": "",
+  "named_en": "",
+  "lines_en": [
+   [
+    "me",
+    "My name is सुनीता देवी. My address is Howrah."
+   ],
+   [
+    "r0",
+    "Please give me the following information under section 6(1) of the Right to Information Act, 2005:"
+   ],
+   [
+    "r1",
+    "Please state what has been done so far on the application about Repair of street light on the street, submitted to The Ward Officer, Municipal Corporation on 25 December 2026."
+   ],
+   [
+    "r2",
+    "Please give the name and post of the officer who is dealing with it."
+   ],
+   [
+    "r3",
+    "Please state the date by which it will be decided."
+   ],
+   [
+    "end",
+    "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me."
+   ]
+  ],
+  "service": "rti",
+  "kind": ""
+ },
+ "events": [
+  {
+   "at": 1798191076.9863415,
+   "kind": "said",
+   "lang": "hi-IN"
+  },
+  {
+   "at": 1798191080.949377,
+   "kind": "written",
+   "langs": [
+    "bn-IN",
+    "hi-IN"
+   ]
+  },
+  {
+   "at": 1798191084.1229527,
+   "kind": "submitted",
+   "on": "2026-12-25",
+   "receipt": "2026/4471"
+  }
+ ]
+}

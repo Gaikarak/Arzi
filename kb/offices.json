@@ -1,0 +1,283 @@
+{
+ "about": "offices: the office that usually deals with a request, for people who don't know where to write. Arzi shows it as a suggestion to check, never as a fact. names: how well-known offices are called in each language, so that no translator has to guess.",
+ "offices": [
+  {
+   "id": "ward",
+   "for": "street lights, garbage, drains, water supply or roads in a town or city",
+   "name": {
+    "en-IN": "The Ward Officer, Municipal Corporation",
+    "mr-IN": "मा. प्रभाग अधिकारी, महानगरपालिका",
+    "hi-IN": "वार्ड अधिकारी, नगर निगम"
+   }
+  },
+  {
+   "id": "village",
+   "for": "the same things in a village, when they say it is a village",
+   "name": {
+    "en-IN": "The Village Development Officer, Gram Panchayat",
+    "mr-IN": "मा. ग्रामविकास अधिकारी, ग्रामपंचायत",
+    "hi-IN": "ग्राम विकास अधिकारी, ग्राम पंचायत"
+   }
+  },
+  {
+   "id": "electricity",
+   "for": "electricity supply, a meter or an electricity bill",
+   "name": {
+    "en-IN": "The Assistant Engineer, Electricity Distribution Company",
+    "mr-IN": "मा. सहायक अभियंता, वीज वितरण कंपनी",
+    "hi-IN": "सहायक अभियंता, विद्युत वितरण कंपनी"
+   }
+  },
+  {
+   "id": "welfare",
+   "for": "a widow, old-age or disability pension, or another welfare scheme",
+   "name": {
+    "en-IN": "The District Social Welfare Officer",
+    "mr-IN": "मा. जिल्हा समाजकल्याण अधिकारी",
+    "hi-IN": "जिला समाज कल्याण अधिकारी"
+   }
+  },
+  {
+   "id": "labour",
+   "for": "unpaid wages or how an employer treats workers",
+   "name": {
+    "en-IN": "The Labour Officer",
+    "mr-IN": "मा. कामगार अधिकारी",
+    "hi-IN": "श्रम अधिकारी"
+   }
+  },
+  {
+   "id": "pf",
+   "for": "provident fund (PF)",
+   "name": {
+    "en-IN": "The Regional Provident Fund Commissioner",
+    "mr-IN": "मा. प्रादेशिक भविष्य निर्वाह निधी आयुक्त",
+    "hi-IN": "क्षेत्रीय भविष्य निधि आयुक्त"
+   }
+  },
+  {
+   "id": "school",
+   "for": "a school or college: a certificate, fees, admission or marks",
+   "name": {
+    "en-IN": "The Principal",
+    "mr-IN": "मा. मुख्याध्यापक / प्राचार्य",
+    "hi-IN": "प्रधानाचार्य"
+   }
+  },
+  {
+   "id": "police",
+   "for": "a theft, a lost document or another police matter",
+   "name": {
+    "en-IN": "The Station House Officer, Police Station",
+    "mr-IN": "मा. वरिष्ठ पोलीस निरीक्षक, पोलीस ठाणे",
+    "hi-IN": "थाना प्रभारी, पुलिस थाना"
+   }
+  },
+  {
+   "id": "hospital",
+   "for": "a government hospital",
+   "name": {
+    "en-IN": "The Medical Superintendent",
+    "mr-IN": "मा. वैद्यकीय अधीक्षक",
+    "hi-IN": "चिकित्सा अधीक्षक"
+   }
+  },
+  {
+   "id": "births",
+   "for": "a birth or death certificate",
+   "name": {
+    "en-IN": "The Registrar of Births and Deaths",
+    "mr-IN": "मा. निबंधक, जन्म व मृत्यू",
+    "hi-IN": "रजिस्ट्रार, जन्म एवं मृत्यु"
+   }
+  },
+  {
+   "id": "revenue",
+   "for": "land records or a caste certificate",
+   "name": {
+    "en-IN": "The Tahsildar",
+    "mr-IN": "मा. तहसीलदार",
+    "hi-IN": "तहसीलदार"
+   }
+  },
+  {
+   "id": "transport",
+   "for": "vehicle papers or a licence they already applied for",
+   "name": {
+    "en-IN": "The Regional Transport Officer",
+    "mr-IN": "मा. प्रादेशिक परिवहन अधिकारी",
+    "hi-IN": "क्षेत्रीय परिवहन अधिकारी"
+   }
+  },
+  {
+   "id": "post",
+   "for": "post, a money order or a post office account",
+   "name": {
+    "en-IN": "The Postmaster",
+    "mr-IN": "मा. पोस्टमास्तर",
+    "hi-IN": "पोस्टमास्टर"
+   }
+  },
+  {
+   "id": "company",
+   "for": "a shop, phone, gas or insurance company, or a refund from one",
+   "name": {
+    "en-IN": "The Grievance Officer",
+    "mr-IN": "मा. तक्रार अधिकारी",
+    "hi-IN": "शिकायत अधिकारी"
+   }
+  }
+ ],
+ "names": [
+  {
+   "en-IN": "Municipal Corporation",
+   "mr-IN": "महानगरपालिका",
+   "hi-IN": "नगर निगम",
+   "bn-IN": "পৌর নিগম",
+   "ta-IN": "மாநகராட்சி",
+   "te-IN": "మునిసిపల్ కార్పొరేషన్",
+   "kn-IN": "ಮಹಾನಗರ ಪಾಲಿಕೆ",
+   "ml-IN": "മുനിസിപ്പൽ കോർപ്പറേഷൻ",
+   "gu-IN": "મહાનગરપાલિકા",
+   "pa-IN": "ਨਗਰ ਨਿਗਮ",
+   "od-IN": "ମହାନଗର ନିଗମ",
+   "ur-IN": "میونسپل کارپوریشن",
+   "as-IN": "পৌৰ নিগম"
+  },
+  {
+   "en-IN": "Municipality",
+   "mr-IN": "नगरपालिका",
+   "hi-IN": "नगर पालिका",
+   "bn-IN": "পৌরসভা",
+   "ta-IN": "நகராட்சி",
+   "te-IN": "మునిసిపాలిటీ",
+   "kn-IN": "ನಗರಸಭೆ",
+   "ml-IN": "നഗരസഭ",
+   "gu-IN": "નગરપાલિકા",
+   "pa-IN": "ਨਗਰ ਕੌਂਸਲ",
+   "od-IN": "ପୌରପାଳିକା",
+   "ur-IN": "میونسپلٹی",
+   "as-IN": "পৌৰসভা"
+  },
+  {
+   "en-IN": "Gram Panchayat",
+   "mr-IN": "ग्रामपंचायत",
+   "hi-IN": "ग्राम पंचायत",
+   "bn-IN": "গ্রাম পঞ্চায়েত",
+   "ta-IN": "கிராம ஊராட்சி",
+   "te-IN": "గ్రామ పంచాయతీ",
+   "kn-IN": "ಗ್ರಾಮ ಪಂಚಾಯಿತಿ",
+   "ml-IN": "ഗ്രാമപഞ്ചായത്ത്",
+   "gu-IN": "ગ્રામ પંચાયત",
+   "pa-IN": "ਗ੍ਰਾਮ ਪੰਚਾਇਤ",
+   "od-IN": "ଗ୍ରାମ ପଞ୍ଚାୟତ",
+   "ur-IN": "گرام پنچایت",
+   "as-IN": "গাঁও পঞ্চায়ত"
+  },
+  {
+   "en-IN": "Police Station",
+   "mr-IN": "पोलीस ठाणे",
+   "hi-IN": "पुलिस थाना",
+   "bn-IN": "থানা",
+   "ta-IN": "காவல் நிலையம்",
+   "te-IN": "పోలీస్ స్టేషన్",
+   "kn-IN": "ಪೊಲೀಸ್ ಠಾಣೆ",
+   "ml-IN": "പോലീസ് സ്റ്റേഷൻ",
+   "gu-IN": "પોલીસ સ્ટેશન",
+   "pa-IN": "ਪੁਲਿਸ ਥਾਣਾ",
+   "od-IN": "ପୋଲିସ ଥାନା",
+   "ur-IN": "پولیس تھانہ",
+   "as-IN": "আৰক্ষী থানা"
+  },
+  {
+   "en-IN": "Post Office",
+   "mr-IN": "टपाल कार्यालय",
+   "hi-IN": "डाकघर",
+   "bn-IN": "ডাকঘর",
+   "ta-IN": "அஞ்சலகம்",
+   "te-IN": "పోస్టాఫీసు",
+   "kn-IN": "ಅಂಚೆ ಕಚೇರಿ",
+   "ml-IN": "പോസ്റ്റ് ഓഫീസ്",
+   "gu-IN": "પોસ્ટ ઓફિસ",
+   "pa-IN": "ਡਾਕਖਾਨਾ",
+   "od-IN": "ଡାକଘର",
+   "ur-IN": "ڈاک خانہ",
+   "as-IN": "ডাকঘৰ"
+  },
+  {
+   "en-IN": "Electricity Board",
+   "mr-IN": "वीज मंडळ",
+   "hi-IN": "बिजली बोर्ड",
+   "bn-IN": "বিদ্যুৎ পর্ষদ",
+   "ta-IN": "மின்சார வாரியம்",
+   "te-IN": "విద్యుత్ బోర్డు",
+   "kn-IN": "ವಿದ್ಯುತ್ ಮಂಡಳಿ",
+   "ml-IN": "വൈദ്യുതി ബോർഡ്",
+   "gu-IN": "વીજળી બોર્ડ",
+   "pa-IN": "ਬਿਜਲੀ ਬੋਰਡ",
+   "od-IN": "ବିଦ୍ୟୁତ ବୋର୍ଡ",
+   "ur-IN": "بجلی بورڈ",
+   "as-IN": "বিদ্যুৎ পৰিষদ"
+  },
+  {
+   "en-IN": "Public Works Department",
+   "mr-IN": "सार्वजनिक बांधकाम विभाग",
+   "hi-IN": "लोक निर्माण विभाग",
+   "bn-IN": "পূর্ত দপ্তর",
+   "ta-IN": "பொதுப்பணித் துறை",
+   "te-IN": "ప్రజా పనుల శాఖ",
+   "kn-IN": "ಲೋಕೋಪಯೋಗಿ ಇಲಾಖೆ",
+   "ml-IN": "പൊതുമരാമത്ത് വകുപ്പ്",
+   "gu-IN": "જાહેર બાંધકામ વિભાગ",
+   "pa-IN": "ਲੋਕ ਨਿਰਮਾਣ ਵਿਭਾਗ",
+   "od-IN": "ପୂର୍ତ୍ତ ବିଭାଗ",
+   "ur-IN": "محکمہ تعمیرات عامہ",
+   "as-IN": "গড়কাপ্তানি বিভাগ"
+  },
+  {
+   "en-IN": "Tahsil Office",
+   "mr-IN": "तहसील कार्यालय",
+   "hi-IN": "तहसील कार्यालय",
+   "bn-IN": "তহশিল অফিস",
+   "ta-IN": "வட்டாட்சியர் அலுவலகம்",
+   "te-IN": "తహశీల్దార్ కార్యాలయం",
+   "kn-IN": "ತಹಶೀಲ್ದಾರ್ ಕಚೇರಿ",
+   "ml-IN": "താലൂക്ക് ഓഫീസ്",
+   "gu-IN": "મામલતદાર કચેરી",
+   "pa-IN": "ਤਹਿਸੀਲ ਦਫ਼ਤਰ",
+   "od-IN": "ତହସିଲ କାର୍ଯ୍ୟାଳୟ",
+   "ur-IN": "تحصیل دفتر",
+   "as-IN": "তহচিল কাৰ্যালয়"
+  },
+  {
+   "en-IN": "District Collector's Office",
+   "mr-IN": "जिल्हाधिकारी कार्यालय",
+   "hi-IN": "जिलाधिकारी कार्यालय",
+   "bn-IN": "জেলাশাসকের দপ্তর",
+   "ta-IN": "மாவட்ட ஆட்சியர் அலுவலகம்",
+   "te-IN": "జిల్లా కలెక్టర్ కార్యాలయం",
+   "kn-IN": "ಜಿಲ್ಲಾಧಿಕಾರಿ ಕಚೇರಿ",
+   "ml-IN": "ജില്ലാ കളക്ടറുടെ ഓഫീസ്",
+   "gu-IN": "જિલ્લા કલેક્ટર કચેરી",
+   "pa-IN": "ਡਿਪਟੀ ਕਮਿਸ਼ਨਰ ਦਫ਼ਤਰ",
+   "od-IN": "ଜିଲ୍ଲାପାଳଙ୍କ କାର୍ଯ୍ୟାଳୟ",
+   "ur-IN": "ضلع کلکٹر کا دفتر",
+   "as-IN": "জিলা উপায়ুক্তৰ কাৰ্যালয়"
+  },
+  {
+   "en-IN": "State Bank of India",
+   "mr-IN": "भारतीय स्टेट बँक",
+   "hi-IN": "भारतीय स्टेट बैंक",
+   "bn-IN": "ভারতীয় স্টেট ব্যাংক",
+   "ta-IN": "பாரத ஸ்டேட் வங்கி",
+   "te-IN": "భారతీయ స్టేట్ బ్యాంక్",
+   "kn-IN": "ಭಾರತೀಯ ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್",
+   "ml-IN": "സ്റ്റേറ്റ് ബാങ്ക് ഓഫ് ഇന്ത്യ",
+   "gu-IN": "ભારતીય સ્ટેટ બેંક",
+   "pa-IN": "ਭਾਰਤੀ ਸਟੇਟ ਬੈਂਕ",
+   "od-IN": "ଭାରତୀୟ ଷ୍ଟେଟ ବ୍ୟାଙ୍କ",
+   "ur-IN": "اسٹیٹ بینک آف انڈیا",
+   "as-IN": "ভাৰতীয় ষ্টেট বেংক"
+  }
+ ]
+}

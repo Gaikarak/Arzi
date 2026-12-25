@@ -35,12 +35,19 @@ class Settings:
     samvaad_org: str = os.getenv("SAMVAAD_ORG_ID", "")
     samvaad_workspace: str = os.getenv("SAMVAAD_WORKSPACE_ID", "")
     samvaad_app: str = os.getenv("SAMVAAD_APP_ID", "")
-    out_dir: Path = ROOT / "out"
+    app_link: str = os.getenv("ARZI_APP_LINK", "")                           # where the laptop app is downloaded; empty hides the link
+    db_path: Path = Path(os.getenv("ARZI_DB", "") or Path(os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "") or ROOT / "data") / "arzi.db")
+    keep_days: int = int(os.getenv("ARZI_KEEP_DAYS", "90"))                 # saved work is deleted after this
+    daily_rupees: float = float(os.getenv("ARZI_DAILY_RUPEES", "250"))      # Sarvam spending stops here each day
+    per_minute: int = int(os.getenv("ARZI_PER_MINUTE", "40"))               # costly requests from one address
+    # Behind a host's proxy: the header in which that proxy puts the visitor's address. Without it no such header is believed.
+    visitor_header: str = (os.getenv("ARZI_VISITOR_HEADER", "") or ("x-real-ip" if os.getenv("RAILWAY_ENVIRONMENT_NAME") else "")).lower()
+
+    @property
+    def behind_proxy(self) -> bool:
+        return bool(self.visitor_header)
 
     @property
     def offline(self) -> bool:
         """No key means offline mode: keyword routing and template answers, no audio."""
         return not self.api_key
-
-
-SUPPORTED_LANGS = {"mr-IN": "Marathi", "hi-IN": "Hindi", "en-IN": "English"}

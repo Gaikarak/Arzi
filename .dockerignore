@@ -1,0 +1,7 @@
+# Only what the server needs. Keys, saved paperwork and videos stay out because they are not named here.
+*
+!app
+!kb
+!requirements.txt
+!start.sh
+**/__pycache__

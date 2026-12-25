@@ -4,16 +4,13 @@ import shutil
 import subprocess
 
 import pytest
-from fastapi.testclient import TestClient
-
-from app import main
 from app.config import ROOT
 
 STATIC = ROOT / "app" / "static"
 
 
-def test_page_and_its_files_are_served_and_linked():
-    c = TestClient(main.app)
+def test_page_and_its_files_are_served_and_linked(web):
+    c = web
     assert 'href="/line"' in c.get("/").text
     page = c.get("/line")
     assert page.status_code == 200 and "/static/line.js" in page.text

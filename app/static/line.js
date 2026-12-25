@@ -1,106 +1,66 @@
+// The Sahayak Line: a phone-like call with Arzi's Samvaad voice agent. When it ends, what the caller said becomes an application.
 import {ConversationAgent, BrowserAudioInterface} from '/static/vendor/samvaad-sdk.js';
-import {WORDS, mask} from '/static/line-text.js';
-import {Guilloche} from '/static/guilloche.js';
+import {S, $, h, t, button, icon, api, setLang, remembered, langOf, tongues, toast} from '/static/core.js';
+import {request} from '/static/work.js';
+import {mask} from '/static/line-text.js';
+import {look} from '/static/desk.js';
 
-const MAX_MS = 10 * 60 * 1000;                     // a forgotten call must not run on and use up credits
-const $ = id => document.getElementById(id);
-const lang = $('lang');
-const art = new Guilloche($('art'), {getBoundingClientRect() {      // the seal stays put when Call becomes End
-  const b = $('seal').getBoundingClientRect();
-  return {left: b.left + b.width / 2 - 66, top: b.top + b.height / 2 - 66, width: 132, height: 132};
-}});
-let state = 'idle', error = '', muted = false, agent = null, cut = 0, called = false;
-
+const MAX_MS = 10 * 60 * 1000, BARS = 44;                                     // a forgotten call must not run on and use up credits
+const main = $('.call'), bars = Array.from({length: BARS}, () => h('s')); $('#bars').append(...bars);
+let state = 'idle', error = '', muted = false, agent = null, cut = 0, called = false, said = [], ids = null, began = 0;
 const live = () => ['connecting', 'listening', 'speaking'].includes(state);
 
 function draw() {
-  const w = WORDS[lang.value];
-  document.documentElement.lang = lang.value.slice(0, 2);
-  document.title = `${w.title} | Arzi`;
-  for (const el of document.querySelectorAll('[data-t]')) el.textContent = w[el.dataset.t];
-  document.body.dataset.state = muted && live() ? 'muted' : state;
-  art.set(document.body.dataset.state);
-  $('status').textContent = error ? w[error] : muted && state === 'listening' ? w.muted : w[state];
-  $('status').classList.toggle('error', !!error);
-  $('call').hidden = live();
-  $('call-text').textContent = called ? w.again : w.call;
-  $('end').hidden = !live();
-  $('mute').hidden = !live() || state === 'connecting';
-  $('mute').textContent = muted ? w.unmute : w.mute;
-  $('mute').setAttribute('aria-pressed', muted);
-  lang.disabled = live();
-  for (const el of document.querySelectorAll('[data-who]')) el.textContent = w[el.dataset.who];
+  main.dataset.state = muted && live() ? 'muted' : state; document.title = t('nav_call');
+  const line = error ? t(error) : muted && live() ? t('c_muted') : t({idle: ids?.ready === false ? 'c_off' : 'c_idle', connecting: 'c_connecting', listening: 'listening', speaking: 'c_speaking', ended: 'c_ended', writing: 'writing'}[state]);
+  $('#state').textContent = line; $('#state').classList.toggle('bad', !!error);
+  $('.keys').replaceChildren(...(live()
+    ? [state !== 'connecting' && button('btn line', muted ? 'mic' : 'pause', t(muted ? 'c_unmute' : 'c_mute'), mute, {'aria-pressed': muted}), button('btn danger', 'phone', t('c_end'), () => finish(agent))].filter(Boolean)
+    : ids?.ready === false ? [h('a.btn.sun', {href: '/#/'}, icon('mic'), h('span', {}, t('nav_talk')))]
+    : [button('btn sun', 'phone', t(called ? 'c_again' : 'nav_call'), call, {disabled: state === 'writing'})]));
+  $('.talked .hint').hidden = $('#talk').childElementCount > 0;
+  const after = $('.after'); after.hidden = live() || !said.join(' ').trim();
+  after.replaceChildren(button('btn strong', 'paper', t(state === 'writing' ? 'writing' : 'c_write'), write, {disabled: state === 'writing'}));
+  $('#lang').disabled = live(); $('#lang span').textContent = langOf(S.lang).native; for (const x of document.querySelectorAll('[data-who]')) x.textContent = x.dataset.who === 'you' ? t('you') : 'Arzi';
 }
-
-function say(role, text) {
-  if (!text || !text.trim()) return;
-  const who = role === 'user' ? 'you' : 'arzi';
-  const line = document.createElement('li'), name = document.createElement('b'), words = document.createElement('span');
-  line.className = who; name.dataset.who = who; words.textContent = mask(text);
-  line.append(name, words); $('talk').append(line);
-  line.scrollIntoView({block: 'nearest'});
-  draw();
+function heard(role, text) {
+  if (!text?.trim()) return; const who = role === 'user' ? 'you' : 'arzi', words = mask(text); if (who === 'you') said.push(words);
+  const li = h('li', {class: who}, h('b', {'data-who': who}), h('span', {}, words)); $('#talk').append(li); li.scrollIntoView({block: 'nearest'}); draw();
 }
-
+function level(v) { const now = performance.now() / 140; bars.forEach((b, i) => { const mid = 1 - Math.abs(i - BARS / 2) / (BARS / 2); b.style.transform = `scaleY(${.06 + Math.min(1, v * 7) * mid * (.45 + .55 * Math.abs(Math.sin(i * .9 + now)))})`; }); }
+function mute() { muted = !muted; muted ? agent.mute() : agent.unmute(); draw(); }
 function finish(mine, why = '') {
-  if (agent !== mine) return;                      // an older call, already over
-  agent = null; clearTimeout(cut);
-  state = 'ended'; error = why; muted = false; called = true;
-  mine?.stop().catch(() => {});
-  draw();
-  $('call').focus();
+  if (agent !== mine) return;                                                  // an older call, already over
+  agent = null; clearTimeout(cut); state = 'ended'; error = why; muted = false; called = true; mine?.stop().catch(() => {}); level(0); draw(); ($('.after:not([hidden]) .btn') ?? $('.keys .btn')).focus();
 }
 
 async function call() {
   if (live()) return;
-  const w = WORDS[lang.value];
-  state = 'connecting'; error = ''; muted = false; $('talk').replaceChildren(); draw();
-  $('end').focus();
-  let mine = null;
-  const fail = why => { if (agent === mine) finish(mine, why); };
-  const open = {stop: async () => {}};             // stands for the call until the SDK's own object exists
-  agent = mine = open;
+  state = 'connecting'; error = ''; muted = false; said = []; $('#talk').replaceChildren(); draw();
+  const fail = why => { if (agent === mine) finish(mine, why); }, open = {stop: async () => {}}; let mine = agent = open;   // stands for the call until the SDK's own object exists
   try {
-    const ids = await (await fetch('/api/line-config')).json();
+    try { (await navigator.mediaDevices.getUserMedia({audio: true})).getTracks().forEach(x => x.stop()); } catch { return fail('e_mic'); }   // ask first: a call without a microphone still costs
     if (agent !== mine) return;
-    if (!ids.ready) return fail('e_setup');
-    try {                                          // ask before connecting: a call without a microphone still costs
-      (await navigator.mediaDevices.getUserMedia({audio: true})).getTracks().forEach(t => t.stop());
-    } catch { return fail('e_mic'); }
-    if (agent !== mine) return;
-
-    const now = new ConversationAgent({
+    const spoken = langOf(S.lang).voice ? S.lang : 'hi-IN', now = new ConversationAgent({
       apiKey: '', baseUrl: '/api/sarvam/', platform: 'browser',
-      config: {
-        org_id: ids.org_id, workspace_id: ids.workspace_id, app_id: ids.app_id,
-        user_identifier_type: 'custom', user_identifier: 'web-' + Math.random().toString(36).slice(2, 12),
-        interaction_type: 'call', input_sample_rate: 16000, output_sample_rate: 16000,
-        initial_language_name: w.sdk, initial_bot_message: w.greeting,
-      },
-      audioInterface: new BrowserAudioInterface(),
-      transcriptCallback: async m => { if (agent === now) say(m.role, m.content); },
-      stateCallback: s => {
-        if (agent === now && (s === 'listening' || s === 'speaking')) { state = s; draw(); }
-      },
-      audioLevelCallback: l => art.level(l.rms),
-      endCallback: async () => finish(now),
+      config: {org_id: ids.org_id, workspace_id: ids.workspace_id, app_id: ids.app_id, user_identifier_type: 'custom', user_identifier: `web-${Math.random().toString(36).slice(2, 12)}`,
+        interaction_type: 'call', input_sample_rate: 16000, output_sample_rate: 16000, initial_language_name: langOf(spoken).en, ...(spoken === S.lang ? {initial_bot_message: t('c_hello')} : {})},
+      audioInterface: new BrowserAudioInterface(), transcriptCallback: async m => { if (agent === now) heard(m.role, m.content); },
+      stateCallback: s => { if (agent === now && (s === 'listening' || s === 'speaking')) { state = s; draw(); } }, audioLevelCallback: l => level(l.rms), endCallback: async () => finish(now),
     });
-    agent = mine = now;
-    await now.start();
-    const connected = await now.waitForConnect(15);
-    if (agent !== now) return;
-    if (!connected) return fail('e_connect');
-    cut = setTimeout(() => finish(now, 'e_long'), MAX_MS);
-    now.waitForDisconnect().then(() => finish(now, 'e_dropped'), () => finish(now, 'e_dropped'));
-  } catch (e) {
-    fail(e?.name === 'RateLimitError' ? 'e_busy' : 'e_connect');
-  }
+    agent = mine = now; await now.start(); const connected = await now.waitForConnect(15);
+    if (agent !== now) return; if (!connected) return fail('c_connect');
+    cut = setTimeout(() => finish(now, 'c_long'), MAX_MS); now.waitForDisconnect().then(() => finish(now, 'c_dropped'), () => finish(now, 'c_dropped'));
+  } catch (e) { fail(e?.name === 'RateLimitError' ? 'c_busy' : 'c_connect'); }
+}
+async function write() {                                                       // the same path as words said on the first screen
+  state = 'writing'; error = ''; draw(); let went = false;
+  await request('/api/ask', {text: said.join('\n').slice(0, 3000), lang: S.lang}, {case: id => { went = true; location.href = `/#/work/${id}`; }, reply: e => toast(e.text)});
+  if (!went) { state = 'ended'; draw(); }
 }
 
-$('call').onclick = call;
-$('end').onclick = () => finish(agent);
-$('mute').onclick = () => { muted = !muted; muted ? agent.mute() : agent.unmute(); draw(); };
-lang.onchange = () => { error = ''; try { localStorage.setItem('arzi-line-lang', lang.value); } catch {} draw(); };
-window.addEventListener('pagehide', () => agent?.stop().catch(() => {}));
-try { const saved = localStorage.getItem('arzi-line-lang'); if (WORDS[saved]) lang.value = saved; } catch {}
-draw();
+try { [S.setup, ids] = await Promise.all([api('/api/setup'), api('/api/line-config')]); } catch { ids = {ready: false}; S.setup ??= {langs: [], states: []}; }
+await setLang(...remembered()); draw(); level(0);
+$('#lang').onclick = () => tongues().then(code => code && setLang(code, true)); addEventListener('lang', draw);
+look(); addEventListener('beforeunload', e => { if (live()) e.preventDefault(); });   // leaving would cut the call
+addEventListener('pagehide', () => agent?.stop().catch(() => {}));

@@ -1,42 +1,37 @@
 <!doctype html>
-<html lang="mr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>अर्जी | Arzi</title>
-<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arzi</title>
+<meta name="description" content="Say what you need in any of 22 Indian languages. Arzi writes the application in the office's language and shows you every line in your own.">
+<meta name="theme-color" content="#14163a">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&display=swap">
+<link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/arzi.css">
 </head>
-<body data-state="idle">
+<body data-view="talk">
 <header class="top">
-  <a class="brand" href="/"><img src="/static/logo.svg" alt=""><span data-t="title">अर्जी</span></a>
-  <nav><a href="/line" data-t="line">सहायक लाइनवर थेट बोला</a></nav>
-  <select id="lang" aria-label="भाषा / Language">
-    <option value="auto">Auto</option><option value="mr-IN">मराठी</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option>
-  </select>
+  <a class="brand" href="#/"><img class="dark" src="/static/logo-light.svg" alt=""><img class="light" src="/static/logo.svg" alt=""><span>Arzi</span></a>
+  <nav>
+    <a href="#/" data-nav="talk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span data-t="nav_talk">Talk</span></a>
+    <a href="#/work" data-nav="work"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9.500 14.500l2 2 3.500-4"/></svg><span data-t="nav_work">My paperwork</span></a>
+    <a href="/line"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.300 1.500a12 12 0 0 0 5.300 5.300L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg><span data-t="nav_call">Call Arzi</span></a>
+  </nav>
+  <span class="where"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.500-5 6.800-8.400 6.800-11.200a6.800 6.800 0 1 0-13.600 0C5.200 12.600 7.500 16 12 21z"/><circle cx="12" cy="9.800" r="2.400"/></svg><select id="place" aria-label="Where is the office?"><option value="">Where is the office?</option></select></span>
+  <button id="lang" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5.300 5 11.700 0 17-5-5.300-5-11.700 0-17z"/></svg><span>English</span></button>
 </header>
-<section class="stage">
-  <canvas id="art" aria-hidden="true"></canvas>
-  <h1 data-t="head">बोला, आणि सरकारी काम पुढे न्या</h1>
-  <p class="lead" data-t="lead"></p>
-  <div class="seal"><button id="mic" class="press">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
-    <span id="mic-text">बोला</span></button></div>
-  <p id="status" role="status"></p>
-</section>
-<main>
-  <form id="ask" class="ask">
-    <textarea id="msg" rows="1" aria-label="Question"></textarea>
-    <input type="file" id="photo" accept="image/*" capture="environment" hidden>
-    <button type="button" id="photo-btn" data-t="photo"></button>
-    <button id="send" data-t="send">विचारा</button>
-  </form>
-  <div id="tasks" class="tasks"></div>
-  <p class="note" data-t="privacy"></p>
-  <div id="out" aria-live="polite"></div>
+<main id="main">
+  <section class="talk"><div class="land" data-place="1"></div><div class="shade"></div>
+    <div class="hero"><h1><span>Say it in your language.</span><span>Submit it in the office's.</span></h1><p class="sub">Speak any of 22 Indian languages. Arzi writes the application your office needs, and shows you every line in your own before you sign.</p></div></section>
 </main>
-<script type="module" src="/static/ask.js"></script>
+<i class="sunmark"></i>
+<input type="file" id="photo" accept="image/*,application/pdf" hidden>
+<p id="toast" role="status" aria-live="polite"></p>
+<div id="paper"></div>
+<script type="module" src="/static/app.js"></script>
 </body>
 </html>

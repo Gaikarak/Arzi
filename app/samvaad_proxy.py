@@ -22,21 +22,21 @@ transport: httpx.AsyncBaseTransport | None = None  # tests put a fake Samvaad he
 recent: deque[float] = deque()
 
 
-def _ready() -> bool:
+def ready() -> bool:
     return all((S.samvaad_key, S.samvaad_org, S.samvaad_workspace, S.samvaad_app))
 
 
 @router.get("/api/line-config")
 def line_config() -> dict:
     """The IDs the SDK needs. Never the key."""
-    if not _ready():
+    if not ready():
         return {"ready": False}
     return {"ready": True, "org_id": S.samvaad_org, "workspace_id": S.samvaad_workspace, "app_id": S.samvaad_app}
 
 
 @router.get("/api/sarvam/orgs/{org}/workspaces/{workspace}/apps/{agent}/url")
 async def call_address(org: str, workspace: str, agent: str) -> dict:
-    if not _ready():
+    if not ready():
         raise HTTPException(503, "The Sahayak Line is not set up: add the SAMVAAD values to .env.")
     if (org, workspace, agent) != (S.samvaad_org, S.samvaad_workspace, S.samvaad_app):
         raise HTTPException(404)

@@ -1,62 +1,593 @@
 {
-  "_note": "Facts below were taken on 24 Dec 2026 from the official pages in each entry's sources. Items under to_verify are not yet confirmed from an official page: check them before the demo.",
-  "services": [
-    {
-      "id": "voter_address_change",
-      "title": {"en-IN": "Change address on voter ID (Form 8)", "mr-IN": "मतदार ओळखपत्रावरील पत्ता बदलणे (फॉर्म 8)", "hi-IN": "वोटर आईडी पर पता बदलना (फॉर्म 8)"},
-      "keywords": ["voter", "epic", "election card", "form 8", "मतदार", "ओळखपत्र", "निवडणूक", "वोटर", "मतदाता", "चुनाव", "पत्ता", "पता", "address", "shift"],
-      "facts": [
-        "Form 8 is used to shift residence, correct entries in the electoral roll, get a replacement voter ID (EPIC) without correction, or mark an elector as a person with disability.",
-        "A registered elector can fill it for themselves or for a relative.",
-        "For shifting residence, apply to the Electoral Registration Officer (ERO) of the constituency of the new address.",
-        "Give the new address and attach a self-attested copy of an address proof in your own name or your parent's or spouse's name, and tick which document you used.",
-        "For a correction, tick the box for the entry, attach a supporting document and write its name.",
-        "To change the photo, paste a recent unsigned colour passport-size photo (4.5 cm x 3.5 cm) with a white background.",
-        "For a replacement card, return the old or damaged card, or give a copy of the police report if it was lost.",
-        "If the ERO approves, a new voter ID card is issued and the old card must be returned to the ERO.",
-        "The form ends with a declaration that the details are true; a false declaration is punishable under Section 31 of the Representation of the People Act, 1950."
-      ],
-      "documents": ["Self-attested copy of an address proof for the new address (yours, a parent's or your spouse's)", "Recent colour passport-size photo, only if changing the photo", "Old voter ID card, if replacing it"],
-      "form_fields": ["Full name", "New address", "Address proof used", "Mobile number (optional)", "Email (optional)"],
-      "escalation": {"en-IN": "If unsure, ask your Booth Level Officer (BLO) or the Electoral Registration Officer's office.", "mr-IN": "शंका असल्यास आपल्या बूथ लेव्हल ऑफिसर (BLO) किंवा मतदार नोंदणी अधिकाऱ्याच्या कार्यालयात विचारा.", "hi-IN": "संदेह हो तो अपने बूथ लेवल ऑफिसर (BLO) या निर्वाचक रजिस्ट्रीकरण अधिकारी के कार्यालय से पूछें।"},
-      "to_verify": ["Online channel: ECI voter portal and Voter Helpline app", "Full list of accepted address proofs", "Fee (official guideline mentions none)"],
-      "sources": ["https://voterportal.eci.gov.in/guidelines/Form-8_en.pdf"]
-    },
-    {
-      "id": "pan_correction",
-      "title": {"en-IN": "Correct or change details on PAN", "mr-IN": "पॅन कार्डवरील माहिती दुरुस्त करणे", "hi-IN": "पैन कार्ड में सुधार"},
-      "keywords": ["pan", "pan card", "पॅन", "पैन", "income tax", "आयकर", "नाव", "नाम", "name", "spelling", "dob", "जन्मतारीख", "जन्मतिथि", "correction", "दुरुस्ती", "सुधार"],
-      "facts": [
-        "Any change to the details given when the PAN was issued must be reported with the form 'Request for New PAN Card Or/And Changes or Correction in PAN Data'.",
-        "You can apply online on the Protean portal or the UTIITSL portal.",
-        "You can also submit the filled form at the nearest PAN facilitation centre.",
-        "The form PDF can be downloaded from the Income Tax Department website."
-      ],
-      "documents": ["Proof of the corrected detail (for example a document showing the right name or date of birth)", "Identity and address proof as the portal asks"],
-      "form_fields": ["Full name as it should appear", "Detail to correct", "Correct value", "Mobile number (optional)"],
-      "escalation": {"en-IN": "If unsure, visit the nearest PAN facilitation centre.", "mr-IN": "शंका असल्यास जवळच्या पॅन सुविधा केंद्रात जा.", "hi-IN": "संदेह हो तो नज़दीकी पैन सुविधा केंद्र पर जाएं।"},
-      "to_verify": ["Exact documents accepted for each kind of correction", "Fee", "Aadhaar e-KYC option", "Processing time"],
-      "sources": ["https://www.incometaxindia.gov.in/w/how-to-apply-for-pan-correction-"]
-    },
-    {
-      "id": "ayushman_card",
-      "title": {"en-IN": "Check eligibility and get the Ayushman card (PM-JAY)", "mr-IN": "आयुष्मान कार्ड पात्रता तपासणे आणि कार्ड मिळवणे (PM-JAY)", "hi-IN": "आयुष्मान कार्ड पात्रता जांचना और कार्ड बनवाना (PM-JAY)"},
-      "keywords": ["ayushman", "pmjay", "pm-jay", "health card", "आयुष्मान", "आरोग्य", "स्वास्थ्य", "hospital", "रुग्णालय", "अस्पताल", "इलाज", "उपचार"],
-      "facts": [
-        "Eligibility comes from the beneficiary database your state uses (based on SECC 2011, widened in 2022); since 2024 ASHA and Anganwadi workers and helpers, and all senior citizens aged 70 and above, are included.",
-        "Check eligibility on the Ayushman app or beneficiary.nha.gov.in by choosing PM-JAY, your state and district, and searching by Family ID, Aadhaar or PM-JAY ID; or call 14555; or ask at an empanelled hospital or a Common Service Centre (CSC).",
-        "To get the card: log in with your mobile number and OTP, complete e-KYC with Aadhaar (OTP, fingerprint, iris or face), capture your photo and submit.",
-        "If the match score is above 80% approval is automatic; otherwise the State Health Agency reviews it.",
-        "Log in again about 15 to 20 minutes after e-KYC to download, print or share the card.",
-        "The card is free; beneficiaries pay no fee.",
-        "To add a family member, an empanelled hospital's Arogya Mitra helps, with a marriage, birth or adoption certificate as proof.",
-        "Treatment is cashless at empanelled hospitals across India."
-      ],
-      "documents": ["Aadhaar-linked mobile number for OTP", "Marriage, birth or adoption certificate, only to add a family member"],
-      "form_fields": ["Full name", "State", "District", "Mobile number (optional)"],
-      "escalation": {"en-IN": "Call the free helpline 14555 or visit a Common Service Centre or an empanelled hospital's Arogya Mitra.", "mr-IN": "मोफत हेल्पलाइन 14555 वर कॉल करा किंवा कॉमन सर्व्हिस सेंटर किंवा पॅनेलवरील रुग्णालयातील आरोग्य मित्रांकडे जा.", "hi-IN": "मुफ़्त हेल्पलाइन 14555 पर कॉल करें या कॉमन सर्विस सेंटर या पैनल अस्पताल के आरोग्य मित्र से मिलें।"},
-      "to_verify": ["Coverage amount per family", "State-specific eligibility lists"],
-      "sources": ["https://nha.gov.in/img/resources/PMJAY-Call-Centre-FAQ-Document-UPDATED.docx"]
-    }
-  ]
+ "_note": "Facts below were taken on 24 and 25 Dec 2026 from the official pages in each entry's sources. Items under to_verify are not yet confirmed from an official page. 'states' lists where the steps were checked; without it they hold for the whole country. 'clock' is the time the office is given, with where that is written.",
+ "services": [
+  {
+   "id": "voter_address_change",
+   "title": {
+    "en-IN": "Change address on voter ID (Form 8)",
+    "mr-IN": "मतदार ओळखपत्रावरील पत्ता बदलणे (फॉर्म 8)",
+    "hi-IN": "वोटर आईडी पर पता बदलना (फॉर्म 8)"
+   },
+   "when": "change the address or another detail on a voter ID card",
+   "keywords": [
+    "voter",
+    "epic",
+    "election card",
+    "form 8",
+    "मतदार",
+    "ओळखपत्र",
+    "निवडणूक",
+    "वोटर",
+    "मतदाता",
+    "चुनाव",
+    "पत्ता",
+    "पता",
+    "address",
+    "shift"
+   ],
+   "facts": [
+    "Form 8 is used to shift residence, correct entries in the electoral roll, get a replacement voter ID (EPIC) without correction, or mark an elector as a person with disability.",
+    "A registered elector can fill it for themselves or for a relative.",
+    "For shifting residence, apply to the Electoral Registration Officer (ERO) of the constituency of the new address.",
+    "Give the new address and attach a self-attested copy of an address proof in your own name or your parent's or spouse's name, and tick which document you used.",
+    "For a correction, tick the box for the entry, attach a supporting document and write its name.",
+    "To change the photo, paste a recent unsigned colour passport-size photo (4.5 cm x 3.5 cm) with a white background.",
+    "For a replacement card, return the old or damaged card, or give a copy of the police report if it was lost.",
+    "If the ERO approves, a new voter ID card is issued and the old card must be returned to the ERO.",
+    "The form ends with a declaration that the details are true; a false declaration is punishable under Section 31 of the Representation of the People Act, 1950."
+   ],
+   "documents": [
+    "Self-attested copy of an address proof for the new address (yours, a parent's or your spouse's)",
+    "Recent colour passport-size photo, only if changing the photo",
+    "Old voter ID card, if replacing it"
+   ],
+   "escalation": {
+    "en-IN": "If unsure, ask your Booth Level Officer (BLO) or the Electoral Registration Officer's office.",
+    "mr-IN": "शंका असल्यास आपल्या बूथ लेव्हल ऑफिसर (BLO) किंवा मतदार नोंदणी अधिकाऱ्याच्या कार्यालयात विचारा.",
+    "hi-IN": "संदेह हो तो अपने बूथ लेवल ऑफिसर (BLO) या निर्वाचक रजिस्ट्रीकरण अधिकारी के कार्यालय से पूछें।"
+   },
+   "to_verify": [
+    "Online channel: ECI voter portal and Voter Helpline app",
+    "Full list of accepted address proofs",
+    "Fee (official guideline mentions none)"
+   ],
+   "sources": [
+    "https://voterportal.eci.gov.in/guidelines/Form-8_en.pdf"
+   ],
+   "office": {
+    "en-IN": "The Electoral Registration Officer (ERO)",
+    "mr-IN": "मा. मतदार नोंदणी अधिकारी (ERO)",
+    "hi-IN": "निर्वाचक रजिस्ट्रीकरण अधिकारी (ERO)"
+   }
+  },
+  {
+   "id": "pan_correction",
+   "title": {
+    "en-IN": "Correct or change details on PAN",
+    "mr-IN": "पॅन कार्डवरील माहिती दुरुस्त करणे",
+    "hi-IN": "पैन कार्ड में सुधार"
+   },
+   "when": "correct or change details on a PAN card",
+   "keywords": [
+    "pan",
+    "pan card",
+    "पॅन",
+    "पैन",
+    "income tax",
+    "आयकर",
+    "नाव",
+    "नाम",
+    "name",
+    "spelling",
+    "dob",
+    "जन्मतारीख",
+    "जन्मतिथि",
+    "correction",
+    "दुरुस्ती",
+    "सुधार"
+   ],
+   "facts": [
+    "Any change to the details given when the PAN was issued must be reported with the form 'Request for New PAN Card Or/And Changes or Correction in PAN Data'.",
+    "You can apply online on the Protean portal or the UTIITSL portal.",
+    "You can also submit the filled form at the nearest PAN facilitation centre.",
+    "The form PDF can be downloaded from the Income Tax Department website."
+   ],
+   "documents": [
+    "Proof of the corrected detail (for example a document showing the right name or date of birth)",
+    "Identity and address proof as the portal asks"
+   ],
+   "escalation": {
+    "en-IN": "If unsure, visit the nearest PAN facilitation centre.",
+    "mr-IN": "शंका असल्यास जवळच्या पॅन सुविधा केंद्रात जा.",
+    "hi-IN": "संदेह हो तो नज़दीकी पैन सुविधा केंद्र पर जाएं।"
+   },
+   "to_verify": [
+    "Exact documents accepted for each kind of correction",
+    "Fee",
+    "Aadhaar e-KYC option",
+    "Processing time"
+   ],
+   "sources": [
+    "https://www.incometaxindia.gov.in/w/how-to-apply-for-pan-correction-"
+   ],
+   "office": {
+    "en-IN": "The PAN facilitation centre",
+    "mr-IN": "पॅन सुविधा केंद्र",
+    "hi-IN": "पैन सुविधा केंद्र"
+   }
+  },
+  {
+   "id": "ayushman_card",
+   "title": {
+    "en-IN": "Check eligibility and get the Ayushman card (PM-JAY)",
+    "mr-IN": "आयुष्मान कार्ड पात्रता तपासणे आणि कार्ड मिळवणे (PM-JAY)",
+    "hi-IN": "आयुष्मान कार्ड पात्रता जांचना और कार्ड बनवाना (PM-JAY)"
+   },
+   "when": "get the Ayushman health card, or find out who can have it",
+   "keywords": [
+    "ayushman",
+    "pmjay",
+    "pm-jay",
+    "health card",
+    "आयुष्मान",
+    "आरोग्य",
+    "स्वास्थ्य",
+    "hospital",
+    "रुग्णालय",
+    "अस्पताल",
+    "इलाज",
+    "उपचार"
+   ],
+   "facts": [
+    "Eligibility comes from the beneficiary database your state uses (based on SECC 2011, widened in 2022); since 2024 ASHA and Anganwadi workers and helpers, and all senior citizens aged 70 and above, are included.",
+    "Check eligibility on the Ayushman app or beneficiary.nha.gov.in by choosing PM-JAY, your state and district, and searching by Family ID, Aadhaar or PM-JAY ID; or call 14555; or ask at an empanelled hospital or a Common Service Centre (CSC).",
+    "To get the card: log in with your mobile number and OTP, complete e-KYC with Aadhaar (OTP, fingerprint, iris or face), capture your photo and submit.",
+    "If the match score is above 80% approval is automatic; otherwise the State Health Agency reviews it.",
+    "Log in again about 15 to 20 minutes after e-KYC to download, print or share the card.",
+    "The card is free; beneficiaries pay no fee.",
+    "To add a family member, an empanelled hospital's Arogya Mitra helps, with a marriage, birth or adoption certificate as proof.",
+    "Treatment is cashless at empanelled hospitals across India."
+   ],
+   "documents": [
+    "Aadhaar-linked mobile number for OTP",
+    "Marriage, birth or adoption certificate, only to add a family member"
+   ],
+   "escalation": {
+    "en-IN": "Call the free helpline 14555 or visit a Common Service Centre or an empanelled hospital's Arogya Mitra.",
+    "mr-IN": "मोफत हेल्पलाइन 14555 वर कॉल करा किंवा कॉमन सर्व्हिस सेंटर किंवा पॅनेलवरील रुग्णालयातील आरोग्य मित्रांकडे जा.",
+    "hi-IN": "मुफ़्त हेल्पलाइन 14555 पर कॉल करें या कॉमन सर्विस सेंटर या पैनल अस्पताल के आरोग्य मित्र से मिलें।"
+   },
+   "to_verify": [
+    "Coverage amount per family",
+    "State-specific eligibility lists"
+   ],
+   "sources": [
+    "https://nha.gov.in/img/resources/PMJAY-Call-Centre-FAQ-Document-UPDATED.docx"
+   ],
+   "office": {
+    "en-IN": "The Arogya Mitra, Ayushman Bharat PM-JAY",
+    "mr-IN": "आरोग्य मित्र, आयुष्मान भारत PM-JAY",
+    "hi-IN": "आरोग्य मित्र, आयुष्मान भारत PM-JAY"
+   }
+  },
+  {
+   "id": "ration_card",
+   "title": {
+    "en-IN": "Ration card: new card or add a name (Maharashtra)",
+    "mr-IN": "रेशन कार्ड: नवीन कार्ड किंवा नाव वाढवणे",
+    "hi-IN": "राशन कार्ड: नया कार्ड या नाम जोड़ना (महाराष्ट्र)"
+   },
+   "when": "a ration card: a new one, or adding or removing a name",
+   "keywords": [
+    "ration",
+    "ration card",
+    "shidhapatrika",
+    "रेशन",
+    "रेशन कार्ड",
+    "शिधापत्रिका",
+    "शिधा",
+    "राशन",
+    "राशन कार्ड",
+    "स्वस्त धान्य",
+    "सस्ता अनाज"
+   ],
+   "facts": [
+    "For a new ration card, the head of the family fills Form 1. To add a person to an existing card, fill Form 8 (name addition).",
+    "The food department's website gives an online application link for both on the RCMS portal (rcms.mahafood.gov.in).",
+    "Paste passport-size photos on the form: of every family member for a new card, or of the people being added for a name addition.",
+    "If a person's name is on another ration card, attach proof that it was removed there, or the receipt for the surrendered card.",
+    "For a new card, attach one proof of residence: rent receipt, proof of home ownership, LPG connection number, electricity bill, telephone or mobile bill, bank passbook, driving licence, voter ID, Aadhaar card or other government ID.",
+    "If the home is rented, the rent agreement and a no-objection certificate from the owner are needed.",
+    "Attach one proof of identity: Aadhaar card, PAN card, driving licence or a government ID.",
+    "Form 1 also asks for the family's total yearly income, with an income certificate or a self-declaration.",
+    "The printed form costs 2 rupees. Sign it or give a thumb impression, and keep the acknowledgement slip safely.",
+    "Giving false information to get a ration card is an offence."
+   ],
+   "documents": [
+    "Passport-size photos of the family members",
+    "Proof of residence, for a new card (for example an electricity bill or rent agreement)",
+    "Proof of identity (for example a driving licence or government ID)",
+    "Proof that the name was removed from any other ration card",
+    "Income certificate or self-declaration, for a new card"
+   ],
+   "office": {
+    "en-IN": "The Rationing Officer",
+    "mr-IN": "मा. शिधावाटप अधिकारी",
+    "hi-IN": "शिधावाटप (राशन) अधिकारी"
+   },
+   "escalation": {
+    "en-IN": "If unsure, call the public distribution helpline, toll free, on 1800 22 4950, or ask at your rationing office.",
+    "mr-IN": "शंका असल्यास सार्वजनिक वितरण हेल्पलाइन 1800 22 4950 वर मोफत कॉल करा किंवा शिधावाटप कार्यालयात विचारा.",
+    "hi-IN": "संदेह हो तो सार्वजनिक वितरण हेल्पलाइन 1800 22 4950 पर मुफ़्त कॉल करें या राशन कार्यालय में पूछें।"
+   },
+   "to_verify": [
+    "Fee for an online ration card",
+    "How long it takes",
+    "Which card type (yellow, orange or white) the family will get"
+   ],
+   "sources": [
+    "https://mahafood.gov.in/en/services/",
+    "https://cdnbbsr.s3waas.gov.in/s3e21e4e58ad9ab56e8a4634046da90113/uploads/2024/03/20240313555393735.pdf",
+    "https://cdnbbsr.s3waas.gov.in/s3e21e4e58ad9ab56e8a4634046da90113/uploads/2024/03/20240313448190991.pdf"
+   ],
+   "states": [
+    "MH"
+   ],
+   "elsewhere": {
+    "en-IN": "The Food and Civil Supplies Officer",
+    "mr-IN": "मा. अन्न व नागरी पुरवठा अधिकारी",
+    "hi-IN": "खाद्य एवं नागरिक आपूर्ति अधिकारी"
+   }
+  },
+  {
+   "id": "income_certificate",
+   "title": {
+    "en-IN": "Income certificate (Maharashtra)",
+    "mr-IN": "उत्पन्नाचा दाखला",
+    "hi-IN": "आय प्रमाण पत्र (महाराष्ट्र)"
+   },
+   "when": "get an income certificate",
+   "keywords": [
+    "income certificate",
+    "income proof",
+    "उत्पन्न",
+    "उत्पन्नाचा दाखला",
+    "उत्पन्न प्रमाणपत्र",
+    "आय प्रमाण",
+    "आय प्रमाण पत्र",
+    "आमदनी",
+    "तहसील"
+   ],
+   "facts": [
+    "Apply online on the Aaple Sarkar portal (aaplesarkar.mahaonline.gov.in): create your profile, then choose the certificate.",
+    "If you can't apply online, visit a service centre with your documents and the fee; the operator fills the form online for you.",
+    "Aaple Sarkar says no physical visit is needed for its services unless the law requires one.",
+    "The time limit for this certificate is 15 days.",
+    "The designated officer is the Nayab Tahsildar. If it is refused or late, the first appeal goes to the Tahsildar and the second to the Sub Divisional Officer.",
+    "You can track the application on the portal with your application ID, and check a finished certificate with its 18 digit barcode number."
+   ],
+   "documents": [
+    "Aaple Sarkar's page for this certificate lists no required documents. Check what it asks you to upload after you log in, or ask at the service centre."
+   ],
+   "office": {
+    "en-IN": "The Nayab Tahsildar",
+    "mr-IN": "मा. नायब तहसीलदार",
+    "hi-IN": "नायब तहसीलदार"
+   },
+   "escalation": {
+    "en-IN": "If unsure, call the Aaple Sarkar citizen call centre, toll free, on 1800 120 8040.",
+    "mr-IN": "शंका असल्यास आपले सरकारच्या मोफत नागरिक कॉल सेंटरला 1800 120 8040 वर कॉल करा.",
+    "hi-IN": "संदेह हो तो आपले सरकार के मुफ़्त नागरिक कॉल सेंटर 1800 120 8040 पर कॉल करें।"
+   },
+   "to_verify": [
+    "Which proofs of income, identity and address to upload",
+    "Fee",
+    "How long the certificate stays valid"
+   ],
+   "sources": [
+    "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1251",
+    "https://aaplesarkar.mahaonline.gov.in/en"
+   ],
+   "states": [
+    "MH"
+   ],
+   "elsewhere": {
+    "en-IN": "The Revenue Officer",
+    "mr-IN": "मा. महसूल अधिकारी",
+    "hi-IN": "राजस्व अधिकारी"
+   },
+   "clock": {
+    "days": 15,
+    "why": "Aaple Sarkar gives this certificate 15 days",
+    "source": "https://aaplesarkar.mahaonline.gov.in/en",
+    "appeal": "service",
+    "appeal_to": "The Tahsildar"
+   }
+  },
+  {
+   "id": "domicile_certificate",
+   "title": {
+    "en-IN": "Age, nationality and domicile certificate (Maharashtra)",
+    "mr-IN": "वय, राष्ट्रीयत्व आणि अधिवास प्रमाणपत्र",
+    "hi-IN": "आयु, राष्ट्रीयता और अधिवास प्रमाण पत्र (महाराष्ट्र)"
+   },
+   "when": "get a domicile, age or nationality certificate",
+   "keywords": [
+    "domicile",
+    "nationality certificate",
+    "residence certificate",
+    "अधिवास",
+    "डोमिसाइल",
+    "डोमिसाईल",
+    "राष्ट्रीयत्व",
+    "राष्ट्रीयता",
+    "रहिवासी दाखला",
+    "रहिवासी",
+    "मूल निवास",
+    "निवास प्रमाण"
+   ],
+   "facts": [
+    "Apply online on the Aaple Sarkar portal (aaplesarkar.mahaonline.gov.in): create your profile, then choose the certificate.",
+    "If you can't apply online, visit a service centre with your documents and the fee; the operator fills the form online for you.",
+    "Aaple Sarkar says no physical visit is needed for its services unless the law requires one.",
+    "The time limit for this certificate is 15 days.",
+    "The designated officer is the Tahsildar. If it is refused or late, the first appeal goes to the Sub Divisional Officer and the second to the Additional Collector.",
+    "You can track the application on the portal with your application ID, and check a finished certificate with its 18 digit barcode number."
+   ],
+   "documents": [
+    "Aaple Sarkar's page for this certificate lists no required documents. Check what it asks you to upload after you log in, or ask at the service centre."
+   ],
+   "office": {
+    "en-IN": "The Tahsildar",
+    "mr-IN": "मा. तहसीलदार",
+    "hi-IN": "तहसीलदार"
+   },
+   "escalation": {
+    "en-IN": "If unsure, call the Aaple Sarkar citizen call centre, toll free, on 1800 120 8040.",
+    "mr-IN": "शंका असल्यास आपले सरकारच्या मोफत नागरिक कॉल सेंटरला 1800 120 8040 वर कॉल करा.",
+    "hi-IN": "संदेह हो तो आपले सरकार के मुफ़्त नागरिक कॉल सेंटर 1800 120 8040 पर कॉल करें।"
+   },
+   "to_verify": [
+    "Which proofs of age, residence and nationality to upload",
+    "How many years of residence are needed",
+    "Fee"
+   ],
+   "sources": [
+    "https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1253",
+    "https://aaplesarkar.mahaonline.gov.in/en"
+   ],
+   "states": [
+    "MH"
+   ],
+   "elsewhere": {
+    "en-IN": "The Revenue Officer",
+    "mr-IN": "मा. महसूल अधिकारी",
+    "hi-IN": "राजस्व अधिकारी"
+   },
+   "clock": {
+    "days": 15,
+    "why": "Aaple Sarkar gives this certificate 15 days",
+    "source": "https://aaplesarkar.mahaonline.gov.in/en",
+    "appeal": "service",
+    "appeal_to": "The Sub Divisional Officer"
+   }
+  },
+  {
+   "id": "rti",
+   "title": {
+    "en-IN": "Ask an office for information (RTI)",
+    "mr-IN": "कार्यालयाकडे माहिती मागणे (RTI)",
+    "hi-IN": "कार्यालय से जानकारी मांगना (RTI)"
+   },
+   "when": "they want to know something that an office has on record: why, how much, who, or what happened to a file (Right to Information)",
+   "keywords": [
+    "rti",
+    "right to information",
+    "information act",
+    "माहितीचा अधिकार",
+    "माहिती अधिकार",
+    "सूचना का अधिकार",
+    "सूचना के अधिकार",
+    "आरटीआई",
+    "आरटीआय"
+   ],
+   "facts": [
+    "Any citizen can ask a public office for information it holds.",
+    "Write the application in English, Hindi or the official language of the area.",
+    "You do not have to give a reason for asking.",
+    "If you cannot write it yourself, the Public Information Officer must help you put your request in writing.",
+    "The office must answer within 30 days, or within 48 hours if it concerns someone's life or liberty.",
+    "No answer in time counts as a refusal, and the information must then be given free of charge.",
+    "If there is no answer, or you disagree with it, you can make a first appeal within 30 days to the officer senior to the Public Information Officer.",
+    "A second appeal goes to the Information Commission within 90 days.",
+    "If another office holds the information, this office must send your application there within 5 days and tell you.",
+    "Central ministries take applications online at rtionline.gov.in. That website is not for state offices.",
+    "On that website people below the poverty line pay no fee if they attach their certificate, and a first appeal is free."
+   ],
+   "documents": [
+    "Proof that the application fee was paid",
+    "Below-poverty-line certificate instead of the fee, if you have one"
+   ],
+   "office": {
+    "en-IN": "The Public Information Officer",
+    "mr-IN": "मा. जन माहिती अधिकारी",
+    "hi-IN": "जन सूचना अधिकारी"
+   },
+   "named": true,
+   "escalation": {
+    "en-IN": "If there is no answer in 30 days, make a first appeal to the officer senior to the Public Information Officer.",
+    "mr-IN": "30 दिवसांत उत्तर न मिळाल्यास जन माहिती अधिकाऱ्यापेक्षा वरिष्ठ अधिकाऱ्याकडे पहिले अपील करा.",
+    "hi-IN": "30 दिन में उत्तर न मिले तो जन सूचना अधिकारी से वरिष्ठ अधिकारी के पास प्रथम अपील करें।"
+   },
+   "to_verify": [
+    "The application fee and how your state takes it"
+   ],
+   "sources": [
+    "https://cic.gov.in/sites/default/files/RTI-Act_English.pdf",
+    "https://rtionline.gov.in/faq.php"
+   ],
+   "clock": {
+    "days": 30,
+    "why": "Section 7(1) of the Right to Information Act gives the office 30 days",
+    "source": "https://cic.gov.in/sites/default/files/RTI-Act_English.pdf",
+    "appeal": "rti",
+    "appeal_to": "The First Appellate Authority"
+   },
+   "open": "Please give me the following information under section 6(1) of the Right to Information Act, 2005:",
+   "end": "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me.",
+   "write": "This is an application under the Right to Information Act, 2005. Write the request as 1 to 4 separate questions, each beginning with 'Please give' or 'Please state'. Each asks for a record, a date, an amount, or the name and post of the officer, about exactly what the person wants to know.",
+   "judge": "Is this question about something other than what the person wants to know?"
+  },
+  {
+   "id": "office_complaint",
+   "title": {
+    "en-IN": "Complain about a government office",
+    "mr-IN": "सरकारी कार्यालयाबद्दल तक्रार",
+    "hi-IN": "सरकारी कार्यालय की शिकायत"
+   },
+   "when": "an officer behaved badly, asked for a bribe, or did not act on something already submitted",
+   "keywords": [
+    "cpgrams",
+    "pgportal",
+    "grievance",
+    "complaint about office",
+    "officer not",
+    "bribe",
+    "तक्रार निवारण",
+    "लाच",
+    "रिश्वत",
+    "शिकायत निवारण",
+    "अधिकारी"
+   ],
+   "facts": [
+    "Register the complaint on pgportal.gov.in, the government's public grievance portal. It is free.",
+    "Complaints are taken on the portal, not by email.",
+    "The office should settle it within 21 days. If it needs longer, it should send an interim reply with the reason.",
+    "If you are not satisfied when it is closed, you can appeal on the same portal within 30 days.",
+    "Complaints about a state government are passed to that state.",
+    "The portal does not take RTI matters, cases before a court, family or personal disputes, religious matters, or service matters of government employees."
+   ],
+   "documents": [
+    "Copies of your earlier application or any reply, if you have them"
+   ],
+   "office": {
+    "en-IN": "The Grievance Redressal Officer",
+    "mr-IN": "मा. तक्रार निवारण अधिकारी",
+    "hi-IN": "शिकायत निवारण अधिकारी"
+   },
+   "named": true,
+   "escalation": {
+    "en-IN": "If the answer does not settle it, appeal on pgportal.gov.in within 30 days.",
+    "mr-IN": "उत्तराने समाधान न झाल्यास 30 दिवसांत pgportal.gov.in वर अपील करा.",
+    "hi-IN": "उत्तर से समाधान न हो तो 30 दिन के भीतर pgportal.gov.in पर अपील करें।"
+   },
+   "to_verify": [
+    "Which states also run their own complaint portal"
+   ],
+   "sources": [
+    "https://pgportal.gov.in/Home/Faq",
+    "https://pgportal.gov.in/"
+   ],
+   "clock": {
+    "days": 21,
+    "why": "The public grievance portal gives the office 21 days",
+    "source": "https://pgportal.gov.in/Home/Faq",
+    "appeal": "grievance",
+    "appeal_to": "The Nodal Appellate Authority"
+   },
+   "end": "Please look into this and reply to me in writing."
+  },
+  {
+   "id": "bank_complaint",
+   "title": {
+    "en-IN": "Complain about a bank",
+    "mr-IN": "बँकेबद्दल तक्रार",
+    "hi-IN": "बैंक की शिकायत"
+   },
+   "when": "a bank, ATM, card, UPI payment or loan account did something wrong (not a post office)",
+   "keywords": [
+    "bank",
+    "debited",
+    "atm",
+    "upi",
+    "loan account",
+    "बँक",
+    "बैंक",
+    "खात्यातून",
+    "खाते से"
+   ],
+   "facts": [
+    "Complain to the bank first, in writing, and keep the date and the reference number.",
+    "If the bank does not reply within 30 days, or its reply does not settle the matter, you can complain to the RBI Ombudsman.",
+    "Go to the Ombudsman within 90 days after that.",
+    "Complain at cms.rbi.org.in, by email to crpc@rbi.org.in, or by post to the Centralised Receipt and Processing Centre, Reserve Bank of India, Central Vista, Sector 17, Chandigarh 160017.",
+    "It is free, and nobody needs an agent.",
+    "The website works in Hindi and English. By email or post you can write in any language.",
+    "For help call 14448."
+   ],
+   "documents": [
+    "The date and amount of the transaction",
+    "A copy of your complaint to the bank and its reply, if any"
+   ],
+   "office": {
+    "en-IN": "The Branch Manager",
+    "mr-IN": "मा. शाखा व्यवस्थापक",
+    "hi-IN": "शाखा प्रबंधक"
+   },
+   "named": true,
+   "escalation": {
+    "en-IN": "If the bank does not reply in 30 days, complain to the RBI Ombudsman at cms.rbi.org.in or call 14448.",
+    "mr-IN": "बँकेने 30 दिवसांत उत्तर न दिल्यास cms.rbi.org.in वर RBI लोकपालाकडे तक्रार करा किंवा 14448 वर कॉल करा.",
+    "hi-IN": "बैंक 30 दिन में उत्तर न दे तो cms.rbi.org.in पर RBI लोकपाल से शिकायत करें या 14448 पर कॉल करें।"
+   },
+   "to_verify": [
+    "Rules for the few banks the Ombudsman scheme does not cover"
+   ],
+   "sources": [
+    "https://www.rbi.org.in/commonman/English/Scripts/FAQs.aspx?Id=3407"
+   ],
+   "clock": {
+    "days": 30,
+    "why": "The RBI Ombudsman steps in after the bank has had 30 days",
+    "source": "https://www.rbi.org.in/commonman/English/Scripts/FAQs.aspx?Id=3407",
+    "appeal": "ombudsman",
+    "appeal_to": "The RBI Ombudsman"
+   },
+   "end": "Please look into this and reply to me in writing."
+  },
+  {
+   "id": "application",
+   "title": {
+    "en-IN": "Write to any office",
+    "mr-IN": "कोणत्याही कार्यालयाला अर्ज",
+    "hi-IN": "किसी भी कार्यालय को आवेदन"
+   },
+   "when": "anything else that an office, public company, employer, school or local body should do, repair, pay, correct, restart or give, such as a broken street light, garbage, water, a wrong bill, a stopped pension, unpaid wages, provident fund, a certificate, a refund, or an account at a post office",
+   "keywords": [
+    "application",
+    "letter",
+    "complaint",
+    "अर्ज",
+    "पत्र लिह",
+    "आवेदन",
+    "अर्जी",
+    "शिकायत",
+    "तक्रार"
+   ],
+   "facts": [],
+   "documents": [],
+   "office": null,
+   "named": true,
+   "escalation": {
+    "en-IN": "When you submit it, ask for a stamped copy or a receipt number.",
+    "mr-IN": "अर्ज देताना शिक्का मारलेली प्रत किंवा पावती क्रमांक मागून घ्या.",
+    "hi-IN": "आवेदन देते समय मुहर लगी प्रति या रसीद नंबर मांग लें।"
+   },
+   "to_verify": [
+    "The steps for this work: Arzi has not checked them on an official page"
+   ],
+   "sources": [],
+   "end": "Please look into this and reply to me in writing."
+  }
+ ]
 }
