@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>सहायक लाइन | Arzi</title>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400..800&display=swap">
+<link rel="stylesheet" href="/static/arzi.css">
+</head>
+<body data-state="idle">
+<header class="top">
+  <a class="brand" href="/"><img src="/static/logo.svg" alt=""><span data-t="arzi">अर्जी</span></a>
+  <nav><a href="/" data-t="back">अर्जीकडे परत</a></nav>
+  <select id="lang" aria-label="भाषा / Language">
+    <option value="mr-IN">मराठी</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option>
+  </select>
+</header>
+<section class="stage">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <h1 data-t="title">सहायक लाइन</h1>
+  <p class="lead" data-t="intro"></p>
+  <div class="seal" id="seal">
+    <button id="call" class="press"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span id="call-text"></span></button>
+    <button id="end" class="press end" hidden data-t="end"></button>
+  </div>
+  <p id="status" role="status"></p>
+  <button id="mute" class="quiet" hidden></button>
+</section>
+<main>
+  <p class="note" data-t="privacy"></p>
+  <ol id="talk" aria-live="polite"></ol>
+</main>
+<script type="module" src="/static/line.js"></script>
+</body>
+</html>

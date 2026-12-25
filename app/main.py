@@ -12,12 +12,27 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
-from app import agent, sarvam_client as sc
+from app import agent, samvaad_proxy, sarvam_client as sc
 from app.config import ROOT, Settings
 from app.lang import normalise
 
 app = FastAPI(title="Arzi")
+app.include_router(samvaad_proxy.router)
+
+
+class Scripts(StaticFiles):
+    """Windows can register .js as text/plain, and browsers refuse to run a module served that way."""
+
+    def file_response(self, full_path, *args, **kwargs):
+        r = super().file_response(full_path, *args, **kwargs)
+        if str(full_path).endswith(".js"):
+            r.headers["content-type"] = "text/javascript; charset=utf-8"
+        return r
+
+
+app.mount("/static", Scripts(directory=ROOT / "app" / "static"), name="static")
 S = Settings()
 MAX_UPLOAD = 10 * 1024 * 1024
 
@@ -42,6 +57,11 @@ def _with_audio(turn: agent.Turn) -> dict:
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
     return (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/line", response_class=HTMLResponse)
+def line() -> str:
+    return (ROOT / "app" / "static" / "line.html").read_text(encoding="utf-8")
 
 
 @app.get("/health")

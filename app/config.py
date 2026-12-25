@@ -31,6 +31,10 @@ class Settings:
     tts_model: str = os.getenv("SARVAM_TTS_MODEL", "bulbul:v4-flash")
     tts_speaker: str = os.getenv("SARVAM_TTS_SPEAKER", "")
     default_lang: str = os.getenv("DEFAULT_LANG", "mr-IN")
+    samvaad_key: str = os.getenv("SAMVAAD_API_KEY", "") or os.getenv("SARVAM_API_KEY", "")
+    samvaad_org: str = os.getenv("SAMVAAD_ORG_ID", "")
+    samvaad_workspace: str = os.getenv("SAMVAAD_WORKSPACE_ID", "")
+    samvaad_app: str = os.getenv("SAMVAAD_APP_ID", "")
     out_dir: Path = ROOT / "out"
 
     @property

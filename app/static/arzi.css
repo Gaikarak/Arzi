@@ -1,0 +1,67 @@
+/* Arzi: stamp paper, stamp ink and a marigold. */
+:root{--paper:#eef3ee;--sheet:#fff;--ink:#1a1d4d;--soft:#55597f;--stamp:#2b2f9e;--marigold:#ffb51c;--leaf:#0c7a54;--red:#b92f45;--line:#cfd8d3;
+  --ease:cubic-bezier(.2,.8,.2,1);font-family:'Anek Devanagari','Nirmala UI','Noto Sans Devanagari',system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;min-height:100vh;line-height:1.5;font-size:1.0625rem;-webkit-text-size-adjust:100%}
+a{color:var(--stamp)}h1,h2,p,ol,ul{margin:0}button,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+.top{display:flex;align-items:center;gap:.75rem;padding:1rem clamp(1rem,4vw,2.5rem);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-size:1.75rem;font-weight:750;line-height:1;margin-right:auto}
+.brand img{width:42px;height:42px}
+.top nav a{display:inline-block;padding:.65rem 1rem;border-radius:12px;font-weight:600;text-decoration:none;transition:background .18s}
+.top nav a:hover{background:#dfe7e1}
+select{min-height:44px;padding:.4rem .7rem;border:1.5px solid #8d95ad;border-radius:12px;background:var(--sheet)}
+.stage{position:relative;overflow:hidden;text-align:center;padding:0 1rem}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage>:not(canvas){position:relative}
+h1{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:700;line-height:1.18;letter-spacing:-.01em;max-width:18ch;margin:clamp(.5rem,3vh,2rem) auto 0;text-wrap:balance}
+.lead{color:var(--soft);max-width:44ch;margin:.7rem auto 0;font-size:1.15rem}
+.seal{height:clamp(260px,40vh,340px);display:grid;place-items:center}
+.press{width:132px;height:132px;border:0;border-radius:50%;background:var(--stamp);color:#fff;font-weight:650;font-size:1.15rem;line-height:1.2;cursor:pointer;
+  display:grid;place-content:center;justify-items:center;gap:.35rem;transition:transform .25s var(--ease),background .25s}
+.press svg{width:38px;height:38px}.press:hover{transform:scale(1.05)}.press:active{transform:scale(.95)}.press:disabled{cursor:progress;background:#5e62a8}
+[data-state=listening] .press{background:var(--leaf)}
+.press.end,[data-state=listening] .press.end,[data-state=speaking] .press.end{background:var(--red)}
+#status{font-size:1.3rem;font-weight:650;min-height:3.6rem;max-width:34ch;margin:0 auto;display:grid;place-items:center}
+#status.error{color:var(--red);font-size:1.1rem}
+.quiet{border:1.5px solid #8d95ad;background:var(--sheet);border-radius:12px;min-height:48px;padding:.5rem 1.1rem;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s}
+.quiet:hover{background:#e3e6fb;border-color:var(--stamp)}
+main{max-width:760px;margin:0 auto;padding:0 1rem 4rem}
+.ask{display:flex;gap:.5rem;align-items:flex-end;background:var(--sheet);border:1.5px solid #8d95ad;border-radius:16px;padding:.45rem;margin-top:.4rem;transition:border-color .18s}
+.ask:focus-within{border-color:var(--stamp)}
+.ask textarea{flex:1;min-width:0;border:0;background:none;resize:none;padding:.55rem .6rem;min-height:48px;outline:0}
+.ask textarea::placeholder{color:#666b8c}
+.ask button{flex:none;min-height:48px;border-radius:11px;padding:.4rem .9rem;border:0;font-weight:600;cursor:pointer;background:#e3e6fb;transition:background .18s}
+.ask button:hover{background:#d0d5f8}.ask #send{background:var(--marigold)}.ask #send:hover{background:#ffc64d}.ask button:disabled{opacity:.55;cursor:progress}
+.tasks{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0 0}
+.note{color:var(--soft);font-size:1rem;text-align:center;margin:1.1rem auto 0;max-width:52ch}
+/* An answer is a sheet of paper that slides out, is written, and gets stamped */
+.card{position:relative;background:var(--sheet);margin:1.6rem 0;padding:clamp(1.2rem,4vw,2.2rem);border-radius:4px 28px 4px 4px;
+  clip-path:polygon(0 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%);animation:sheet .7s var(--ease) both;scroll-margin-top:1rem}
+.card::before{content:'';position:absolute;top:0;right:0;width:34px;height:34px;background:#c6cbf6;border-radius:0 0 0 8px}
+.card>*{animation:write .5s var(--ease) both;animation-delay:calc(.25s + var(--i,0)*.09s)}
+.card .heard{color:var(--soft);padding-right:2rem}
+.card .reply{font-size:1.35rem;font-weight:600;line-height:1.5;margin:.5rem 0 1rem}
+.card h2{font-size:1.05rem;font-weight:700;margin:1.2rem 0 .3rem}
+.card ol,.card ul{padding-left:1.4rem}.card li{padding:.2rem 0}.card li::marker{color:var(--stamp);font-weight:700}
+.card .do{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.3rem;align-items:center;padding-right:7rem}
+.card .do a{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.card .foot{color:var(--soft);font-size:.95rem;margin-top:1.1rem}
+.card .stamp{position:absolute;right:1.4rem;bottom:1.6rem;width:100px;height:100px;color:var(--red);transform:rotate(-14deg);animation:stamp .38s cubic-bezier(.3,0,.2,1) both;animation-delay:1.25s;opacity:.86}
+@keyframes sheet{from{opacity:0;transform:translateY(60px)}}
+@keyframes write{from{opacity:0;transform:translateY(8px)}}
+@keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.1)}}
+#talk{list-style:none;padding:0;display:flex;flex-direction:column;gap:.7rem;margin-top:1.4rem}
+#talk li{max-width:86%;padding:.7rem 1.05rem;font-size:1.12rem;overflow-wrap:anywhere;animation:write .4s var(--ease) both}
+#talk b{display:block;font-size:.95rem;color:var(--soft);font-weight:600}
+#talk .arzi{background:var(--sheet);align-self:flex-start;border-radius:18px 18px 18px 3px}
+#talk .you{background:#d9dcfa;align-self:flex-end;border-radius:18px 18px 3px 18px}
+@media(max-width:560px){.top{flex-wrap:wrap}.top nav{order:3;width:100%}.top nav a{padding:.4rem 0}.ask{flex-wrap:wrap}.ask textarea{flex:1 0 100%}.ask button{flex:1}
+  .card .do{padding-right:0;padding-bottom:6.5rem}.card .stamp{bottom:1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.card>:first-child{padding-right:2rem}
+/* Anek sits high in its line: nudge short labels to the optical middle */
+.brand span,.quiet,.ask button,.top nav a{padding-top:calc(var(--pt,.5rem) + .22rem)}.brand span{--pt:0rem}
+select{padding-top:.6rem}
+@media(max-width:560px){.ask textarea{min-height:84px}.top nav a{--pt:.4rem}}

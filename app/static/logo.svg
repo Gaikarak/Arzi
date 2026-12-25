@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Arzi">
+  <path fill="#2b2f9e" d="M16 4h25l15 15v26a8 8 0 0 1-8 8H28L15 62v-9a8 8 0 0 1-7-8V12a8 8 0 0 1 8-8z"/>
+  <path fill="#a9b0f5" d="M41 4v10a5 5 0 0 0 5 5h10z"/>
+  <g fill="none" stroke-width="4.4" stroke-linecap="round">
+    <path stroke="#fff" d="M16 25h32M21 25v7M28 25v14M42 25v9"/>
+    <path stroke="#ffb51c" d="M35 27v17"/>
+  </g>
+</svg>

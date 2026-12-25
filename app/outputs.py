@@ -38,11 +38,12 @@ def mock_form(service: dict, lang: str, steps: list[str], documents: list[str], 
     docs_li = "".join(f"<li>&#9744; {html.escape(d)}</li>" for d in documents)
     src = "".join(f"<li><a href='{html.escape(u)}'>{html.escape(u)}</a></li>" for u in service["sources"])
     page = f"""<!doctype html><html lang="{lang[:2]}"><meta charset="utf-8">
-<title>{html.escape(title)}</title>
-<style>body{{font-family:system-ui,'Noto Sans Devanagari',sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}}
+<title>{html.escape(title)}</title><link rel="icon" href="/static/logo.svg">
+<style>body{{font-family:system-ui,'Noto Sans Devanagari',sans-serif;max-width:760px;margin:2rem auto;padding:2.2rem;line-height:1.5;color:#1a1d4d;background:#fff;border:1px solid #a9b0f5;outline:5px double #2b2f9e;outline-offset:6px}}
+html{{background:#eef3ee}}h1{{line-height:1.3;margin:.6rem 0 0}}a{{color:#2b2f9e;overflow-wrap:anywhere}}.logo{{width:48px}}
 table{{width:100%;border-collapse:collapse}}th,td{{border:1px solid #999;padding:.6rem;text-align:left}}td.blank{{height:2.2rem;width:60%}}
-.note{{background:#fff4d6;padding:.7rem;border-radius:6px}}@media print{{.note{{border:1px solid #999}}}}</style>
-<h1>{html.escape(title)}</h1><p><b>{html.escape(_l('title', lang))}</b></p>
+.note{{background:#fff4d6;padding:.7rem;border-radius:6px}}@media(max-width:600px){{body{{margin:1rem;padding:1.1rem}}}}@media print{{html{{background:none}}.note{{border:1px solid #999}}}}</style>
+<img class="logo" src="/static/logo.svg" alt="Arzi"><h1>{html.escape(title)}</h1><p><b>{html.escape(_l('title', lang))}</b></p>
 <p class="note">{html.escape(_l('note', lang))}</p>
 <table>{rows}</table>
 <h2>{html.escape(ui('documents', lang))}</h2><ul style="list-style:none;padding:0">{docs_li}</ul>
