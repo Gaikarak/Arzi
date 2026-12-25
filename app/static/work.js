@@ -11,7 +11,7 @@ export const act = async (id, path, body) => put(await api(`/api/cases/${id}${pa
 // Sends words, a recording or a photo, and passes each part on as it comes. Gives back the id of the paperwork, if any.
 export async function request(path, fields, on = {}) {
   const form = new FormData(); let id = fields.case || null, said = false;
-  for (const [k, v] of Object.entries({lang: S.picked || fields.case ? S.lang : 'auto', state: S.place, ...fields})) if (Array.isArray(v)) form.set(k, ...v); else if (v) form.set(k, v);
+  for (const [k, v] of Object.entries({lang: S.picked || fields.case ? S.lang : 'auto', state: S.place, who: fields.case ? '' : S.who, ...fields})) if (Array.isArray(v)) form.set(k, ...v); else if (v) form.set(k, v);
   if (id) put({id, busy: {letter: true}}, 'busy');
   try {
     for await (const e of stream(path, form)) {
@@ -19,7 +19,7 @@ export async function request(path, fields, on = {}) {
       else if (e.type === 'empty') { toast(t('e_empty'), true); on.nothing?.(); }
       else if (e.type === 'unread') { toast(t('e_unread'), true); on.nothing?.(); }
       else if (e.type === 'reply') on.reply?.(e);
-      else if (e.type === 'case') { id = e.case.id; put({letter: null, steps: [], ...cases.get(id), ...e.case, notice: on.notice ?? cases.get(id)?.notice, busy: path.endsWith('ask') ? {letter: !e.case.submitted, answer: !fields.case} : {answer: true}}, 'new'); on.case?.(id); }
+      else if (e.type === 'case') { id = e.case.id; S.who = ''; put({letter: null, steps: [], ...cases.get(id), ...e.case, notice: on.notice ?? cases.get(id)?.notice, busy: path.endsWith('ask') ? {letter: !e.case.submitted, answer: !fields.case} : {answer: true}}, 'new'); on.case?.(id); }
       else if (e.type === 'notice') { on.notice = e.notice; if (id) put({id, notice: e.notice}, 'notice'); on.read?.(e.notice); }
       else if (e.type === 'answer') { const {type, ...a} = e; put({id, ...a, busy: {...cases.get(id).busy, answer: false}}, 'answer'); }
       else if (e.type === 'letter') { put({...cases.get(id), ...e.case, letter: e.letter, busy: {...cases.get(id).busy, letter: false}}, 'letter'); }

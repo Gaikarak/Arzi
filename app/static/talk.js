@@ -1,5 +1,5 @@
 // The opening screen: say it in your language, over a sunrise flight across India.
-import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, toast, oops, font, ask, api} from '/static/core.js';
+import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, setBig, toast, oops, font, ask, api} from '/static/core.js';
 import {Ear, hush, play} from '/static/voice.js';
 import {request, readNotice, put} from '/static/work.js';
 import {India, PLACES} from '/static/india.js';
@@ -12,12 +12,12 @@ export function talk(open) {
   box = h('section.talk', {'data-state': 'idle'},
     h('div.land'), h('div.shade'),
     h('div.hero', {},
-      h('h1', {}, h('span', {}), h('span', {})), h('p.sub', {}, t('sub')),
+      h('h1', {}, h('span', {}), h('span', {})), h('p.sub', {}, t('sub')), S.who && h('p.forwho', {}, icon('person'), h('b', {}, t('h_for', {name: S.who})), h('button', {type: 'button', 'aria-label': t('cancel'), onclick: e => { S.who = ''; e.currentTarget.parentElement.remove(); }}, icon('close'))),
       h('div.askbar', {}, h('button.mic', {type: 'button', onclick: press}, h('i', {}, icon('mic')), h('span.bars', {'aria-hidden': 'true'}, ...Array.from({length: BARS}, () => h('s'))), h('b', {role: 'status'}, t('press')))),
       h('form.typed', {hidden: true, onsubmit: e => { e.preventDefault(); const text = $('textarea', box).value.trim(); if (text) send({text}); }},
         h('textarea', {rows: 2, maxlength: 3000, placeholder: t('placeholder'), 'aria-label': t('placeholder'), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }}), h('button.go', {type: 'submit'}, t('send'))),
-      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), button('quiet', 'paper', t('ex_open'), examples)),
-      h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
+      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), h('a.quiet', {href: '#/scan'}, icon('scan'), h('span', {}, t('s_scan'))), S.big ? h('a.quiet', {href: '#/work'}, icon('paper'), h('span', {}, t('nav_work'))) : button('quiet', 'paper', t('ex_open'), examples)),
+      h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), button('quiet size', 'large', t(S.big ? 'big_off' : 'big'), () => setBig(!S.big), {'data-do': 'big'}), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
     h('div.stagebox', {}, h('article.glass'), h('article.said')),
     h('div.langs', {role: 'group', 'aria-label': t('pick_lang')}, ...FIRST.map(c => h('button', {type: 'button', 'data-c': c, ...tongue(c), onclick: () => choose(c), title: langOf(c).en}, langOf(c).native)),
       h('button.more', {type: 'button', onclick: open.languages}, t('more', {n: S.setup.langs.length - FIRST.length})), h('button.pause', {type: 'button', 'aria-label': t('stop'), onclick: () => (stopped ? resume() : halt())}, icon('pause'))));
@@ -105,9 +105,10 @@ export async function notice(file) {
 
 // examples that open at once: whole results that Arzi made before, so they need no credit ---------------------------
 async function open1(name) { if (busy) return; busy = true; try { const c = put(await api(`/api/examples/${name}?lang=${S.lang}`, null, 'POST')); box.open.clock(c.id); } catch (e) { oops(e); } finally { busy = false; } }
+async function example_day() { try { await api(`/api/examples/day?lang=${S.lang}`, null, 'POST'); location.hash = '#/work'; } catch (e) { oops(e); } }
 function examples() {
   const own = {answer: ['rp_title', 'sample-reply.jpg'], notice: ['n_title', 'sample-notice.jpg']};
-  ask(end => h('div.shows', {}, h('h2', {}, t('ex_open')), h('div', {}, ...Object.entries(own).map(([k, [title, pic]]) => h('button.pic', {type: 'button', onclick: () => end(k)}, h('img', {src: `/static/${pic}`, alt: ''}), h('b', {}, t(title)))),
-    ...shows.map(x => h('button', {type: 'button', onclick: () => end(x.key)}, h('b', {}, t(x.key)), h('small', {}, `${langOf(x.said.lang).native}, ${langOf(x.office_lang).native}`)))))).then(k => k && open1(k));
+  ask(end => h('div.shows', {}, h('h2', {}, t('ex_open')), h('button.day1', {type: 'button', onclick: () => end('day')}, icon('person'), h('b', {}, t('h_day'))), h('div', {}, ...Object.entries(own).map(([k, [title, pic]]) => h('button.pic', {type: 'button', onclick: () => end(k)}, h('img', {src: `/static/${pic}`, alt: ''}), h('b', {}, t(title)))),
+    ...shows.map(x => h('button', {type: 'button', onclick: () => end(x.key)}, h('b', {}, t(x.key)), h('small', {}, `${langOf(x.said.lang).native}, ${langOf(x.office_lang).native}`)))))).then(k => k && (k === 'day' ? example_day() : open1(k)));
 }
 

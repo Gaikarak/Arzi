@@ -1,12 +1,13 @@
 // What every screen shares: the person's language, small DOM helpers, and requests to Arzi's server.
+import {NAMES} from '/static/dates.js';
 
-export const S = {lang: 'en-IN', picked: false, place: '', setup: null, mine: {}, english: {}};
+export const S = {lang: 'en-IN', picked: false, place: '', who: '', big: false, setup: null, mine: {}, english: {}};   // who: the person whose papers are about to be made
 const keep = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } }};
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-export function t(key, vals) {
-  const s = S.mine[key] ?? S.english[key] ?? '';
+export const t = (key, vals) => put(S.mine[key] ?? S.english[key] ?? '', vals);
+function put(s, vals) {
   return vals ? s.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? '') : s;
 }
 
@@ -20,7 +21,9 @@ const PATHS = {
   globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5.300 5 11.700 0 17-5-5.300-5-11.700 0-17z"/>', phone: '<path d="M5 4h4l1.500 5-2.300 1.500a12 12 0 0 0 5.300 5.300L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/>',
   two: '<path d="M4 5h9.500v7H8.500L5.500 14.500V12H4zM16 9.500h4v7h-1.500V19L15.500 16.500H11V14.500"/>', turn: '<path d="M18.500 9A7 7 0 0 0 6 8M5.500 4.500V8.500H9.500M5.500 15A7 7 0 0 0 18 16M18.500 19.500V15.500H14.500"/>',
   paper: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9.500 14.500l2 2 3.500-4"/>', pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.500v13l10.500-6.500z"/>', trash: '<path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/>', back: '<path d="m14.500 5.500-6.500 6.500 6.500 6.500"/>', pin: '<path d="M12 21c4.500-5 6.800-8.400 6.800-11.200a6.800 6.800 0 1 0-13.600 0C5.200 12.600 7.500 16 12 21z"/><circle cx="12" cy="9.800" r="2.400"/>',
-  calendar: '<path d="M4.500 6h15v14h-15zM4.500 10.500h15M8.500 3.500V7M15.500 3.500V7"/>', pen: '<path d="m5 19 1-4L16.500 4.500l3 3L9 18z"/>', warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17h.01"/>',
+  calendar: '<path d="M4.500 6h15v14h-15zM4.500 10.500h15M8.500 3.500V7M15.500 3.500V7"/>', pen: '<path d="m5 19 1-4L16.500 4.500l3 3L9 18z"/>', person: '<circle cx="12" cy="8" r="3.700"/><path d="M4.800 20c.6-4.200 3.400-6.300 7.200-6.300s6.600 2.100 7.200 6.300"/>', code: '<path d="M4.500 4.500h5.500v5.500H4.500zM14 4.500h5.500v5.500H14zM4.500 14h5.500v5.500H4.500zM14 14h2.200v2.200M19.500 14v5.500H14"/>',
+  scan: '<path d="M4.500 8.500v-4h4M15.500 4.500h4v4M19.500 15.500v4h-4M8.500 19.500h-4v-4M8 8.500h8M8 12h8M8 15.500h5"/>', large: '<path d="M3.500 18.500 8.500 6l5 12.500M5.300 14.300h6.400M14.500 18.500l3-7.500 3 7.500M15.600 16h3.800"/>',
+  next: '<path d="m9.500 5.500 6.500 6.500-6.500 6.500"/>', warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17h.01"/>',
 };
 export function icon(name) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -65,22 +68,28 @@ export async function setLang(code, picked = S.picked) {
   for (const el of $$('[data-t]')) el.textContent = t(el.dataset.t);
   dispatchEvent(new CustomEvent('lang'));
 }
+export const wordsIn = async code => { const its = code === S.lang ? S.mine : await words(code).catch(() => ({})); return (key, vals) => put(its[key] ?? S.english[key] ?? '', vals); };   // one paper in the person's language, whatever the screen is in
+export function setBig(on) { S.big = on; keep.set('arzi-big', on ? '1' : ''); document.documentElement.toggleAttribute('data-big', on); dispatchEvent(new CustomEvent('lang')); }
 export function setPlace(code) { S.place = code; keep.set('arzi-place', code); dispatchEvent(new CustomEvent('place')); }
 export function remembered() {
   const known = S.setup.langs.map(l => l.code), like = (navigator.languages ?? []).map(x => known.find(k => k.slice(0, 2) === x.slice(0, 2))).find(k => k && k !== 'en-IN'), last = keep.get('arzi-lang');
+  S.big = !!keep.get('arzi-big'); document.documentElement.toggleAttribute('data-big', S.big);
   S.place = S.setup.states.some(s => s.code === keep.get('arzi-place')) ? keep.get('arzi-place') : '';
   return known.includes(last) ? [last, !!keep.get('arzi-picked')] : [like ?? 'en-IN', false];
 }
 
-export function day(iso, how = {day: 'numeric', month: 'long'}) {
+export function day(iso, how = {day: 'numeric', month: 'long'}, lang = S.lang) {
   if (!iso) return '';
-  const code = Intl.DateTimeFormat.supportedLocalesOf([S.lang]).length ? S.lang : 'en-IN';
-  return new Intl.DateTimeFormat(code, {...how, numberingSystem: 'latn'}).format(new Date(typeof iso === 'number' ? iso * 1000 : iso.length === 10 ? `${iso}T12:00` : iso));
+  const at = new Date(typeof iso === 'number' ? iso * 1000 : iso.length === 10 ? `${iso}T12:00` : iso), code = writes(lang) ? lang : 'en-IN';
+  const f = new Intl.DateTimeFormat(code, {...how, numberingSystem: 'latn'}), [months, days] = code === lang ? [] : NAMES[lang] ?? [];
+  return months ? f.formatToParts(at).map(p => p.type === 'weekday' ? days.split('|')[at.getDay()] : p.type === 'month' && isNaN(p.value) ? months.split(' ')[at.getMonth()] : p.value).join('') : f.format(at);
 }
-export const clockTime = iso => day(iso, {weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
+// Chrome says that it knows Punjabi and Nepali, but then writes "M12" for December
+const writes = lang => Intl.DateTimeFormat.supportedLocalesOf([lang]).length && !/\d/.test(new Intl.DateTimeFormat(lang, {month: 'long', numberingSystem: 'latn'}).format(0));
+export const clockTime = (iso, lang) => day(iso, {weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}, lang);
 
 // requests ----------------------------------------------------------------------------------------------------
-const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net'};
+const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net', link_gone: 'tk_gone'};
 export class Fail extends Error { constructor(code) { super(code); this.code = code; } get words() { return t(SAY[this.code] ?? 'e_failed'); } }
 
 async function send(path, options) {
@@ -112,7 +121,7 @@ export const oops = e => { if (!(e instanceof Fail)) console.error(e); toast(e i
 
 export function ask(build) {                                                  // a dialog that gives back what was chosen, or undefined
   return new Promise(done => {
-    let out; const box = h('dialog.ask', {onclose: () => { box.remove(); done(out); }, onclick: e => { if (e.target === box) box.close(); }});
+    let out; const box = h('dialog.ask', {'data-at': location.hash, onclose: () => { box.remove(); done(out); }, onclick: e => { if (e.target === box) box.close(); }});
     const end = v => { out = v; box.close(); };
     box.append(h('div.askin', {}, button('x', 'close', '', () => box.close(), {'aria-label': t('close')}), build(end))); document.body.append(box); box.showModal();
   });

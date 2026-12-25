@@ -1,3 +1,6 @@
 -r requirements.txt
 pytest>=8
 playwright
+pillow
+pypdf
+zxing-cpp

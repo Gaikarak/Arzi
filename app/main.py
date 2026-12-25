@@ -22,6 +22,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, time as clock_time, timedelta
 from typing import Callable, Iterator, Literal
 
+import segno
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -29,7 +30,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 
-from app import agent, came, clock, counter, kb, letter as letters, limits, live, reminders, samvaad_proxy, sarvam_client as sc, translate
+from app import agent, came, clock, counter, helper, kb, letter as letters, limits, live, reminders, samvaad_proxy, sarvam_client as sc, translate
 from app.config import ROOT, Settings
 from app.guardrails import check_input
 from app.lang import LANGS, STATES, guess, normalise
@@ -221,7 +222,7 @@ def setup(lang: str = "en-IN") -> dict:
 
 @app.post("/api/ask", dependencies=[Depends(costly)])
 def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str = Form("auto"), state: str = Form(""), office: str = Form(""),
-        case: str = Form(""), secret: str = Depends(me)) -> StreamingResponse:
+        case: str = Form(""), who: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
     data = _upload(audio) if audio else None
     if not data and not text.strip():
         raise HTTPException(422, "empty")
@@ -236,28 +237,23 @@ def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str =
                 return
             spoken = hint or normalise(heard, guess(words, S.default_lang))
         yield from agent.ask(words[:3000], S, store, secret, lang=spoken if spoken in LANGS else None, state=state if state in STATES else "",
-                             office=office if office in LANGS else None, case_id=case or None, steps=trace)
+                             office=office if office in LANGS else None, case_id=case or None, steps=trace, who=helper.name(who))
     return _stream(events)
 
 
 @app.post("/api/notice", dependencies=[Depends(costly)])
-def read_notice(image: UploadFile = File(...), lang: str = Form("auto"), secret: str = Depends(me)) -> StreamingResponse:
+def read_notice(image: UploadFile = File(...), lang: str = Form("auto"), who: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
     data = _upload(image)
     kind = _kind(data)
-    return _stream(lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None))
+    return _stream(lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None, who=helper.name(who)))
 
 
 SAMPLES: dict[str, dict] = json.loads((ROOT / "kb" / "samples.json").read_text(encoding="utf-8"))   # tools/samples.py made them
 
 
-@app.post("/api/examples/{name}")
-def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depends(me)) -> dict:
-    """A whole result that was made before. It needs neither Sarvam nor credit, so a visitor can always see what Arzi does."""
-    limits.spend(request, S, 0)
-    d = next((json.loads(json.dumps(SAMPLES[k])) for k in (name, f"{name}:{lang}", f"{name}:en-IN") if k in SAMPLES), None)
-    if not d:
-        raise HTTPException(404, "no_example")
-    more, ago = {k: d.pop(k) for k in ("choices", "photo") if k in d}, d.pop("submitted_ago", None)
+def _example(secret: str, d: dict) -> str:
+    """Saves one example as if it had been worked on, with its dates counted from today."""
+    ago = d.pop("submitted_ago", None)
     case = store.new_case(secret, *(d.pop(k) for k in ("service", "lang", "office_lang", "state")), **d, sample=True)
     sent = (clock.today() - timedelta(days=ago or 0)).isoformat()
     store.event(case["id"], "notice" if case.get("notice") else "said", lang=case["lang"], on=sent)
@@ -267,8 +263,42 @@ def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depe
         with store.change(secret, case["id"]) as c:
             c["submitted"] = sent
         store.event(case["id"], "submitted", on=sent)
+    if case.get("came"):
         store.event(case["id"], "came", on=case["came"]["date"])
-    return _full(case["id"], secret, **more)
+    return case["id"]
+
+
+@app.post("/api/examples/day")
+def example_day(request: Request, lang: str = "en-IN", secret: str = Depends(me)) -> list[dict]:
+    """A helper's list with six invented people, so that the list can be tried before there are real ones."""
+    limits.spend(request, S, 0)
+    _clear_examples(secret, lambda c: c.get("who"))
+    for d in helper.example_day(SAMPLES, lang):
+        _example(secret, {k: v for k, v in d.items() if k not in ("choices", "photo")})
+    return cases(secret)
+
+
+def _clear_examples(secret: str, which: Callable[[dict], object] = lambda c: True) -> None:
+    for c in store.cases(secret):
+        if c.get("sample") and which(c):
+            store.drop(secret, c["id"])
+
+
+@app.delete("/api/examples")
+def clear_examples(secret: str = Depends(me)) -> list[dict]:
+    _clear_examples(secret)
+    return cases(secret)
+
+
+@app.post("/api/examples/{name}")
+def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depends(me)) -> dict:
+    """A whole result that was made before. It needs neither Sarvam nor credit, so a visitor can always see what Arzi does."""
+    limits.spend(request, S, 0)
+    d = next((json.loads(json.dumps(SAMPLES[k])) for k in (name, f"{name}:{lang}", f"{name}:en-IN") if k in SAMPLES), None)
+    if not d:
+        raise HTTPException(404, "no_example")
+    more = {k: d.pop(k) for k in ("choices", "photo") if k in d}
+    return _full(_example(secret, d), secret, **more)
 
 
 @app.websocket("/api/live")
@@ -295,7 +325,8 @@ async def listen(ws: WebSocket, lang: str = "") -> None:
 
 @app.get("/api/cases")
 def cases(secret: str = Depends(me)) -> list[dict]:
-    return [agent.brief(c, S) for c in store.cases(secret)]
+    """What needs something first comes first, then what was touched last."""
+    return sorted((agent.brief(c, S) for c in store.cases(secret)), key=lambda b: (helper.ORDER.index(b["need"]["kind"]), b["need"]["on"] or "9"))
 
 
 @app.get("/api/cases/{case_id}")
@@ -312,6 +343,40 @@ def drop(case: dict = Depends(mine), secret: str = Depends(me)) -> None:
 def forget(request: Request, response: Response, secret: str = Depends(me)) -> dict:
     response.headers["Set-Cookie"] = _cookie(request, "", 0)
     return {"deleted": store.forget(secret)}
+
+
+class Who(BaseModel):
+    who: str = Field(max_length=60)
+
+
+@app.post("/api/cases/{case_id}/who")
+def name_it(body: Who, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """Whose papers these are."""
+    with store.change(secret, case["id"]) as c:
+        c["who"] = helper.name(body.who)
+    return _full(case["id"], secret)
+
+
+@app.post("/api/cases/{case_id}/hand")
+def hand_over(request: Request, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """A link and its QR code, with which the person opens these papers on their own phone, once. The part after # never reaches a server's log."""
+    limits.spend(request, S, 0)
+    token, until = store.hand(secret, case["id"])
+    link = f"{request.headers.get('origin') or str(request.base_url).rstrip('/')}/#/take/{token}"
+    return {"link": link, "until": until, "qr": ["".join(map(str, row)) for row in segno.make(link, error="m", micro=False).matrix]}
+
+
+class Token(BaseModel):
+    token: str = Field(max_length=60)
+
+
+@app.post("/api/take")
+def take(body: Token, request: Request, secret: str = Depends(me)) -> dict:
+    limits.spend(request, S, 0)
+    case = store.take(secret, body.token)
+    if not case:
+        raise HTTPException(410, "link_gone")
+    return _full(case["id"], secret)
 
 
 class Line(BaseModel):

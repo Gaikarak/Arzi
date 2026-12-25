@@ -14,7 +14,7 @@ import time
 from concurrent.futures import as_completed
 from typing import Iterator
 
-from app import clock, kb, letter, notice, sarvam_client as sc, translate
+from app import clock, helper, kb, letter, notice, sarvam_client as sc, translate
 from app.config import Settings
 from app.guardrails import check_input, clean_output
 from app.lang import guess, normalise, office_lang
@@ -147,11 +147,16 @@ def answer(words: str, service: dict, lang: str, state: str, s: Settings) -> dic
     return {**base, "reply": " ".join(translate.say(extra, lang, s) + reply), "steps": steps, "documents": translate.say(service["documents"], lang, s), "by": by}
 
 
-def _open_case(store: Store, secret: str, sid: str, current: dict | None) -> dict | None:
+def _of(case: dict, who: str) -> bool:
+    """Is this that person's own work? A helper keeps many people's papers, and an example is nobody's."""
+    return case.get("who", "") == who and not case.get("sample")
+
+
+def _open_case(store: Store, secret: str, sid: str, current: dict | None, who: str = "") -> dict | None:
     """The saved work this belongs to. Work that was already submitted stays as it is: asking again starts anew."""
     if sid == "follow_up":
         return current
-    fresh = lambda c: c["service"] == sid != "application" and not c["submitted"] and not c["closed"] and not c.get("kind")
+    fresh = lambda c: c["service"] == sid != "application" and not c["submitted"] and not c["closed"] and not c.get("kind") and _of(c, who)
     return current if current and fresh(current) else next((c for c in store.cases(secret) if fresh(c)), None)
 
 
@@ -164,7 +169,7 @@ def brief(case: dict, s: Settings) -> dict:
     return {**{k: case[k] for k in ("id", "service", "lang", "office_lang", "state", "submitted", "closed", "touched")}, "title": title, "kind": case.get("kind", ""),
             "clock": _clock(case, s), "done": sum(bool(x.get("done")) for x in steps), "steps_total": len(steps),
             "next_do": next((x["do"] for x in steps if not x.get("done")), ""), "plans": [{"do": x["do"], "at": x["at"]} for x in steps if x.get("at") and not x.get("done")],
-            "notice_by": n["deadline"] if n else None, "next": case.get("next"), "parent": case.get("parent")}
+            "notice_by": n["deadline"] if n else None, "who": case.get("who", ""), "sample": bool(case.get("sample")), "need": helper.need(case), "next": case.get("next"), "parent": case.get("parent")}
 
 
 def _clock(case: dict, s: Settings) -> dict:
@@ -242,7 +247,7 @@ class _Run:
 
 
 def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = None, state: str = "", office: str | None = None,
-        case_id: str | None = None, steps: list | None = None) -> Iterator[dict]:
+        case_id: str | None = None, steps: list | None = None, who: str = "") -> Iterator[dict]:
     """Yields events: heard, then reply (nothing to do) or case, answer and letter, then done."""
     run = _Run(s, store, secret, steps)
     g = check_input(text)
@@ -253,15 +258,15 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
         yield run.done()
         return
     chosen = store.case(secret, case_id) if case_id else None
-    current = chosen or next((c for c in store.cases(secret)[:1] if time.time() - c["touched"] < RECENT and not c["closed"]), None)
+    current = chosen or next((c for c in [c for c in store.cases(secret) if _of(c, who)][:1] if time.time() - c["touched"] < RECENT and not c["closed"]), None)
     sid, how = ("follow_up", "case") if chosen else run.step(lambda: route(g.text, s, current))
     if not sid:
         yield {"type": "reply", "text": run.say(UNKNOWN, lang), "lang": lang}
         yield run.done(how=how)
         return
-    case = _open_case(store, secret, sid, current)
+    case = _open_case(store, secret, sid, current, who)
     if not case:
-        case = store.new_case(secret, sid, lang, office or office_lang(state, lang), state)
+        case = store.new_case(secret, sid, lang, office or office_lang(state, lang), state, who=who)
     with store.change(secret, case["id"]) as c:
         c["words"] = [*c["words"][:1], *c["words"][1:][-10:], g.text]
         c["lang"] = lang
@@ -285,7 +290,7 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
     yield run.done(how=how)
 
 
-def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: str, lang: str | None = None, steps: list | None = None) -> Iterator[dict]:
+def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: str, lang: str | None = None, steps: list | None = None, who: str = "") -> Iterator[dict]:
     """A photo of a notice: what it says, what it asks and by when. The reply is written once the person says what they want."""
     run, lang = _Run(s, store, secret, steps), normalise(lang, s.default_lang)
     try:
@@ -305,7 +310,7 @@ def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: 
     fixed = lambda t: run.step(lambda: translate.fill(t, lang, s, date=last[lang]))
     submit = SUBMIT_BY if n["deadline"] else SUBMIT
     office, (opening, values) = n["lang"], notice.opening(n)
-    case = store.new_case(secret, "application", lang, office, "", office=office, words=[notice.words(n)],
+    case = store.new_case(secret, "application", lang, office, "", office=office, who=who, words=[notice.words(n)],
                           notice={**n, "about_mine": mine.get(n["about"], ""), "from_mine": mine.get(n["from"], "")},
                           fixed={"to": n["from"], "printed": {office: n["raw"]["from_office"]}, "open": opening, "values": values}, steps=[], documents=[], sources=[], checked_for=[])
     store.event(case["id"], "notice", **{k: n[k] for k in ("reference", "deadline")})
@@ -360,7 +365,7 @@ def next_case(case: dict, result: str, s: Settings, store: Store, secret: str) -
         return done
     d = clock.next_letter(case, result, s)
     does = translate.say([x for x, _ in PLAIN_STEPS], case["lang"], s)
-    new = store.new_case(secret, d["service"], case["lang"], d["office_lang"], case["state"], kind=d["kind"], parent=case["id"], letter=d, steps=_plain_steps(does),
+    new = store.new_case(secret, d["service"], case["lang"], d["office_lang"], case["state"], kind=d["kind"], parent=case["id"], who=case.get("who", ""), letter=d, steps=_plain_steps(does),
                          documents=[], sources=[clock.RTI["clock"]["source"]] if d["service"] == "rti" else kb.get(d["service"])["sources"], checked_for=[], reply="")
     with store.change(secret, case["id"]) as c:
         c["next"] = new["id"]

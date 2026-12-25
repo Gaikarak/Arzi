@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import sqlite3
 import threading
 import time
@@ -27,9 +28,11 @@ CREATE INDEX IF NOT EXISTS events_by_case ON events(case_id, at);
 CREATE TABLE IF NOT EXISTS usage(
   day TEXT NOT NULL, at REAL NOT NULL, what TEXT NOT NULL, model TEXT NOT NULL, units REAL NOT NULL, rupees REAL NOT NULL, ms INTEGER NOT NULL, ok INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS usage_by_day ON usage(day);
+CREATE TABLE IF NOT EXISTS hands(token TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE, until REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS phrases(src TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY(src, lang));
 PRAGMA user_version = 1;
 """
+HAND_HOURS = 24
 COLUMNS = ("id", "service", "lang", "office_lang", "state", "submitted", "closed", "created", "touched")
 
 
@@ -84,7 +87,7 @@ class Store:
         return self._case(rows[0]) if rows else None
 
     def cases(self, secret: str) -> list[dict]:
-        return [self._case(r) for r in self._all("SELECT * FROM cases WHERE sid=? ORDER BY touched DESC LIMIT 100", _hash(secret))]
+        return [self._case(r) for r in self._all("SELECT * FROM cases WHERE sid=? ORDER BY touched DESC LIMIT 500", _hash(secret))]
 
     def save(self, case: dict, touch: bool = True) -> None:
         if touch:
@@ -107,6 +110,36 @@ class Store:
     def events(self, case_id: str) -> list[dict]:
         return [{"at": r["at"], "kind": r["kind"], **json.loads(r["body"])} for r in self._all("SELECT * FROM events WHERE case_id=? ORDER BY id", case_id)]
 
+    # handing over: a link that works once, for one day. The file holds its hash, like that of a browser's secret ----
+    def hand(self, secret: str, case_id: str) -> tuple[str, float] | None:
+        """A new link to one set of papers. An older link to the same papers stops working."""
+        with self._lock:
+            if not self.case(secret, case_id):
+                return None
+            token, until = secrets.token_urlsafe(18), time.time() + HAND_HOURS * 3600
+            self._run("DELETE FROM hands WHERE case_id=? OR until < ?", case_id, time.time())
+            self._run("INSERT INTO hands VALUES(?,?,?)", _hash(token), case_id, until)
+            return token, until
+
+    def take(self, secret: str, token: str) -> dict | None:
+        """The papers behind a link, copied to whoever opens it first. Opening one's own link does not use it up."""
+        with self._lock:
+            rows = self._all("SELECT cases.* FROM hands JOIN cases ON cases.id = hands.case_id WHERE token=? AND until > ?", _hash(token), time.time())
+            if not rows:
+                return None
+            case = self._case(rows[0])
+            if rows[0]["sid"] == _hash(secret):
+                return case
+            self._run("DELETE FROM hands WHERE token=?", _hash(token))
+            body = {k: v for k, v in case.items() if k not in (*COLUMNS, "who", "next", "parent")}   # the other letters stay with the helper
+            new = self.new_case(secret, case["service"], case["lang"], case["office_lang"], case["state"], **body)
+            new.update(submitted=case["submitted"], closed=case["closed"])
+            self.save(new)
+            for e in self._all("SELECT * FROM events WHERE case_id=? AND kind != 'handed' ORDER BY id", case["id"]):
+                self._run("INSERT INTO events(case_id, at, kind, body) VALUES(?,?,?,?)", new["id"], e["at"], e["kind"], e["body"])
+            self.event(case["id"], "handed")
+            return new
+
     def drop(self, secret: str, case_id: str) -> bool:
         return self._run("DELETE FROM cases WHERE id=? AND sid=?", case_id, _hash(secret)).rowcount > 0
 
@@ -115,6 +148,7 @@ class Store:
         return self._run("DELETE FROM cases WHERE sid=?", _hash(secret)).rowcount
 
     def purge(self, days: int) -> int:
+        self._run("DELETE FROM hands WHERE until < ?", time.time())
         self._run("DELETE FROM usage WHERE at < ?", time.time() - days * 86400)
         return self._run("DELETE FROM cases WHERE touched < ?", time.time() - days * 86400).rowcount
 

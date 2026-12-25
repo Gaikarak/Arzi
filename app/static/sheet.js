@@ -3,6 +3,8 @@ import {S, $, $$, h, t, icon, button, tongue, langOf, toast, oops, ask, day, clo
 import {Ear, play, hush} from '/static/voice.js';
 import {cases, act, request, fetchCase} from '/static/work.js';
 import {desk} from '/static/desk.js';
+import {whose} from '/static/people.js';
+import {papers} from '/static/scan.js';
 
 const BLANK = /\[\[([^\]]*)\]\]/g, wide = matchMedia('(min-width: 1080px)');
 let box, id, go, active = null, reading = 0, ear = null, side = 0;
@@ -25,7 +27,7 @@ addEventListener('resize', () => box?.isConnected && ribbon());
 function draw() {
   const c = C(); if (!c) return box.replaceChildren(h('div.waiting', {}, h('p', {}, t('wait'))));
   const spot = $('.sheet .bar input', box)?.value; font(c.lang); font(c.office_lang);
-  box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || c.busy?.letter) && pair(c), c.letter && bar(c), how(c)))].filter(Boolean));
+  box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || c.busy?.letter) && pair(c), c.letter && bar(c), papers(c), how(c)))].filter(Boolean));
   if (spot) $('.bar input', box).value = spot;
   requestAnimationFrame(ribbon);
 }
@@ -33,7 +35,7 @@ function draw() {
 function head(c) {
   const l = c.letter, to = l && l.copies[mine()].to, voice = l && l.copies.findLastIndex(x => langOf(x.lang).voice);
   return h('div.head', {},
-    h('div', {}, h('h1', tongue(c.lang), c.title), h('p', tongue(c.lang), to ?? (c.notice ? c.notice.from_mine || c.notice.from : ''))),
+    h('div', {}, h('h1', tongue(c.lang), c.title), h('p', tongue(c.lang), to ?? (c.notice ? c.notice.from_mine || c.notice.from : '')), whose(c)),
     l && h('div.does', {}, voice >= 0 && button('btn listen', reading ? 'stop' : 'speaker', t(reading ? 'stop' : 'listen'), () => (reading ? quiet() : aloud(voice))),
       h('a.btn', {href: `https://wa.me/?text=${encodeURIComponent(plain(c))}`, target: '_blank', rel: 'noopener'}, icon('share'), h('span', {}, t('whatsapp'))), desk && button('btn pdf', 'save', t('d_pdf'), () => paper(c, true)), h('a.btn', {href: `#/work/${c.id}/counter`}, icon('two'), h('span', {}, t('counter'))), button('btn strong', 'print', t('print'), () => paper(c))));
 }
@@ -49,7 +51,6 @@ function today(c) {
     h('div.today', tongue(c.lang), h('small', {}, t('today')), x ? [h('h2', {}, x.do), (x.why || x.minutes) && h('p', {}, x.why, x.why && x.minutes ? ' ' : '', x.minutes ? h('span', {}, t('minutes', {n: x.minutes})) : ''), x.at && h('p.at', {}, icon('bell'), clockTime(x.at)),
       h('div.row', {}, button('btn sun', 'check', t('done'), () => tick(i, true)), button('btn line', 'split', t('smaller'), e => smaller(e, i)), button('btn line', 'bell', t('remind'), () => plan(c, i)))] : [h('h2', {}, sent ? t('submitted_on', {date: day(sent)}) : t('i_submitted')), h('div.row', {}, sent ? button('btn sun', 'calendar', t('happened'), () => go.clock(id)) : submit)]),
     steps.length > 1 && h('section.all', tongue(c.lang), h('h3', {}, t('steps')), h('ol', {}, ...steps.map((s, k) => h('li', {class: k === i ? 'now' : ''}, h('label', {}, h('input', {type: 'checkbox', checked: !!s.done, onchange: e => tick(k, e.target.checked)}), h('span', {}, s.do, s.at && h('small', {}, clockTime(s.at)))))))),
-    c.documents?.length > 0 && h('section', tongue(c.lang), h('h3', {}, t('documents')), h('ul', {}, ...c.documents.map(d => h('li', {}, d)))),
     ...(c.sources ?? []).slice(0, 2).map(u => { const link = typeof u === 'string' ? u : u.url; return h('p.src', {}, h('a', {href: link, target: '_blank', rel: 'noopener'}, t('source', {site: new URL(link).hostname.replace(/^www\./, '')}))); }),
     x && submit].flat();
 }

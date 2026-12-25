@@ -18,6 +18,9 @@ Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 - **At the counter.** One phone between you and the officer: each of you speaks your own language, and Arzi shows and says it in the other's. What the officer tells you to do becomes your next steps, with a reminder. The conversation is not kept.
 - **What the office answered.** Photograph the reply. Arzi sets it beside what you asked, marks each request as answered or not, and writes the next letter about what was left out.
 - **A photo of a notice.** Arzi reads it, says who it is from and by when to answer, and writes your reply. The photo is not kept.
+- **One person helping many.** Put a name on each person's papers, and Arzi sorts the list by who needs something today: a visit, a late office, an unanswered request. Give the papers to their own phone with a code that works once, or print a slip in their language that says when to come back.
+- **Scan and submit.** Photograph each paper the office asks for. Arzi straightens and whitens it, refuses a blurred one, and makes one PDF with the letter in front. The scans stay on the device; the server never gets them.
+- **Bigger and simpler.** One press makes the words and buttons large, for older people.
 - **Examples to open.** Six finished results open at once, without using any credit.
 - **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
 - **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.

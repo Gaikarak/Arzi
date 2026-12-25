@@ -165,7 +165,7 @@ def main() -> int:
     def one(lang: str) -> tuple[str, dict, dict, list]:
         old_ui = json.loads(p.read_text(encoding="utf-8")) if (p := OUT / f"{lang}.json").exists() else {}
         good = lambda en, text: text if text and _fits(en, text, lang) else None
-        words = {k: v.get(lang) or good(v["en-IN"], old_ui.get(k)) for k, v in ui.items()}
+        words = {k: v.get(lang) or good(v.get("mean", v["en-IN"]), old_ui.get(k)) for k, v in ui.items()}   # the same English that it was translated from
         lines = {t: _by_hand(t, lang, hand) or good(t, book.get(t, {}).get(lang)) for t in want}
         later = lang in TRANSLATE_FIRST
         if check:                                                     # what Sarvam wrote is read again; what people wrote is not
