@@ -20,6 +20,7 @@
   },
   "build": {
     "appId": "in.arzi.desktop",
+    "publish": null,
     "files": ["main.js", "preload.js", "rules.js", "offline.html", "icons/tray*.png", "icons/app.png", "icons/logo.svg"],
     "directories": {
       "buildResources": "icons",
