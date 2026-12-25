@@ -69,7 +69,7 @@ async def talk(audio: UploadFile = File(...), session: str = Form("default"), la
     turn = agent.handle_text(transcript, S, session=session, lang_hint=hint or normalise(detected, S.default_lang))
     turn.timings_ms["stt"] = stt_ms
     d = _with_audio(turn)
-    d["transcript"] = transcript
+    d["transcript"] = turn.user_text  # after the guardrail, so a spoken ID number never reaches the page
     return d
 
 

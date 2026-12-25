@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import socket
 import subprocess
 import sys
 import time
@@ -22,6 +23,9 @@ BASE = f"http://127.0.0.1:{PORT}"
 
 
 def start_app() -> subprocess.Popen:
+    with socket.socket() as probe:  # another app here would answer /health and be filmed instead of Arzi
+        if probe.connect_ex(("127.0.0.1", PORT)) == 0:
+            sys.exit(f"Port {PORT} is already in use by another app. Set DEMO_PORT to another port and run again.")
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(PORT)],
         cwd=str(ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

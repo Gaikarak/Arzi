@@ -19,6 +19,10 @@ OUT = DEMO / "arzi-demo.mp4"
 
 sys.path.insert(0, str(ROOT))
 
+for stream in (sys.stdout, sys.stderr):  # Marathi in the log must not stop a run on Windows
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 def scenes() -> dict:
     return json.loads((DEMO / "scenes.json").read_text(encoding="utf-8"))
