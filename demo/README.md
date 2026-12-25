@@ -1,6 +1,6 @@
 # Arzi demo video, in one command
 
-One real take of the running app. Every answer in it is a live call to Sarvam (Saaras, Sarvam 105B, Prism, Translate, Bulbul, Document AI). The narrator and the person speaking are Bulbul voices, the notice is a sample and says so, and the laptop app at the end is shown in still pictures.
+The first film is one real take of the running app: every answer in it is a live call to Sarvam (Saaras, Sarvam 105B, Prism, Translate, Bulbul, Document AI). The second film shows the helper's list, the office's answer, the slip, the scanner and the counter from the saved examples. Its page says so, and it calls nothing. The narrator and the person speaking are Bulbul voices, the notice is a sample and says so, and the laptop app at the end is shown in still pictures.
 
 ## Once
 ```
@@ -14,9 +14,9 @@ Your `SARVAM_API_KEY` must be in `.env` (the app's own config).
 ```
 python demo/run_demo.py
 ```
-Output: `demo/arzi-demo.mp4`, about three minutes. Watch it once before you post it.
+Output: `demo/arzi-demo.mp4`, about four minutes. Watch it once before you post it.
 
-Steps it runs: `make_audio.py` (voices every line), `record.py` (starts the app, plays the spoken lines into Chromium's microphone and films the page), `stitch.py` (title, captions, sound, end card). If port 8000 is taken, set `DEMO_PORT` to another one.
+Steps it runs: `make_audio.py` (voices every line), `record.py` (starts the app, plays the spoken lines into Chromium's microphone and films the page), `record_more.py` (films the second part with Sarvam blocked), `stitch.py` (title, captions, sound, end card). If port 8000 is taken, set `DEMO_PORT` to another one.
 
 The recorder stops, instead of filming something untrue, if the Aadhaar number is still on the screen or the request was not taken as a complaint.
 

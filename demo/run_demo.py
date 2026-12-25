@@ -7,7 +7,7 @@ import sys
 
 from common import DEMO, OUT, WORK
 
-for step in ("make_audio.py", "record.py", "stitch.py"):
+for step in ("make_audio.py", "record.py", "record_more.py", "stitch.py"):
     print(f"\n== {step} ==")
     r = subprocess.run([sys.executable, str(DEMO / step)])
     if r.returncode != 0:
@@ -20,4 +20,4 @@ try:
     print(f"\nVideo ready: {OUT} ({secs:.0f} seconds)")
 except Exception:
     print(f"\nVideo ready: {OUT}")
-print("Check what Arzi heard and said in", WORK / "timeline.json")
+print("Check what Arzi heard and said in", WORK / "take.json")

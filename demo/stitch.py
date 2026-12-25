@@ -49,15 +49,17 @@ def listed(name: str, rows: list[tuple[str, float]]) -> str:
 
 
 def main() -> None:
-    ff, cfg, take = need("ffmpeg"), scenes(), json.loads((WORK / "timeline.json").read_text(encoding="utf-8"))
-    shots, start = take["shots"], take["shots"][0]
-    end = take["end"]
+    ff, cfg = need("ffmpeg"), scenes()
     words, logo = {x["id"]: x["text"] for x in cfg["scenes"]}, f"<img src='{(STATIC / 'logo.svg').as_uri()}'>"
     cap = lambda text: f"<div class=cap>{logo}<p>{html.escape(text)}</p></div>"
-    caps = captions(take["captions"], start, end)
+    films = {}                                                             # the live take, then the screens filmed from the examples
+    for name in ("take", "more"):
+        if (RAW / name).is_dir():
+            film = json.loads((WORK / f"{name}.json").read_text(encoding="utf-8"))
+            films[name] = {**film, "start": film["shots"][0], "caps": captions(film["captions"], film["shots"][0], film["end"])}
     laptop = [p for p in (WORK / "laptop1.png", WORK / "laptop2.png") if p.exists()]
     pictures({"title": ("card", f"<div class=in><div class=logo>{logo}Arzi</div><h1>{html.escape(cfg['title'])}</h1></div>"), "end": ("card", f"<div class=in>{end_card(cfg)}</div>"),
-              **{f"cap{i:02d}": ("frame", cap(text)) for i, (text, _) in enumerate(caps)},
+              **{f"{name}{i:02d}": ("frame", cap(text)) for name, f in films.items() for i, (text, _) in enumerate(f["caps"])},
               **{f"lap{i}": ("lap", f"<div class=pic><img src='{p.as_uri()}'></div>" + cap(words["n11"] + (" The application shown is a sample." if i else ""))) for i, p in enumerate(laptop)}})
     out = ["-r", "30", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-video_track_timescale", "30000", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
     cards, parts = (WORK / "cards").as_posix(), []
@@ -67,17 +69,28 @@ def main() -> None:
              "-filter_complex", f"[0:v]scale=1920:1080,setsar=1[a];[a][1:v]overlay,fade=in:0:15,fade=out:st={secs - .5}:d=0.5[v];[2:a]adelay=500:all=1,apad=whole_dur={secs}[s]", "-map", "[v]", "-map", "[s]", "-t", str(secs), *out, str(WORK / f"{name}.mp4")])
         parts.append(f"{name}.mp4")
     card("title", 1, "n0", wav_seconds(AUDIO / "n0.wav") + 1.2)
-    long = end - start
-    film = listed("shots", [((RAW / "take" / f"{i:05d}.jpg").as_posix(), (shots[i + 1] if i + 1 < len(shots) else end) - at) for i, at in enumerate(shots)])
-    strip = listed("caps", [(f"{cards}/cap{i:02d}.png", d) for i, (_, d) in enumerate(caps)])
-    sounds = sorted(take["sounds"], key=lambda x: x["at"])
-    each = [f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo" + (f",atrim=0:{max(.1, x['end'] - x['at']):.3f}" if x["end"] else "") + f",adelay={max(0, int((x['at'] - start) * 1000))}:all=1[s{i}]" for i, x in enumerate(sounds)]
-    mix = ";".join(each) + ";" + "".join(f"[s{i}]" for i in range(len(sounds))) + f"amix={len(sounds)}:normalize=0:dropout_transition=0,apad=whole_dur={long:.3f}[s]"
-    run([ff, "-v", "error", "-y", *[a for x in sounds for a in ("-i", x["file"])], "-filter_complex", mix, "-map", "[s]", "-t", f"{long:.3f}", str(WORK / "take.wav")])   # the sound first: both at once fill the memory
-    run([ff, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", strip, "-vf", "fps=30,setsar=1", "-t", f"{long:.3f}", *out[:8], str(WORK / "strip.mp4")])   # then the captions, as an even stream
-    run([ff, "-v", "error", "-y", "-i", str(WORK / "strip.mp4"), "-f", "concat", "-safe", "0", "-i", film, "-i", str(WORK / "take.wav"),
-         "-filter_complex", "[0:v]fps=30,setsar=1[a];[1:v]fps=30,scale=in_range=pc:out_range=tv,format=yuv420p,setsar=1[b];[a][b]overlay=160:20:eof_action=repeat[v]", "-map", "[v]", "-map", "2:a", "-t", f"{long:.3f}", *out, str(WORK / "take.mp4")])
-    parts.append("take.mp4")
+
+    def join(name: str) -> None:
+        """One film with its captions and sounds. A film whose pictures are gone stays as it was joined before."""
+        if name not in films:
+            if (WORK / f"{name}.mp4").exists():
+                parts.append(f"{name}.mp4")
+            return
+        f = films[name]
+        shots, start, end = f["shots"], f["start"], f["end"]
+        long = end - start
+        film = listed(f"{name}-shots", [((RAW / name / f"{i:05d}.jpg").as_posix(), (shots[i + 1] if i + 1 < len(shots) else end) - at) for i, at in enumerate(shots)])
+        strip = listed(f"{name}-caps", [(f"{cards}/{name}{i:02d}.png", d) for i, (_, d) in enumerate(f["caps"])])
+        sounds = sorted(f["sounds"], key=lambda x: x["at"])
+        each = [f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo" + (f",atrim=0:{max(.1, x['end'] - x['at']):.3f}" if x["end"] else "") + f",adelay={max(0, int((x['at'] - start) * 1000))}:all=1[s{i}]" for i, x in enumerate(sounds)]
+        mix = ";".join(each) + ";" + "".join(f"[s{i}]" for i in range(len(sounds))) + f"amix={len(sounds)}:normalize=0:dropout_transition=0,apad=whole_dur={long:.3f}[s]"
+        run([ff, "-v", "error", "-y", *[a for x in sounds for a in ("-i", x["file"])], "-filter_complex", mix, "-map", "[s]", "-t", f"{long:.3f}", str(WORK / f"{name}.wav")])   # the sound first: both at once fill the memory
+        run([ff, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", strip, "-vf", "fps=30,setsar=1", "-t", f"{long:.3f}", *out[:8], str(WORK / f"{name}-strip.mp4")])   # then the captions, as an even stream
+        run([ff, "-v", "error", "-y", "-i", str(WORK / f"{name}-strip.mp4"), "-f", "concat", "-safe", "0", "-i", film, "-i", str(WORK / f"{name}.wav"),
+             "-filter_complex", "[0:v]fps=30,setsar=1[a];[1:v]fps=30,scale=in_range=pc:out_range=tv,format=yuv420p,setsar=1[b];[a][b]overlay=160:20:eof_action=repeat[v]", "-map", "[v]", "-map", "2:a", "-t", f"{long:.3f}", *out, str(WORK / f"{name}.mp4")])
+        parts.append(f"{name}.mp4")
+    join("take")
+    join("more")
     if laptop:
         secs = wav_seconds(AUDIO / "n11.wav") + 1.0
         rows = listed("laps", [(f"{cards}/lap{i}.png", secs / len(laptop)) for i in range(len(laptop))])

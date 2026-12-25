@@ -6,37 +6,77 @@
 
 **Say it in your language. Submit it in the office's.**
 
-*Arzi* means "application". You say what you need from a government office in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
+*Arzi* means "application". You say what you need from a government office, in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 
-## What it does
+[![Watch the Arzi demo video](docs/video.jpg)](docs/arzi-demo.mp4)
 
-- **Two linked copies.** The office's copy and yours sit side by side, line by line. Touch a line and its twin lights up. Change either one, by voice or by typing, and both change.
+**[Watch the demo](docs/arzi-demo.mp4)** (4 minutes, with captions). The first part is one real take of the running app, with live Sarvam calls. The second part shows the helper's screens with the app's ready-made examples, and says so.
+
+[The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [Limits](#limits)
+
+## The main job
+
+People put off government work because of three things: the form is in a language they don't read well, nobody tells them the first step, and after they submit, nobody tells them when the office is late.
+
+Arzi does that work from start to finish:
+
+1. **Before:** it turns a spoken sentence into a letter ready to sign, and into small steps, with the first one for today.
+2. **At the office:** it translates between the person and the officer.
+3. **After:** it counts the office's days, checks the reply against what was asked, and writes the reminder or the appeal.
+
+It is for anyone who has to deal with an office in a language that isn't their own, and for the neighbour, shopkeeper or volunteer who fills in forms for many people.
+
+## How to use it
+
+| | |
+|---|---|
+| ![The first screen: say it in English, submit it in Marathi](docs/start.jpg) | **1. Say it.** Press the yellow button and speak, type, or photograph a notice. Choose the office's state at the top; the letter comes out in the language that state's offices use. |
+| ![The Marathi letter beside the same letter in Tamil, with one pair of lines lit up](docs/letter.jpg) | **2. Check it.** The office's copy is on the left and yours is on the right. Touch a line to see its twin. Say your name and address, and both copies fill in. Then print, sign and submit. |
+| ![The office's reply: one request answered, two not answered](docs/reply.jpg) | **3. Let it watch the office.** Press "I submitted it". Arzi counts the days. Photograph the reply, and it shows what was answered, what was left out, and the next letter. |
+| ![The counter: Marathi for the officer, Tamil for the person](docs/counter.jpg) | **4. Take it to the counter.** Put the phone between you and the officer. Each of you speaks your own language, or taps a ready sentence. |
+| ![Scanning a sample bill: four corners on the edges of the paper](docs/scan.jpg) | **5. Attach the papers.** Photograph each paper the office asks for. Arzi makes one PDF with the letter in front. |
+| ![A helper's list: five people need something today](docs/list.jpg) | **6. Help other people.** Put a name on each person's papers. The list shows who needs something today. |
+
+**To look around without a key or any cost:** press *Open an example* on the first screen, or open *My paperwork* and press *Show an example day*.
+
+## What it can do
+
+**The letter**
+- **Two linked copies.** The office's copy and yours sit side by side, line by line. Change either one, by voice or by typing, and both change.
 - **Nothing invented.** Every sentence of a letter is checked against what you said. What you didn't say stays an empty space to fill in.
-- **The office's clock.** Once you've submitted, Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
-- **At the counter.** One phone between you and the officer: each of you speaks your own language, and Arzi shows and says it in the other's. What the officer tells you to do becomes your next steps, with a reminder. The conversation is not kept.
-- **What the office answered.** Photograph the reply. Arzi sets it beside what you asked, marks each request as answered or not, and writes the next letter about what was left out.
 - **A photo of a notice.** Arzi reads it, says who it is from and by when to answer, and writes your reply. The photo is not kept.
-- **One person helping many.** Put a name on each person's papers, and Arzi sorts the list by who needs something today: a visit, a late office, an unanswered request. Give the papers to their own phone with a code that works once, or print a slip in their language that says when to come back.
-- **Scan and submit.** Photograph each paper the office asks for. Arzi straightens and whitens it, refuses a blurred one, and makes one PDF with the letter in front. The scans stay on the device; the server never gets them.
-- **Bigger and simpler.** One press makes the words and buttons large, for older people.
-- **Examples to open.** Six finished results open at once, without using any credit.
+- **Any request to an office.** It knows the official steps for nine kinds of work: voter ID address, PAN correction, Ayushman card, ration card, income certificate, domicile certificate, information requests (RTI), complaints about an office, and bank complaints. For anything else it writes a plain application.
+
+**After you submit**
+- **The office's clock.** Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
+- **What the office answered.** Photograph the reply. Arzi marks each request as answered or not, and writes the next letter about what was left out.
 - **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
+
+**At the office**
+- **At the counter.** Arzi shows and says what each of you says in the other's language. What the officer tells you to do becomes your next steps, with a reminder. The conversation is not kept.
+- **Scan and submit.** Arzi straightens and whitens each photo, refuses a blurred one, and makes one PDF. The scans stay on the device; the server never gets them.
+
+**For everyone**
+- **One person helping many.** Arzi sorts the list by who needs something today: a visit, a late office, an unanswered request. Give the papers to their own phone with a code that works once, or print a slip in their language that says when to come back.
+- **Bigger and simpler.** One press makes the words and buttons large, for older people.
 - **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.
-- **A laptop app** (`desktop/`): Ctrl+Shift+Space opens Arzi from any program and starts listening; it lives beside the clock and rings after its window is closed.
+- **A laptop app** (`desktop/`). Ctrl+Shift+Space opens Arzi from any program and starts listening. It lives beside the clock and rings after its window is closed.
 
 ## Sarvam products used
 
-| Product | What it does here |
-|---|---|
-| Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops |
-| Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it, and what is said across the counter |
-| Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said |
-| Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages |
-| Bulbul | Reads the answer and either copy aloud, in 11 languages |
-| Document AI | Reads photographed notices and the office's replies |
-| Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet |
+| Product | What it does here | Code |
+|---|---|---|
+| Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops | [`live.py`](app/live.py) |
+| Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it, and what is said across the counter | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`counter.py`](app/counter.py) |
+| Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py) |
+| Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages | [`translate.py`](app/translate.py) |
+| Bulbul | Reads the answer and either copy aloud, in 11 languages | [`main.py`](app/main.py) |
+| Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
+| Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
+
+Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
 
 ## How it works
 
@@ -55,7 +95,16 @@ Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
                                         submitted ──> the office's clock ──> the next letter
 ```
 
-The answer streams to the page as it is made. Arzi has understood the request in about 2 seconds and the whole letter is ready in about 5. Legal sentences are not left to a translator: they are fixed per language, and machine translations of the rest are checked by translating them back.
+One request, from start to finish:
+
+1. **Heard.** Speech becomes text while you are still speaking. ID numbers and hidden instructions are taken out first (`guardrails.py`).
+2. **Understood.** Prism and Sarvam 105B decide which kind of work it is, or whether it belongs to work you already started (`agent.py`).
+3. **Two things at once.** The steps come only from the official facts in `kb/services.json`, each with its source page. The letter takes its facts only from your words, and Prism checks every one (`letter.py`).
+4. **Two languages.** Legal sentences are not left to a translator: they are fixed per language. The rest is translated and checked by translating it back, and a line that may differ is marked for you to read (`translate.py`).
+5. **Shown as it is made.** The answer streams to the page. Arzi has understood the request in about 2 seconds, and the whole letter is ready in about 5.
+6. **Watched.** After you submit, `clock.py` knows how long the office has and which letter comes next.
+
+The server is Python (FastAPI) with one SQLite file. The page is plain JavaScript, with no framework and no build step.
 
 ## How well it works
 
@@ -73,6 +122,121 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 
 These are small sets written for this project, not an independent benchmark.
 
+## Run it
+
+You need Python 3.13 and a [Sarvam API key](https://indus.sarvam.ai/key-management). Without a key Arzi still starts, in offline mode: the examples, the scanner and the ready sentences at the counter all work, and a typed request gets the official facts as they are written.
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/Gaikarak/Arzi.git
+cd Arzi
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python -m uvicorn app.main:app
+```
+
+**Mac or Linux**
+
+```bash
+git clone https://github.com/Gaikarak/Arzi.git
+cd Arzi
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env
+.venv/bin/python -m uvicorn app.main:app
+```
+
+Put your key in `.env` after `SARVAM_API_KEY=`, start it again, and open **http://localhost:8000** in Chrome or Edge. The microphone works on `localhost` or over HTTPS.
+
+**Try this first:** press the yellow button and say *"The street light near our house has not worked for two months"* in your language. Then say your name and address, and watch both copies fill in.
+
+### Settings
+
+All are in `.env`, and only the key is needed.
+
+| Name | What it does | If left alone |
+|---|---|---|
+| `SARVAM_API_KEY` | Your Sarvam key. It stays on the server | offline mode |
+| `ARZI_DAILY_RUPEES` | Sarvam spending stops here each day | 250 |
+| `ARZI_PER_MINUTE` | Costly requests allowed from one address each minute | 40 |
+| `ARZI_KEEP_DAYS` | Paperwork is deleted after this many days without use | 90 |
+| `ARZI_DB` | Where paperwork is saved | `data/arzi.db` |
+| `SAMVAAD_ORG_ID`, `SAMVAAD_WORKSPACE_ID`, `SAMVAAD_APP_ID` | Switch on the Sahayak Line | the line stays hidden |
+
+[`.env.example`](.env.example) lists the rest.
+
+### Tests
+
+Inside the same environment (`.venv\Scripts\activate`, or `source .venv/bin/activate`):
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+pytest -q                 # offline, free: the server and every page in a real browser
+python -m eval.run_eval   # with a key this makes real calls
+```
+
+The other measurements are `eval.letters`, `eval.offices`, `eval.translation`, `eval.answers`, `eval.spoken` and `eval.questions`. They need the key. GitHub runs the offline tests, the laptop app's tests and the server image on every push.
+
+### The laptop app
+
+It needs Node 24 and the Python setup above.
+
+```bash
+cd desktop
+npm install
+npm start
+```
+
+### Put it online
+
+The `Dockerfile` runs anywhere that gives a container a port and a disk. On Railway: create a project from this repository, add a volume at `/data`, set `SARVAM_API_KEY`, set the health check to `/health`, and generate a domain.
+
+## Where things are
+
+```
+app/                 the server
+  main.py            the pages, the API they use, and what guards both
+  agent.py           one request from start to finish
+  letter.py          the letter in two languages, line for line
+  translate.py       both languages, checked by translating back
+  clock.py           how long the office has, and the next letter
+  notice.py          a photo of a notice: who, what, by when
+  came.py            the office's answer, compared with what was asked
+  counter.py         the person and the officer, one phone
+  helper.py          many people's papers: who needs something today
+  live.py            words that appear while you speak
+  guardrails.py      ID numbers and hidden instructions
+  sarvam_client.py   the calls to Sarvam, and what they cost
+  store.py           saved paperwork, in one SQLite file
+  limits.py          limits per visitor and per day
+  kb.py, lang.py, reminders.py, samvaad_proxy.py, config.py
+app/static/          the page
+  talk.js            the first screen          sheet.js    the two copies
+  clock.js           my paperwork              counter.js  at the counter
+  scan.js            scanning, on the device   people.js   whose papers, and handing them over
+kb/                  official facts with their sources, offices, fixed sentences in every language
+desktop/             the laptop app (Electron)
+eval/                the measurements above
+tests/               offline tests
+tools/, scripts/     fill kb/ and write the Sahayak Line's instructions
+samvaad/             those instructions
+demo/                makes the demo video: python demo/run_demo.py
+art/                 the four landscapes, modelled in code for Blender
+docs/                the video and pictures on this page
+```
+
+The page talks to the server at `/api/ask` (say or type a request), `/api/notice` (a photo), `/api/live` (the live microphone), `/api/cases/…` (one piece of paperwork: its letter, steps, counter, reply and reminder) and `/health`.
+
+## Privacy
+
+- There are no accounts. A browser is known by a random secret, and the server saves only its hash.
+- Sarvam hears your voice and reads your photo as they are. ID numbers are taken out of the words that come back, before those are saved or sent to a language model.
+- Photos of notices and replies, sound, and what is said at the counter are not kept. Scans never leave the device.
+- Paperwork is deleted after 90 days without use, or at once with *Delete everything*.
+
 ## Limits
 
 - Arzi never submits anything. You check, sign and submit.
@@ -81,40 +245,3 @@ These are small sets written for this project, not an independent benchmark.
 - What an officer says is translated by a machine. Ask for anything important in writing.
 - Bulbul speaks 11 of the 23 languages; the others are shown as text.
 - An Aadhaar number is recognised in digits, or read out digit by digit in any of the languages. Read out in pairs ("twenty-three forty-five") it can be missed.
-
-## Run it
-
-```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env            # put your Sarvam API key in it
-uvicorn app.main:app --reload   # open http://localhost:8000
-```
-
-Without a key it runs in offline mode: typed requests get the official facts as they are written.
-
-```bash
-pip install -r requirements-dev.txt && python -m playwright install chromium
-pytest -q                       # offline tests, including every page in a browser
-python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation, eval.answers, eval.spoken, eval.questions (these use the key)
-```
-
-The laptop app: `cd desktop && npm install && npm start`.
-
-## Put it online
-
-The `Dockerfile` runs anywhere that gives a container a port and a disk. On Railway: create a project from this repository, add a volume at `/data`, set `SARVAM_API_KEY`, set the health check to `/health`, and generate a domain. Arzi stops spending Sarvam credit at `ARZI_DAILY_RUPEES` a day. `.env.example` lists the other settings.
-
-## Where things are
-
-```
-app/          FastAPI server: agent, letter, clock, notice, translate, guardrails, limits
-app/static/   the page, without a framework or a build step
-kb/           official facts and their sources, offices, phrases in every language
-desktop/      the laptop app (Electron)
-eval/         the measurements above
-samvaad/      instructions for the Sahayak Line's agent
-demo/         makes the demo video
-art/          the four landscapes, modelled in code for Blender
-tests/        offline tests
-```

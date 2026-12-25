@@ -72,27 +72,33 @@ def start_app() -> subprocess.Popen:
 class Take:
     """One continuous film of the page, with a note of every sound and caption."""
 
-    def __init__(self, browser):
+    def __init__(self, browser, lang="hi-IN", place="TN", name="take"):
+        self.name = name
         self.lines = {x["id"]: x for x in scenes()["scenes"]}
         self.context = browser.new_context(viewport=SIZE)
-        self.context.add_init_script(EARS + "if (!localStorage.getItem('arzi-lang')) { localStorage.setItem('arzi-lang', 'hi-IN'); localStorage.setItem('arzi-picked', '1'); localStorage.setItem('arzi-place', 'TN'); }")
+        self.context.add_init_script(EARS + f"if (!localStorage.getItem('arzi-lang')) {{ localStorage.setItem('arzi-lang', '{lang}'); localStorage.setItem('arzi-picked', '1'); localStorage.setItem('arzi-place', '{place}'); }}")
         self.page = self.context.new_page()
         self.page.on("dialog", lambda d: d.dismiss())
         self.shots, self.sounds, self.captions = [], [], []
-        self.words = json.loads((ROOT / "app/static/text/hi-IN.json").read_text(encoding="utf-8"))
+        self.words = json.loads((ROOT / f"app/static/text/{lang}.json").read_text(encoding="utf-8"))
         self.spot = (900, 700)
 
     def roll(self):
-        shutil.rmtree(RAW, ignore_errors=True)
-        (RAW / "take").mkdir(parents=True)
+        shutil.rmtree(RAW / self.name, ignore_errors=True)
+        (RAW / self.name).mkdir(parents=True)
         cdp = self.cdp = self.context.new_cdp_session(self.page)
 
         def shot(e):
-            (RAW / "take" / f"{len(self.shots):05d}.jpg").write_bytes(base64.b64decode(e["data"]))
+            (RAW / self.name / f"{len(self.shots):05d}.jpg").write_bytes(base64.b64decode(e["data"]))
             self.shots.append(e["metadata"]["timestamp"])
             cdp.send("Page.screencastFrameAck", {"sessionId": e["sessionId"]})
         cdp.on("Page.screencastFrame", shot)
         cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, "everyNthFrame": 2})
+
+    def still(self):
+        """A picture of the page as it is now: the film leaves out a change that is drawn only once."""
+        self.page.screenshot(type="jpeg", quality=90, path=str(RAW / self.name / f"{len(self.shots):05d}.jpg"))
+        self.shots.append(time.time())
 
     def rest(self, seconds):
         self.page.wait_for_timeout(int(seconds * 1000))
@@ -157,12 +163,12 @@ class Take:
     def cut(self):
         self.cdp.send("Page.stopScreencast")
         REPLIES.mkdir(exist_ok=True)
-        for i, x in enumerate(self.page.evaluate("window.heard")):
+        for i, x in enumerate(self.page.evaluate("window.heard") if self.name == "take" else []):
             if x["data"]:
                 f = REPLIES / f"{i:02d}.audio"
                 f.write_bytes(base64.b64decode(x["data"]))
                 self.sounds.append({"at": x["at"], "file": str(f), "end": x["end"]})
-        (WORK / "timeline.json").write_text(json.dumps({"shots": self.shots, "sounds": self.sounds, "captions": self.captions, "end": time.time()}, ensure_ascii=False, indent=1), encoding="utf-8")
+        (WORK / f"{self.name}.json").write_text(json.dumps({"shots": self.shots, "sounds": self.sounds, "captions": self.captions, "end": time.time()}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def film(t: Take):
@@ -239,7 +245,9 @@ def film(t: Take):
     p.wait_for_selector(".glass header")
     t.tell("n8", wait=False)
     t.rest(1.4)
-    t.press(p.locator(".other .quiet").nth(2))
+    with p.expect_file_chooser() as f:
+        t.press(p.locator(".other .quiet").nth(1))
+    f.value.set_files(ROOT / "app/static/sample-notice.jpg")
     p.wait_for_selector(".choices button", timeout=45000)
     t.rest(.8)
     t.tell("n9")
