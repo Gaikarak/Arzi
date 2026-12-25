@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+out/
+.pytest_cache/
+NOTES_FOR_AKSHAT.md

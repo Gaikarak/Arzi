@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="mr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaam Zala</title>
+<style>
+  body{font-family:system-ui,'Noto Sans Devanagari',sans-serif;max-width:680px;margin:0 auto;padding:1rem;line-height:1.5;background:#faf7f2;color:#222}
+  h1{margin:.2rem 0}.sub{color:#666;margin-top:0}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+  button{font-size:1rem;padding:.7rem 1rem;border-radius:10px;border:0;background:#e86a33;color:#fff;cursor:pointer}
+  button.secondary{background:#444}button:disabled{opacity:.5}
+  #mic{font-size:1.2rem;padding:1rem 1.4rem}#mic.rec{background:#c0392b}
+  textarea{width:100%;font-size:1rem;padding:.6rem;border-radius:8px;border:1px solid #ccc}
+  select{font-size:1rem;padding:.5rem;border-radius:8px}
+  .card{background:#fff;border-radius:12px;padding:1rem;margin:.8rem 0;box-shadow:0 1px 3px #0001}
+  .muted{color:#777;font-size:.9rem}a{color:#b5451b}
+</style>
+<h1>काम झाला</h1>
+<p class="sub">सरकारी कामाबद्दल बोला. मराठी, हिंदी किंवा English.</p>
+
+<div class="row">
+  <select id="lang">
+    <option value="auto">Auto</option><option value="mr-IN">मराठी</option>
+    <option value="hi-IN">हिंदी</option><option value="en-IN">English</option>
+  </select>
+  <button id="mic">🎤 बोला</button>
+  <label class="muted"><input type="file" id="photo" accept="image/*" capture="environment" hidden>
+    <button class="secondary" onclick="document.getElementById('photo').click()">📷 फोटो</button></label>
+</div>
+<div class="row" style="flex-wrap:nowrap">
+  <textarea id="msg" rows="2" placeholder="उदा. मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे"></textarea>
+  <button id="send">पाठवा</button>
+</div>
+
+<div id="out"></div>
+
+<script>
+const session = 's' + Math.random().toString(36).slice(2, 10);
+const out = document.getElementById('out');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function show(d) {
+  const steps = (d.steps||[]).map(s => `<li>${esc(s)}</li>`).join('');
+  const docs = (d.documents||[]).map(s => `<li>${esc(s)}</li>`).join('');
+  const src = (d.citations||[]).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(', ');
+  const links = [d.form_url && `<a href="${d.form_url}" target="_blank">अर्जाचा मसुदा</a>`,
+                 d.ics_url && `<a href="${d.ics_url}" download>आठवण (calendar)</a>`].filter(Boolean).join(' · ');
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `${d.transcript ? `<p class="muted">तुम्ही: ${esc(d.transcript)}</p>` : ''}
+    <p><b>${esc(d.reply)}</b></p>
+    ${steps ? `<ol>${steps}</ol>` : ''}${docs ? `<p class="muted">कागदपत्रे:</p><ul>${docs}</ul>` : ''}
+    ${links ? `<p>${links}</p>` : ''}${src ? `<p class="muted">स्रोत: ${src}</p>` : ''}
+    <p class="muted">${esc(d.mode)} · ${esc(JSON.stringify(d.timings_ms||{}))}</p>`;
+  out.prepend(card);
+  if (d.audio_b64) new Audio('data:audio/wav;base64,' + d.audio_b64).play().catch(()=>{});
+}
+
+async function post(url, fd) {
+  fd.append('session', session); fd.append('lang', document.getElementById('lang').value);
+  const r = await fetch(url, {method: 'POST', body: fd});
+  if (!r.ok) { show({reply: (await r.json()).detail || 'Error', mode: 'error'}); return; }
+  show(await r.json());
+}
+
+document.getElementById('send').onclick = () => {
+  const m = document.getElementById('msg'); if (!m.value.trim()) return;
+  const fd = new FormData(); fd.append('message', m.value); m.value = ''; post('/api/text', fd);
+};
+
+let rec, chunks = [];
+document.getElementById('mic').onclick = async (e) => {
+  const b = e.currentTarget;
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+  rec = new MediaRecorder(stream); chunks = [];
+  rec.ondataavailable = ev => chunks.push(ev.data);
+  rec.onstop = () => {
+    stream.getTracks().forEach(t => t.stop()); b.classList.remove('rec'); b.textContent = '🎤 बोला';
+    const fd = new FormData(); fd.append('audio', new Blob(chunks, {type: 'audio/webm'}), 'speech.webm');
+    post('/api/talk', fd);
+  };
+  rec.start(); b.classList.add('rec'); b.textContent = '⏹ थांबा';
+};
+
+document.getElementById('photo').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const fd = new FormData(); fd.append('image', f); post('/api/photo', fd); e.target.value = '';
+};
+</script>
+</html>

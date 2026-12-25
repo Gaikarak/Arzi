@@ -1,0 +1,62 @@
+{
+  "_note": "Facts below were taken on 24 Dec 2026 from the official pages in each entry's sources. Items under to_verify are not yet confirmed from an official page: check them before the demo.",
+  "services": [
+    {
+      "id": "voter_address_change",
+      "title": {"en-IN": "Change address on voter ID (Form 8)", "mr-IN": "मतदार ओळखपत्रावरील पत्ता बदलणे (फॉर्म 8)", "hi-IN": "वोटर आईडी पर पता बदलना (फॉर्म 8)"},
+      "keywords": ["voter", "epic", "election card", "form 8", "मतदार", "ओळखपत्र", "निवडणूक", "वोटर", "मतदाता", "चुनाव", "पत्ता", "पता", "address", "shift"],
+      "facts": [
+        "Form 8 is used to shift residence, correct entries in the electoral roll, get a replacement voter ID (EPIC) without correction, or mark an elector as a person with disability.",
+        "A registered elector can fill it for themselves or for a relative.",
+        "For shifting residence, apply to the Electoral Registration Officer (ERO) of the constituency of the new address.",
+        "Give the new address and attach a self-attested copy of an address proof in your own name or your parent's or spouse's name, and tick which document you used.",
+        "For a correction, tick the box for the entry, attach a supporting document and write its name.",
+        "To change the photo, paste a recent unsigned colour passport-size photo (4.5 cm x 3.5 cm) with a white background.",
+        "For a replacement card, return the old or damaged card, or give a copy of the police report if it was lost.",
+        "If the ERO approves, a new voter ID card is issued and the old card must be returned to the ERO.",
+        "The form ends with a declaration that the details are true; a false declaration is punishable under Section 31 of the Representation of the People Act, 1950."
+      ],
+      "documents": ["Self-attested copy of an address proof for the new address (yours, a parent's or your spouse's)", "Recent colour passport-size photo, only if changing the photo", "Old voter ID card, if replacing it"],
+      "form_fields": ["Full name", "New address", "Address proof used", "Mobile number (optional)", "Email (optional)"],
+      "escalation": {"en-IN": "If unsure, ask your Booth Level Officer (BLO) or the Electoral Registration Officer's office.", "mr-IN": "शंका असल्यास आपल्या बूथ लेव्हल ऑफिसर (BLO) किंवा मतदार नोंदणी अधिकाऱ्याच्या कार्यालयात विचारा.", "hi-IN": "संदेह हो तो अपने बूथ लेवल ऑफिसर (BLO) या निर्वाचक रजिस्ट्रीकरण अधिकारी के कार्यालय से पूछें।"},
+      "to_verify": ["Online channel: ECI voter portal and Voter Helpline app", "Full list of accepted address proofs", "Fee (official guideline mentions none)"],
+      "sources": ["https://voterportal.eci.gov.in/guidelines/Form-8_en.pdf"]
+    },
+    {
+      "id": "pan_correction",
+      "title": {"en-IN": "Correct or change details on PAN", "mr-IN": "पॅन कार्डवरील माहिती दुरुस्त करणे", "hi-IN": "पैन कार्ड में सुधार"},
+      "keywords": ["pan", "pan card", "पॅन", "पैन", "income tax", "आयकर", "नाव", "नाम", "name", "spelling", "dob", "जन्मतारीख", "जन्मतिथि", "correction", "दुरुस्ती", "सुधार"],
+      "facts": [
+        "Any change to the details given when the PAN was issued must be reported with the form 'Request for New PAN Card Or/And Changes or Correction in PAN Data'.",
+        "You can apply online on the Protean portal or the UTIITSL portal.",
+        "You can also submit the filled form at the nearest PAN facilitation centre.",
+        "The form PDF can be downloaded from the Income Tax Department website."
+      ],
+      "documents": ["Proof of the corrected detail (for example a document showing the right name or date of birth)", "Identity and address proof as the portal asks"],
+      "form_fields": ["Full name as it should appear", "Detail to correct", "Correct value", "Mobile number (optional)"],
+      "escalation": {"en-IN": "If unsure, visit the nearest PAN facilitation centre.", "mr-IN": "शंका असल्यास जवळच्या पॅन सुविधा केंद्रात जा.", "hi-IN": "संदेह हो तो नज़दीकी पैन सुविधा केंद्र पर जाएं।"},
+      "to_verify": ["Exact documents accepted for each kind of correction", "Fee", "Aadhaar e-KYC option", "Processing time"],
+      "sources": ["https://www.incometaxindia.gov.in/w/how-to-apply-for-pan-correction-"]
+    },
+    {
+      "id": "ayushman_card",
+      "title": {"en-IN": "Check eligibility and get the Ayushman card (PM-JAY)", "mr-IN": "आयुष्मान कार्ड पात्रता तपासणे आणि कार्ड मिळवणे (PM-JAY)", "hi-IN": "आयुष्मान कार्ड पात्रता जांचना और कार्ड बनवाना (PM-JAY)"},
+      "keywords": ["ayushman", "pmjay", "pm-jay", "health card", "आयुष्मान", "आरोग्य", "स्वास्थ्य", "hospital", "रुग्णालय", "अस्पताल", "इलाज", "उपचार"],
+      "facts": [
+        "Eligibility comes from the beneficiary database your state uses (based on SECC 2011, widened in 2022); since 2024 ASHA and Anganwadi workers and helpers, and all senior citizens aged 70 and above, are included.",
+        "Check eligibility on the Ayushman app or beneficiary.nha.gov.in by choosing PM-JAY, your state and district, and searching by Family ID, Aadhaar or PM-JAY ID; or call 14555; or ask at an empanelled hospital or a Common Service Centre (CSC).",
+        "To get the card: log in with your mobile number and OTP, complete e-KYC with Aadhaar (OTP, fingerprint, iris or face), capture your photo and submit.",
+        "If the match score is above 80% approval is automatic; otherwise the State Health Agency reviews it.",
+        "Log in again about 15 to 20 minutes after e-KYC to download, print or share the card.",
+        "The card is free; beneficiaries pay no fee.",
+        "To add a family member, an empanelled hospital's Arogya Mitra helps, with a marriage, birth or adoption certificate as proof.",
+        "Treatment is cashless at empanelled hospitals across India."
+      ],
+      "documents": ["Aadhaar-linked mobile number for OTP", "Marriage, birth or adoption certificate, only to add a family member"],
+      "form_fields": ["Full name", "State", "District", "Mobile number (optional)"],
+      "escalation": {"en-IN": "Call the free helpline 14555 or visit a Common Service Centre or an empanelled hospital's Arogya Mitra.", "mr-IN": "मोफत हेल्पलाइन 14555 वर कॉल करा किंवा कॉमन सर्व्हिस सेंटर किंवा पॅनेलवरील रुग्णालयातील आरोग्य मित्रांकडे जा.", "hi-IN": "मुफ़्त हेल्पलाइन 14555 पर कॉल करें या कॉमन सर्विस सेंटर या पैनल अस्पताल के आरोग्य मित्र से मिलें।"},
+      "to_verify": ["Coverage amount per family", "State-specific eligibility lists"],
+      "sources": ["https://nha.gov.in/img/resources/PMJAY-Call-Centre-FAQ-Document-UPDATED.docx"]
+    }
+  ]
+}
