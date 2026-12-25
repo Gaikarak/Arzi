@@ -1,0 +1,2516 @@
+{
+ "ex1": {
+  "service": "application",
+  "lang": "pa-IN",
+  "office_lang": "hi-IN",
+  "state": "HP",
+  "picked": true,
+  "words": [
+   "ਮੇਰੀ ਮਾਂ ਦੀ ਵਿਧਵਾ ਪੈਨਸ਼ਨ ਤਿੰਨ ਮਹੀਨੇ ਪਹਿਲਾਂ ਬੰਦ ਹੋ ਗਈ ਸੀ"
+  ],
+  "reply": "ਤੁਹਾਡੀ ਅਰਜ਼ੀ ਤਿਆਰ ਹੈ। ਇਸਨੂੰ ਆਪਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਪੜ੍ਹੋ, ਖਾਲੀ ਥਾਵਾਂ ਭਰੋ, ਪ੍ਰਿੰਟ ਕਰੋ ਅਤੇ ਜਮ੍ਹਾਂ ਕਰੋ। ਫਿਰ ਮੈਨੂੰ ਮਿਤੀ ਦੱਸੋ, ਅਤੇ ਮੈਂ ਤੁਹਾਡੇ ਲਈ ਦਿਨਾਂ 'ਤੇ ਨਜ਼ਰ ਰੱਖਾਂਗਾ।",
+  "steps": [
+   {
+    "do": "ਚਿੱਠੀ ਪੜ੍ਹੋ ਅਤੇ ਖਾਲੀ ਥਾਵਾਂ ਭਰੋ",
+    "en": "Read the letter and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "ਇਸ ਦਾ ਪ੍ਰਿੰਟ ਕੱਢੋ ਅਤੇ ਦਫ਼ਤਰ ਦੀ ਕਾਪੀ 'ਤੇ ਦਸਤਖ਼ਤ ਕਰੋ",
+    "en": "Print it and sign the office's copy",
+    "why": "",
+    "minutes": 10
+   },
+   {
+    "do": "ਇਸ ਨੂੰ ਜਮ੍ਹਾਂ ਕਰਵਾਓ ਅਤੇ ਸਟੈਂਪ ਵਾਲੀ ਕਾਪੀ ਜਾਂ ਰਸੀਦ ਆਪਣੇ ਕੋਲ ਰੱਖੋ",
+    "en": "Submit it and keep a stamped copy or receipt",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "letter": {
+   "by": "llm",
+   "state": "HP",
+   "office_lang": "hi-IN",
+   "copies": [
+    {
+     "lang": "hi-IN",
+     "to": "जिला समाज कल्याण अधिकारी",
+     "named": "",
+     "subject": "माँ की विधवा पेंशन का बंद होना",
+     "labels": {
+      "to": "सेवा में",
+      "subject": "विषय",
+      "sign": "हस्ताक्षर",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "मेरा नाम [[पूरा नाम]] है। मेरा पता [[पूरा पता]] है।",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "मेरी माँ की विधवा पेंशन तीन महीने पहले बंद हो गई।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "कृपया मेरी माँ की विधवा पेंशन को उस महीने से फिर से शुरू करें जब यह बंद हो गई थी।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "कृपया इस पर ध्यान दें और मुझे लिखित उत्तर दें।",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "pa-IN",
+     "to": "ਜ਼ਿਲ੍ਹਾ ਸਮਾਜ ਭਲਾਈ ਅਫ਼ਸਰ",
+     "named": "",
+     "subject": "ਮਾਂ ਦੀ ਵਿਧਵਾ ਪੈਨਸ਼ਨ ਬੰਦ ਕਰਨਾ",
+     "labels": {
+      "to": "ਸੇਵਾ ਵਿਖੇ",
+      "subject": "ਵਿਸ਼ਾ",
+      "sign": "ਦਸਤਖ਼ਤ",
+      "date": "ਮਿਤੀ",
+      "greeting": "ਸ਼੍ਰੀਮਾਨ/ਸ਼੍ਰੀਮਤੀ ਜੀ,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "ਮੇਰਾ ਨਾਮ [[ਪੂਰਾ ਨਾਮ]] ਹੈ। ਮੇਰਾ ਪਤਾ [[ਪੂਰਾ ਪਤਾ]] ਹੈ।",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "ਮੇਰੀ ਮਾਂ ਦੀ ਵਿਧਵਾ ਪੈਨਸ਼ਨ ਤਿੰਨ ਮਹੀਨੇ ਪਹਿਲਾਂ ਬੰਦ ਹੋ ਗਈ ਸੀ।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "ਕਿਰਪਾ ਕਰਕੇ ਮੇਰੀ ਮਾਂ ਦੀ ਵਿਧਵਾ ਪੈਨਸ਼ਨ ਉਸ ਮਹੀਨੇ ਤੋਂ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ ਜਿਸ ਦਿਨ ਇਹ ਬੰਦ ਹੋ ਗਈ ਸੀ।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "ਕਿਰਪਾ ਕਰਕੇ ਇਸਦੀ ਜਾਂਚ ਕਰੋ ਅਤੇ ਮੈਨੂੰ ਲਿਖਤੀ ਰੂਪ ਵਿੱਚ ਜਵਾਬ ਦਿਓ।",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Discontinuation of mother's widow pension",
+   "to_en": "The District Social Welfare Officer",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "r0",
+     "My mother's widow pension stopped three months ago."
+    ],
+    [
+     "r1",
+     "Please restart my mother's widow pension from the month it stopped."
+    ],
+    [
+     "end",
+     "Please look into this and reply to me in writing."
+    ]
+   ],
+   "guess": true
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 701,
+    "rupees": 0.000589,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 128,
+    "rupees": 0.002696,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 373,
+    "rupees": 0.006496,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 66,
+    "rupees": 0.000624,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 110,
+    "rupees": 0.000604,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 705,
+    "rupees": 0.322,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 972,
+    "rupees": 0.322,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 527,
+    "rupees": 0.082,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 560,
+    "rupees": 0.102,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 609,
+    "rupees": 0.082,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 683,
+    "rupees": 0.134,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 728,
+    "rupees": 0.102,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 884,
+    "rupees": 0.134,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 57,
+    "rupees": 0.00108,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 61,
+    "rupees": 0.001124,
+    "ok": true
+   }
+  ],
+  "took_ms": 4197
+ },
+ "ex3": {
+  "service": "application",
+  "lang": "hi-IN",
+  "office_lang": "bn-IN",
+  "state": "WB",
+  "picked": true,
+  "words": [
+   "हमारे घर के पास की स्ट्रीट लाइट दो महीने से खराब है"
+  ],
+  "reply": "आपका आवेदन तैयार है। उसे अपनी भाषा में पढ़ें, खाली जगह भरें, छापें और जमा करें। फिर मुझे तारीख बताइए, दिन मैं गिनता रहूंगा।",
+  "steps": [
+   {
+    "do": "आवेदन पढ़ें और खाली जगह भरें",
+    "en": "Read the letter and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "उसे छापें और कार्यालय की प्रति पर हस्ताक्षर करें",
+    "en": "Print it and sign the office's copy",
+    "why": "",
+    "minutes": 10
+   },
+   {
+    "do": "उसे जमा करें और मुहर लगी प्रति या रसीद संभाल कर रखें",
+    "en": "Submit it and keep a stamped copy or receipt",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "letter": {
+   "by": "llm",
+   "state": "WB",
+   "office_lang": "bn-IN",
+   "copies": [
+    {
+     "lang": "bn-IN",
+     "to": "ওয়ার্ড অফিসার, পৌর কর্পোরেশন",
+     "named": "",
+     "subject": "আমাদের বাড়ির কাছে রাস্তার আলো কাজ করছে না",
+     "labels": {
+      "to": "প্রতি",
+      "subject": "বিষয়",
+      "sign": "স্বাক্ষর",
+      "date": "তারিখ",
+      "greeting": "মহাশয়/মহাশয়া,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "আমার নাম [[পূর্ণ নাম]]। আমার ঠিকানা [[পূর্ণ ঠিকানা]]।",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "আমাদের বাড়ির কাছের রাস্তার আলোটি দুই মাস ধরে খারাপ।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "দয়া করে আমাদের বাড়ির কাছের খারাপ রাস্তার আলোটি মেরামত করে দিন।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "অনুগ্রহ করে এটি দেখুন এবং আমাকে লিখিতভাবে উত্তর দিন।",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "hi-IN",
+     "to": "वार्ड अधिकारी, नगर निगम",
+     "named": "",
+     "subject": "हमारे घर के पास स्ट्रीट लाइट काम नहीं कर रही है",
+     "labels": {
+      "to": "सेवा में",
+      "subject": "विषय",
+      "sign": "हस्ताक्षर",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "मेरा नाम [[पूरा नाम]] है। मेरा पता [[पूरा पता]] है।",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "हमारे घर के पास वाली स्ट्रीट लाइट दो महीने से खराब है।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "कृपया हमारे घर के पास खराब स्ट्रीट लाइट की मरम्मत करवा दें।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "कृपया इस पर ध्यान दें और मुझे लिखित उत्तर दें।",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Street light not working near our house",
+   "to_en": "The Ward Officer, Municipal Corporation",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "r0",
+     "The street light near our house has been broken for two months."
+    ],
+    [
+     "r1",
+     "Please repair the broken street light near our house."
+    ],
+    [
+     "end",
+     "Please look into this and reply to me in writing."
+    ]
+   ],
+   "guess": false
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 118,
+    "rupees": 0.000569,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 98,
+    "rupees": 0.002688,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 245,
+    "rupees": 0.005719,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 54,
+    "rupees": 0.000572,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 72,
+    "rupees": 0.000608,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 723,
+    "rupees": 0.314,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 777,
+    "rupees": 0.314,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 60,
+    "rupees": 0.001056,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 64,
+    "rupees": 0.001052,
+    "ok": true
+   }
+  ],
+  "took_ms": 1381
+ },
+ "ex2": {
+  "service": "ration_card",
+  "lang": "ta-IN",
+  "office_lang": "mr-IN",
+  "state": "MH",
+  "picked": true,
+  "words": [
+   "ரேஷன் கார்டில் என் மகளின் பெயரைச் சேர்க்கவும்"
+  ],
+  "reply": "முதலில், உங்கள் மகளின் பாஸ்போர்ட் அளவு புகைப்படங்களையும், வேறு ரேஷன் கார்டிலிருந்து அவரது பெயர் நீக்கப்பட்டதற்கான ஆதாரத்தையும் சேகரிக்கவும், பின்னர் படிவம் 8-ஐ நிரப்பவும். உறுதியாகத் தெரியவில்லை என்றால், பொது விநியோக உதவி மையத்தை கட்டணமில்லாமல் 1800 22 4950 என்ற எண்ணில் அழைக்கவும் அல்லது உங்கள் ரேஷன் அலுவலகத்தில் கேட்கவும்.",
+  "steps": [
+   {
+    "do": "பாஸ்போர்ட் அளவு புகைப்படங்கள் மற்றும் நீக்கத்திற்கான ஆதாரத்தை சேகரிக்கவும்",
+    "why": "ஒரு நபரைச் சேர்க்க புகைப்படங்கள் மற்றும் வேறு ரேஷன் கார்டிலிருந்து பெயர் நீக்கப்பட்டதற்கான ஆதாரம் தேவை.",
+    "minutes": 10,
+    "en": "Collect passport-size photos and removal proof"
+   },
+   {
+    "do": "பெயர் சேர்க்கைக்கான படிவம் 8-ஐ நிரப்பவும்",
+    "why": "ஏற்கனவே உள்ள அட்டையில் ஒரு நபரைச் சேர்க்க, படிவம் 8-ஐ நிரப்பவும்.",
+    "minutes": 15,
+    "en": "Fill Form 8 for name addition"
+   },
+   {
+    "do": "படிவத்தில் கையெழுத்திட்டு ஒப்புதல் சீட்டை பாதுகாப்பாக வைத்திருக்கவும்",
+    "why": "கையெழுத்திடுங்கள் அல்லது கைரேகை கொடுங்கள், மேலும் ஒப்புதல் சீட்டை பாதுகாப்பாக வைத்திருக்கவும்.",
+    "minutes": 10,
+    "en": "Sign the form and keep the acknowledgement slip"
+   }
+  ],
+  "documents": [
+   "குடும்ப உறுப்பினர்களின் பாஸ்போர்ட் அளவு புகைப்படங்கள்",
+   "புதிய கார்டுக்கு வசிப்பிட ஆதாரம் (உதாரணமாக மின்சார கட்டணம் அல்லது வாடகை ஒப்பந்தம்)",
+   "அடையாளத்திற்கான ஆதாரம் (உதாரணமாக ஓட்டுநர் உரிமம் அல்லது அரசு அடையாள அட்டை)",
+   "வேறு எந்த ரேஷன் கார்டிலிருந்தும் பெயர் நீக்கப்பட்டதற்கான சான்று",
+   "புதிய கார்டுக்கு வருமான சான்றிதழ் அல்லது சுய அறிவிப்பு"
+  ],
+  "sources": [
+   "https://mahafood.gov.in/en/services/",
+   "https://cdnbbsr.s3waas.gov.in/s3e21e4e58ad9ab56e8a4634046da90113/uploads/2024/03/20240313555393735.pdf",
+   "https://cdnbbsr.s3waas.gov.in/s3e21e4e58ad9ab56e8a4634046da90113/uploads/2024/03/20240313448190991.pdf"
+  ],
+  "checked_for": [
+   "MH"
+  ],
+  "letter": {
+   "by": "llm",
+   "state": "MH",
+   "office_lang": "mr-IN",
+   "copies": [
+    {
+     "lang": "mr-IN",
+     "to": "मा. शिधावाटप अधिकारी",
+     "named": "",
+     "subject": "माझ्या मुलीचे नाव रेशन कार्डमध्ये टाका",
+     "labels": {
+      "to": "प्रति",
+      "subject": "विषय",
+      "sign": "सही",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "माझे नाव [[पूर्ण नाव]] आहे. माझा पत्ता [[पूर्ण पत्ता]] आहे.",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "कृपया माझ्या मुलीचे नाव रेशन कार्डमध्ये टाका.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "आवश्यक कागदपत्रे सोबत जोडली आहेत. कृपया माझ्या अर्जावर पुढील कार्यवाही करावी, ही विनंती.",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "ta-IN",
+     "to": "ரேஷனிங் அதிகாரி",
+     "named": "",
+     "subject": "ரேஷன் கார்டில் என் மகளின் பெயரைச் சேர்க்கவும்",
+     "labels": {
+      "to": "பெறுநர்",
+      "subject": "பொருள்",
+      "sign": "கையொப்பம்",
+      "date": "தேதி",
+      "greeting": "ஐயா/அம்மா,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "என் பெயர் [[முழு பெயர்]]. என் முகவரி [[முழு முகவரி]].",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "தயவுசெய்து ரேஷன் கார்டில் என் மகளின் பெயரைச் சேர்க்கவும்.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "தேவையான ஆவணங்கள் இணைக்கப்பட்டுள்ளன. தயவுசெய்து எனது விண்ணப்பத்தை முன்னெடுத்துச் செல்லவும்.",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Add my daughter's name to the ration card",
+   "to_en": "The Rationing Officer",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "r0",
+     "Please add my daughter's name to the ration card."
+    ],
+    [
+     "end",
+     "The required documents are attached. Please take my application forward."
+    ]
+   ],
+   "guess": false
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 134,
+    "rupees": 0.000619,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 248,
+    "rupees": 0.004924,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 55,
+    "rupees": 0.00032,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 59,
+    "rupees": 0.000536,
+    "ok": true
+   },
+   {
+    "what": "answer",
+    "model": "sarvam-105b",
+    "ms": 633,
+    "rupees": 0.012938,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 86,
+    "rupees": 0.003176,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 638,
+    "rupees": 0.182,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 667,
+    "rupees": 0.182,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 54,
+    "rupees": 0.000712,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 55,
+    "rupees": 0.000732,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 1740,
+    "rupees": 1.194,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 119,
+    "rupees": 0.003416,
+    "ok": true
+   }
+  ],
+  "took_ms": 2719
+ },
+ "ex4": {
+  "service": "application",
+  "lang": "od-IN",
+  "office_lang": "ml-IN",
+  "state": "KL",
+  "picked": true,
+  "words": [
+   "ଦୋକାନ ମାଲିକ ଦୁଇ ମାସ ହେଲା ମୋର ଦରମା ଦେଇନାହିଁ"
+  ],
+  "reply": "ଆପଣଙ୍କ ଆବେଦନ ପ୍ରସ୍ତୁତ। ଏହାକୁ ଆପଣଙ୍କ ଭାଷାରେ ପଢ଼ନ୍ତୁ, ଖାଲି ସ୍ଥାନ ପୂରଣ କରନ୍ତୁ, ପ୍ରିଣ୍ଟ କରନ୍ତୁ ଏବଂ ଦାଖଲ କରନ୍ତୁ। ତାପରେ ତାରିଖ ଜଣାନ୍ତୁ, ଏବଂ ମୁଁ ଆପଣଙ୍କ ପାଇଁ ଦିନଗୁଡ଼ିକୁ ଲକ୍ଷ୍ୟ କରିବି।",
+  "steps": [
+   {
+    "do": "ଚିଠିଟି ପଢ଼ନ୍ତୁ ଏବଂ ଖାଲି ସ୍ଥାନଗୁଡ଼ିକ ପୂରଣ କରନ୍ତୁ",
+    "en": "Read the letter and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "ଏହାକୁ ଛାପନ୍ତୁ ଏବଂ ଅଫିସର କପିରେ ଦସ୍ତଖତ କରନ୍ତୁ",
+    "en": "Print it and sign the office's copy",
+    "why": "",
+    "minutes": 10
+   },
+   {
+    "do": "ଏହାକୁ ଦାଖଲ କରନ୍ତୁ ଏବଂ ଏକ ଷ୍ଟାମ୍ପ ଲଗାଯାଇଥିବା କପି କିମ୍ବା ରସିଦ ରଖନ୍ତୁ",
+    "en": "Submit it and keep a stamped copy or receipt",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "letter": {
+   "by": "llm",
+   "state": "KL",
+   "office_lang": "ml-IN",
+   "copies": [
+    {
+     "lang": "ml-IN",
+     "to": "ലേബർ ഓഫീസർ",
+     "named": "",
+     "subject": "രണ്ടു മാസത്തെ ശമ്പളം കിട്ടിയില്ല",
+     "labels": {
+      "to": "സ്വീകർത്താവ്",
+      "subject": "വിഷയം",
+      "sign": "ഒപ്പ്",
+      "date": "തീയതി",
+      "greeting": "സർ/മാഡം,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "എന്റെ പേര് [[മുഴുവൻ പേര്]]. എന്റെ വിലാസം [[മുഴുവൻ വിലാസം]].",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "കടയുടമ എനിക്ക് രണ്ടു മാസത്തെ ശമ്പളം തന്നിട്ടില്ല.",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "കടയുടമ തരാത്ത രണ്ടു മാസത്തെ ശമ്പളം കിട്ടാൻ ദയവായി സഹായിക്കുക.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "ദയവായി ഇത് പരിശോധിച്ച് രേഖാമൂലം എനിക്ക് മറുപടി നൽകുക.",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "od-IN",
+     "to": "ଶ୍ରମ ଅଧିକାରୀ",
+     "named": "",
+     "subject": "ଦୁଇ ମାସର ଦରମା ମିଳିନାହିଁ",
+     "labels": {
+      "to": "ପ୍ରାପ୍ତେଷୁ",
+      "subject": "ବିଷୟ",
+      "sign": "ସ୍ୱାକ୍ଷର",
+      "date": "ତାରିଖ",
+      "greeting": "ମହାଶୟ/ମହାଶୟା,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "ମୋର ନାମ [[ସମ୍ପୂର୍ଣ୍ଣ ନାମ]]। ମୋର ଠିକଣା [[ସମ୍ପୂର୍ଣ୍ଣ ଠିକଣା]]।",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "ଦୋକାନ ମାଲିକ ମୋର ଦୁଇ ମାସର ଦରମା ଦେଇନାହାନ୍ତି।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "ଦୋକାନ ମାଲିକ ଯେଉଁ ଦୁଇ ମାସର ଦରମା ଦେଇନାହାନ୍ତି, ତାହା ପାଇବାରେ ମୋତେ ସାହାଯ୍ୟ କରନ୍ତୁ।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "ଦୟାକରି ଏଥିରେ ଦୃଷ୍ଟି ଦିଅନ୍ତୁ ଏବଂ ମୋତେ ଲିଖିତ ଆକାରରେ ଜଣାନ୍ତୁ।",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Salary not paid for two months",
+   "to_en": "The Labour Officer",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "r0",
+     "The shop owner has not paid my salary for two months."
+    ],
+    [
+     "r1",
+     "Please help me get the two months of salary that the shop owner has not paid."
+    ],
+    [
+     "end",
+     "Please look into this and reply to me in writing."
+    ]
+   ],
+   "guess": true
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 151,
+    "rupees": 0.000569,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 78,
+    "rupees": 0.002684,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 274,
+    "rupees": 0.005484,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 51,
+    "rupees": 0.00062,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 55,
+    "rupees": 0.000628,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 764,
+    "rupees": 0.324,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 1028,
+    "rupees": 0.324,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 58,
+    "rupees": 0.00108,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 60,
+    "rupees": 0.001136,
+    "ok": true
+   }
+  ],
+  "took_ms": 1654
+ },
+ "notice:en-IN": {
+  "service": "application",
+  "lang": "en-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Namuna Municipality. About: Property tax arrears. It asks: Pay the arrears amount by 10 January 2027 Submit a copy of the receipt if the tax was already paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "This notice is from Namuna Municipality. It is about property tax arrears. The last date is 10 January 2027. What should the reply say? Speak, or choose one.",
+  "steps": [
+   {
+    "do": "Pay the arrears amount by 10 January 2027",
+    "en": "Pay the arrears amount by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "Submit a copy of the receipt if the tax was already paid",
+    "en": "Submit a copy of the receipt if the tax was already paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "Read the reply and fill the blanks",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Namuna Municipality",
+   "about": "Property tax arrears",
+   "asks": [
+    "Pay the arrears amount by 10 January 2027",
+    "Submit a copy of the receipt if the tax was already paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "Property tax arrears",
+   "from_mine": "Namuna Municipality"
+  },
+  "fixed": {
+   "to": "Namuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "read",
+    "model": "doc-ai-extract",
+    "ms": 6077,
+    "rupees": 1.0,
+    "ok": true
+   },
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 327,
+    "rupees": 0.002506,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 355,
+    "rupees": 0.000756,
+    "ok": true
+   }
+  ],
+  "took_ms": 6763,
+  "choices": {
+   "type": "choices",
+   "ask": "What should the reply say? Speak, or choose one.",
+   "items": [
+    "I have already done this. Please correct your records.",
+    "I need more time. Please extend the last date.",
+    "I do not agree with this notice. Please check it again."
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "notice:hi-IN": {
+  "service": "application",
+  "lang": "hi-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Namuuna Municipality. About: Unpaid property tax arrears. It asks: Pay the stated amount by 10 January 2027 Submit a copy of the receipt to this office if the tax has already been paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "यह सूचना नमूना नगरपालिका से है। यह बिना भुगतान किए गए संपत्ति कर के बकाया के बारे में है। आखिरी तारीख 10/01/2027 है। जवाब में क्या लिखना है? बोलिए या एक चुनिए।",
+  "steps": [
+   {
+    "do": "10 जनवरी 2027 तक बताई गई राशि का भुगतान करें",
+    "en": "Pay the stated amount by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "यदि कर का भुगतान पहले ही किया जा चुका है तो रसीद की एक प्रति इस कार्यालय में जमा करें",
+    "en": "Submit a copy of the receipt to this office if the tax has already been paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "जवाब पढ़ें और खाली जगह भरें",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "10/01/2027 तक जवाब जमा करें और मुहर लगी प्रति रखें",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Namuuna Municipality",
+   "about": "Unpaid property tax arrears",
+   "asks": [
+    "Pay the stated amount by 10 January 2027",
+    "Submit a copy of the receipt to this office if the tax has already been paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "बिना भुगतान किए गए संपत्ति कर का बकाया",
+   "from_mine": "नमूना नगरपालिका"
+  },
+  "fixed": {
+   "to": "Namuuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 635,
+    "rupees": 0.002681,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 443,
+    "rupees": 0.000772,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 1529,
+    "rupees": 0.498,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 207,
+    "rupees": 0.00208,
+    "ok": true
+   }
+  ],
+  "took_ms": 2820,
+  "choices": {
+   "type": "choices",
+   "ask": "जवाब में क्या लिखना है? बोलिए या एक चुनिए।",
+   "items": [
+    "यह मैं पहले ही कर चुका/चुकी हूं। कृपया अपने रिकॉर्ड ठीक करें।",
+    "मुझे और समय चाहिए। कृपया आखिरी तारीख बढ़ा दें।",
+    "मैं इस नोटिस से सहमत नहीं हूं। कृपया इसे फिर जांचें।"
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "notice:mr-IN": {
+  "service": "application",
+  "lang": "mr-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Namuuna Municipality. About: Outstanding property tax. It asks: Pay the outstanding amount at this office by 10 January 2027 Submit a copy of the receipt to this office if the tax has already been paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "हे नामूना नगरपालिकेचे नोटीस आहे. हे थकीत मालमत्ता कराबद्दल आहे. शेवटची तारीख 10/01/2027 आहे. उत्तरात काय लिहायचे? बोला किंवा एक निवडा.",
+  "steps": [
+   {
+    "do": "या कार्यालयात 10 जानेवारी 2027 पर्यंत थकीत रक्कम भरा",
+    "en": "Pay the outstanding amount at this office by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "जर कर आधीच भरला असेल, तर पावतीची प्रत या कार्यालयात जमा करा",
+    "en": "Submit a copy of the receipt to this office if the tax has already been paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "उत्तर वाचा आणि रिकाम्या जागा भरा",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "10/01/2027 पर्यंत उत्तर जमा करा आणि शिक्क्याची प्रत जपून ठेवा",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Namuuna Municipality",
+   "about": "Outstanding property tax",
+   "asks": [
+    "Pay the outstanding amount at this office by 10 January 2027",
+    "Submit a copy of the receipt to this office if the tax has already been paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "थकीत मालमत्ता कर",
+   "from_mine": "नामूना नगरपालिका"
+  },
+  "fixed": {
+   "to": "Namuuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 257,
+    "rupees": 0.002706,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 656,
+    "rupees": 0.000784,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 918,
+    "rupees": 0.526,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 361,
+    "rupees": 0.002092,
+    "ok": true
+   }
+  ],
+  "took_ms": 2198,
+  "choices": {
+   "type": "choices",
+   "ask": "उत्तरात काय लिहायचे? बोला किंवा एक निवडा.",
+   "items": [
+    "हे मी आधीच केले आहे. कृपया आपल्या नोंदी दुरुस्त कराव्यात.",
+    "मला अधिक वेळ हवा आहे. कृपया शेवटची तारीख वाढवावी.",
+    "ही नोटीस मला मान्य नाही. कृपया पुन्हा तपासावी."
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "notice:ta-IN": {
+  "service": "application",
+  "lang": "ta-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Namuna Municipality. About: Outstanding property tax. It asks: Pay the stated amount at this office by 10 January 2027 Submit a copy of the receipt at this office if the tax has already been paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "இது நமுனா நகராட்சியிலிருந்து வந்த அறிவிப்பு. இது நிலுவையில் உள்ள சொத்து வரி பற்றியது. கடைசி தேதி 10/01/2027. பதில் என்னவாக இருக்க வேண்டும்? பேசுங்கள், அல்லது ஒன்றை தேர்வு செய்யுங்கள்.",
+  "steps": [
+   {
+    "do": "குறிப்பிட்ட தொகையை ஜனவரி 10, 2027க்குள் இந்த அலுவலகத்தில் செலுத்தவும்",
+    "en": "Pay the stated amount at this office by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "வரி ஏற்கனவே செலுத்தப்பட்டிருந்தால், ரசீது நகலை இந்த அலுவலகத்தில் சமர்ப்பிக்கவும்",
+    "en": "Submit a copy of the receipt at this office if the tax has already been paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "பதிலைப் படித்துவிட்டு காலியிடங்களை நிரப்பவும்",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "10/01/2027க்குள் பதிலைச் சமர்ப்பித்து, முத்திரையிடப்பட்ட நகலை வைத்திருக்கவும்",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Namuna Municipality",
+   "about": "Outstanding property tax",
+   "asks": [
+    "Pay the stated amount at this office by 10 January 2027",
+    "Submit a copy of the receipt at this office if the tax has already been paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "நிலுவையில் உள்ள சொத்து வரி",
+   "from_mine": "நமுனா நகராட்சி"
+  },
+  "fixed": {
+   "to": "Namuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 347,
+    "rupees": 0.002681,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 106,
+    "rupees": 0.000784,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 973,
+    "rupees": 0.512,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 153,
+    "rupees": 0.002084,
+    "ok": true
+   }
+  ],
+  "took_ms": 1585,
+  "choices": {
+   "type": "choices",
+   "ask": "பதில் என்னவாக இருக்க வேண்டும்? பேசுங்கள், அல்லது ஒன்றை தேர்வு செய்யுங்கள்.",
+   "items": [
+    "நான் இதை ஏற்கனவே செய்துவிட்டேன். உங்கள் பதிவுகளை சரிசெய்யவும்.",
+    "எனக்கு இன்னும் கொஞ்சம் நேரம் வேண்டும். கடைசி தேதியை நீட்டிக்கவும்.",
+    "இந்த அறிவிப்புடன் நான் உடன்படவில்லை. தயவுசெய்து அதை மீண்டும் சரிபார்க்கவும்."
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "notice:te-IN": {
+  "service": "application",
+  "lang": "te-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Namuna Municipality. About: Unpaid property tax. It asks: Pay the due amount of Rs 4,200/- by 10 January 2027 Submit a copy of the receipt to this office if the tax was already paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "ఇది నమూనా మునిసిపాలిటీ నుండి వచ్చిన నోటీసు. ఇది చెల్లించని ఆస్తి పన్ను గురించి. చివరి తేదీ 10/01/2027. సమాధానం ఏమి చెప్పాలి? మాట్లాడండి లేదా ఒకదాన్ని ఎంచుకోండి.",
+  "steps": [
+   {
+    "do": "రూ. 4,200/- బకాయి మొత్తాన్ని 2027 జనవరి 10 నాటికి చెల్లించండి",
+    "en": "Pay the due amount of Rs 4,200/- by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "పన్ను ఇదివరకే చెల్లించినట్లయితే రసీదు కాపీని ఈ కార్యాలయానికి సమర్పించండి",
+    "en": "Submit a copy of the receipt to this office if the tax was already paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "సమాధానాన్ని చదివి ఖాళీలను పూరించండి",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "10/01/2027 లోగా సమాధానాన్ని సమర్పించి, ముద్ర వేసిన కాపీని ఉంచుకోండి",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Namuna Municipality",
+   "about": "Unpaid property tax",
+   "asks": [
+    "Pay the due amount of Rs 4,200/- by 10 January 2027",
+    "Submit a copy of the receipt to this office if the tax was already paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "చెల్లించని ఆస్తి పన్ను",
+   "from_mine": "నమూనా మునిసిపాలిటీ"
+  },
+  "fixed": {
+   "to": "Namuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 269,
+    "rupees": 0.002831,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 127,
+    "rupees": 0.000804,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 1152,
+    "rupees": 0.474,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 212,
+    "rupees": 0.002208,
+    "ok": true
+   }
+  ],
+  "took_ms": 1767,
+  "choices": {
+   "type": "choices",
+   "ask": "సమాధానం ఏమి చెప్పాలి? మాట్లాడండి లేదా ఒకదాన్ని ఎంచుకోండి.",
+   "items": [
+    "నేను ఇప్పటికే ఇది చేశాను. దయచేసి మీ రికార్డులను సరిదిద్దండి.",
+    "నాకు మరింత సమయం కావాలి. దయచేసి చివరి తేదీని పొడిగించండి.",
+    "నేను ఈ నోటీసుతో ఏకీభవించను. దయచేసి దీన్ని మళ్లీ తనిఖీ చేయండి."
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "notice:bn-IN": {
+  "service": "application",
+  "lang": "bn-IN",
+  "office_lang": "mr-IN",
+  "state": "",
+  "office": "mr-IN",
+  "words": [
+   "NOTICE THE PERSON RECEIVED. From: Nammuna Municipality. About: Property tax arrears. It asks: Pay the said amount by 10 January 2027 Submit a copy of the receipt to this office if the tax was already paid Number: NMK/KAR/2026/118. Date: 18 December 2026. Last date: 10 January 2027."
+  ],
+  "reply": "এই বিজ্ঞপ্তিটি নামমুনা পৌরসভা থেকে। এটি সম্পত্তি কর বকেয়া সম্পর্কে। শেষ তারিখ হলো 10/01/2027। উত্তরটিতে কী বলা উচিত? বলুন, অথবা একটি বেছে নিন।",
+  "steps": [
+   {
+    "do": "2027 সালের 10 জানুয়ারির মধ্যে উক্ত অর্থ পরিশোধ করুন",
+    "en": "Pay the said amount by 10 January 2027",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "যদি কর ইতিমধ্যে পরিশোধ করা হয়ে থাকে তবে রসিদের একটি অনুলিপি এই অফিসে জমা দিন",
+    "en": "Submit a copy of the receipt to this office if the tax was already paid",
+    "why": "",
+    "minutes": null
+   },
+   {
+    "do": "উত্তরটি পড়ুন এবং শূন্যস্থান পূরণ করুন",
+    "en": "Read the reply and fill the blanks",
+    "why": "",
+    "minutes": 5
+   },
+   {
+    "do": "10/01/2027 তারিখের মধ্যে উত্তর জমা দিন এবং সিলমোহর দেওয়া একটি কপি রাখুন",
+    "en": "Submit the reply by 10 January 2027 and keep a stamped copy",
+    "why": "",
+    "minutes": 30
+   }
+  ],
+  "documents": [],
+  "sources": [],
+  "checked_for": [],
+  "notice": {
+   "from": "Nammuna Municipality",
+   "about": "Property tax arrears",
+   "asks": [
+    "Pay the said amount by 10 January 2027",
+    "Submit a copy of the receipt to this office if the tax was already paid"
+   ],
+   "deadline": "2027-01-10",
+   "counted": false,
+   "date": "2026-12-18",
+   "reference": "NMK/KAR/2026/118",
+   "amount": "4,200/-",
+   "lang": "mr-IN",
+   "boxes": [
+    {
+     "field": "from_office",
+     "box": [
+      0.339,
+      0.0777,
+      0.639,
+      0.1328
+     ],
+     "sure": 0.9776
+    },
+    {
+     "field": "subject",
+     "box": [
+      0.116,
+      0.2476,
+      0.499,
+      0.287
+     ],
+     "sure": 0.965
+    },
+    {
+     "field": "asks",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9406
+    },
+    {
+     "field": "deadline",
+     "box": [
+      0.1166,
+      0.3732,
+      0.8744,
+      0.4516
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "notice_date",
+     "box": [
+      0.651,
+      0.1912,
+      0.866,
+      0.2276
+     ],
+     "sure": 0.9877
+    },
+    {
+     "field": "reference",
+     "box": [
+      0.117,
+      0.1973,
+      0.442,
+      0.2351
+     ],
+     "sure": 0.9531
+    },
+    {
+     "field": "amount",
+     "box": [
+      0.1166,
+      0.2958,
+      0.8724,
+      0.3727
+     ],
+     "sure": 0.9321
+    }
+   ],
+   "raw": {
+    "from_office": "नमुना नगरपालिका",
+    "subject": "मालमत्ता कराच्या थकबाकीबाबत",
+    "asks": "सदर रक्कम दिनांक 10/01/2027 पर्यंत या कार्यालयात भरावी. कर यापूर्वीच भरला असल्यास पावतीची प्रत या कार्यालयात सादर करावी.",
+    "deadline": "10/01/2027",
+    "notice_date": "18/12/2026",
+    "reference": "NMK/KAR/2026/118",
+    "amount": "4,200/-"
+   },
+   "about_mine": "সম্পত্তি কর বকেয়া",
+   "from_mine": "নামমুনা পৌরসভা"
+  },
+  "fixed": {
+   "to": "Nammuna Municipality",
+   "printed": {
+    "mr-IN": "नमुना नगरपालिका"
+   },
+   "open": "This is a reply to your notice number {number}, dated {date}.",
+   "values": {
+    "number": "NMK/KAR/2026/118",
+    "date": "2026-12-18"
+   }
+  },
+  "trace": [
+   {
+    "what": "notice",
+    "model": "sarvam-105b",
+    "ms": 340,
+    "rupees": 0.002606,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 51,
+    "rupees": 0.000768,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 968,
+    "rupees": 0.456,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 146,
+    "rupees": 0.002052,
+    "ok": true
+   }
+  ],
+  "took_ms": 1511,
+  "choices": {
+   "type": "choices",
+   "ask": "উত্তরটিতে কী বলা উচিত? বলুন, অথবা একটি বেছে নিন।",
+   "items": [
+    "আমি ইতিমধ্যেই এটি করেছি। অনুগ্রহ করে আপনার রেকর্ড সংশোধন করুন।",
+    "আমার আরও সময় দরকার। দয়া করে শেষ তারিখটি বাড়িয়ে দিন।",
+    "আমি এই নোটিশের সাথে একমত নই। দয়া করে এটি আবার দেখুন।"
+   ]
+  },
+  "photo": "/static/sample-notice.jpg"
+ },
+ "answer:en-IN": {
+  "service": "rti",
+  "lang": "en-IN",
+  "office_lang": "mr-IN",
+  "state": "MH",
+  "picked": true,
+  "words": [
+   "I want to know how much money was spent on repairing Station Road in Pune, which contractor did the work, and by what date it will be finished"
+  ],
+  "reply": "Submit your RTI application to the Pune public office. Any citizen can ask a public office for information it holds If there is no answer in 30 days, make a first appeal to the officer senior to the Public Information Officer.",
+  "steps": [
+   {
+    "do": "Submit your RTI application to the Pune public office",
+    "why": "Any citizen can ask a public office for information it holds",
+    "minutes": 20,
+    "en": "Submit your RTI application to the Pune public office"
+   },
+   {
+    "do": "Attach proof of the application fee paid",
+    "why": "Documents require proof that the application fee was paid",
+    "minutes": 10,
+    "en": "Attach proof of the application fee paid"
+   },
+   {
+    "do": "Wait for the office to answer within 30 days",
+    "why": "The office must answer within 30 days, or within 48 hours if it concerns someone's life or liberty",
+    "minutes": 20,
+    "en": "Wait for the office to answer within 30 days"
+   }
+  ],
+  "documents": [
+   "Proof that the application fee was paid",
+   "Below-poverty-line certificate instead of the fee, if you have one"
+  ],
+  "sources": [
+   "https://cic.gov.in/sites/default/files/RTI-Act_English.pdf",
+   "https://rtionline.gov.in/faq.php"
+  ],
+  "checked_for": [],
+  "letter": {
+   "by": "llm",
+   "state": "MH",
+   "office_lang": "mr-IN",
+   "copies": [
+    {
+     "lang": "mr-IN",
+     "to": "मा. जन माहिती अधिकारी",
+     "named": "",
+     "subject": "पुण्यातील स्टेशन रोडच्या दुरुस्ती कामाबद्दल चौकशी",
+     "labels": {
+      "to": "प्रति",
+      "subject": "विषय",
+      "sign": "सही",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "माझे नाव [[पूर्ण नाव]] आहे. माझा पत्ता [[पूर्ण पत्ता]] आहे.",
+       "doubt": false
+      },
+      {
+       "id": "open",
+       "text": "माहितीचा अधिकार अधिनियम, 2005 च्या कलम 6(1) अन्वये कृपया मला पुढील माहिती द्यावी:",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "पुण्यातील स्टेशन रोडच्या दुरुस्तीसाठी किती पैसे खर्च झाले ते सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "ज्या ठेकेदाराने काम केले त्याचे नाव सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "r2",
+       "text": "सडक दुरुस्तीचे काम कोणत्या तारखेपर्यंत पूर्ण होईल ते सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "ही माहिती दुसऱ्या कार्यालयाकडे असल्यास अधिनियमाच्या कलम 6(3) नुसार हा अर्ज त्यांच्याकडे पाठवावा आणि मला तसे कळवावे.",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "en-IN",
+     "to": "The Public Information Officer",
+     "named": "",
+     "subject": "Inquiry about Station Road repair works in Pune",
+     "labels": {
+      "to": "To",
+      "subject": "Subject",
+      "sign": "Signature",
+      "date": "Date",
+      "greeting": "Sir/Madam,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "My name is [[full name]]. My address is [[full address]].",
+       "doubt": false
+      },
+      {
+       "id": "open",
+       "text": "Please give me the following information under section 6(1) of the Right to Information Act, 2005:",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "Please state how much money was spent on repairing Station Road in Pune.",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "Please state the name of the contractor who did the work.",
+       "doubt": false
+      },
+      {
+       "id": "r2",
+       "text": "Please state by what date the road repair work will be finished.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me.",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Inquiry about Station Road repair works in Pune",
+   "to_en": "The Public Information Officer",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "open",
+     "Please give me the following information under section 6(1) of the Right to Information Act, 2005:"
+    ],
+    [
+     "r0",
+     "Please state how much money was spent on repairing Station Road in Pune."
+    ],
+    [
+     "r1",
+     "Please state the name of the contractor who did the work."
+    ],
+    [
+     "r2",
+     "Please state by what date the road repair work will be finished."
+    ],
+    [
+     "end",
+     "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me."
+    ]
+   ],
+   "guess": false
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 1384,
+    "rupees": 0.000562,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 310,
+    "rupees": 0.002444,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 130,
+    "rupees": 0.000772,
+    "ok": true
+   },
+   {
+    "what": "answer",
+    "model": "sarvam-105b",
+    "ms": 498,
+    "rupees": 0.005362,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 196,
+    "rupees": 0.001192,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 66,
+    "rupees": 0.002408,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 852,
+    "rupees": 0.486,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 81,
+    "rupees": 0.001472,
+    "ok": true
+   }
+  ],
+  "took_ms": 3732,
+  "submitted_ago": 24,
+  "came": {
+   "date": "2026-12-18",
+   "reference": "NMP/MA/2026/342",
+   "points": [
+    {
+     "id": "r0",
+     "answered": true,
+     "says": "An expenditure of ₹12,40,000/- has been incurred on the repair of the station road so far."
+    },
+    {
+     "id": "r1",
+     "answered": false,
+     "says": "The remaining information will be communicated to you once received from the concerned department."
+    },
+    {
+     "id": "r2",
+     "answered": false,
+     "says": ""
+    }
+   ]
+  }
+ },
+ "answer:hi-IN": {
+  "service": "rti",
+  "lang": "hi-IN",
+  "office_lang": "mr-IN",
+  "state": "MH",
+  "picked": true,
+  "words": [
+   "मुझे जानना है कि पुणे में स्टेशन रोड की मरम्मत पर कितना पैसा खर्च हुआ, किस ठेकेदार ने काम किया, और काम किस तारीख तक पूरा होगा"
+  ],
+  "reply": "अनुरोध को अंग्रेजी, हिंदी, या क्षेत्र की आधिकारिक भाषा में लिखें और इसे लोक कार्यालय में जमा करें। पूछने का कारण बताने की आवश्यकता नहीं है।",
+  "steps": [
+   {
+    "do": "अपनी आरटीआई अर्जी हिंदी या अंग्रेजी में लिखें",
+    "why": "पूछने का कारण बताने की आवश्यकता नहीं है।",
+    "minutes": 15,
+    "en": "Write your RTI request in Hindi or English"
+   },
+   {
+    "do": "आवेदन पुणे के लोक कार्यालय में जमा करें",
+    "why": "कोई भी नागरिक लोक कार्यालय से उसके पास मौजूद जानकारी के बारे में पूछ सकता है।",
+    "minutes": 30,
+    "en": "Submit the application to the Pune public office"
+   },
+   {
+    "do": "कार्यालय द्वारा जवाब देने के लिए 30 दिनों तक प्रतीक्षा करें",
+    "why": "कार्यालय को 30 दिनों के भीतर जवाब देना होगा।",
+    "minutes": 5,
+    "en": "Wait up to 30 days for the office to answer"
+   }
+  ],
+  "documents": [
+   "आवेदन शुल्क का भुगतान किया गया है, इसका प्रमाण",
+   "यदि आपके पास गरीबी रेखा से नीचे का प्रमाण पत्र है, तो शुल्क के बदले उसे दिखाएँ"
+  ],
+  "sources": [
+   "https://cic.gov.in/sites/default/files/RTI-Act_English.pdf",
+   "https://rtionline.gov.in/faq.php"
+  ],
+  "checked_for": [],
+  "letter": {
+   "by": "llm",
+   "state": "MH",
+   "office_lang": "mr-IN",
+   "copies": [
+    {
+     "lang": "mr-IN",
+     "to": "मा. जन माहिती अधिकारी",
+     "named": "",
+     "subject": "पुण्यातील स्टेशन रोडवरील दुरुस्तीचे काम",
+     "labels": {
+      "to": "प्रति",
+      "subject": "विषय",
+      "sign": "सही",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "माझे नाव [[पूर्ण नाव]] आहे. माझा पत्ता [[पूर्ण पत्ता]] आहे.",
+       "doubt": false
+      },
+      {
+       "id": "open",
+       "text": "माहितीचा अधिकार अधिनियम, 2005 च्या कलम 6(1) अन्वये कृपया मला पुढील माहिती द्यावी:",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "पुण्यातील स्टेशन रोडच्या दुरुस्तीवर एकूण किती खर्च आला, ते सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "पुण्यातील स्टेशन रोडवर दुरुस्तीचे काम करणाऱ्या कंत्राटदाराचे नाव सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "r2",
+       "text": "पुण्यातील स्टेशन रोडवरील दुरुस्तीचे काम कोणत्या तारखेपर्यंत पूर्ण होईल, ते सांगा.",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "ही माहिती दुसऱ्या कार्यालयाकडे असल्यास अधिनियमाच्या कलम 6(3) नुसार हा अर्ज त्यांच्याकडे पाठवावा आणि मला तसे कळवावे.",
+       "doubt": false
+      }
+     ]
+    },
+    {
+     "lang": "hi-IN",
+     "to": "जन सूचना अधिकारी",
+     "named": "",
+     "subject": "पुणे में स्टेशन रोड पर मरम्मत का काम",
+     "labels": {
+      "to": "सेवा में",
+      "subject": "विषय",
+      "sign": "हस्ताक्षर",
+      "date": "दिनांक",
+      "greeting": "महोदय/महोदया,"
+     },
+     "lines": [
+      {
+       "id": "me",
+       "text": "मेरा नाम [[पूरा नाम]] है। मेरा पता [[पूरा पता]] है।",
+       "doubt": false
+      },
+      {
+       "id": "open",
+       "text": "सूचना का अधिकार अधिनियम, 2005 की धारा 6(1) के अंतर्गत कृपया मुझे निम्नलिखित सूचना दें:",
+       "doubt": false
+      },
+      {
+       "id": "r0",
+       "text": "कृपया पुणे में स्टेशन रोड की मरम्मत पर खर्च की गई कुल राशि बताएं।",
+       "doubt": false
+      },
+      {
+       "id": "r1",
+       "text": "कृपया उस ठेकेदार का नाम बताएं जिसने पुणे में स्टेशन रोड पर मरम्मत का काम किया।",
+       "doubt": false
+      },
+      {
+       "id": "r2",
+       "text": "कृपया वह तारीख बताएं जिस तक पुणे में स्टेशन रोड पर मरम्मत का काम पूरा हो जाएगा।",
+       "doubt": false
+      },
+      {
+       "id": "end",
+       "text": "यदि यह सूचना किसी अन्य कार्यालय के पास हो, तो कृपया अधिनियम की धारा 6(3) के अनुसार यह आवेदन उन्हें भेजें और मुझे सूचित करें।",
+       "doubt": false
+      }
+     ]
+    }
+   ],
+   "subject_en": "Repair work on Station Road in Pune",
+   "to_en": "The Public Information Officer",
+   "office_en": "",
+   "named_en": "",
+   "lines_en": [
+    [
+     "me",
+     "My name is [[full name]]. My address is [[full address]]."
+    ],
+    [
+     "open",
+     "Please give me the following information under section 6(1) of the Right to Information Act, 2005:"
+    ],
+    [
+     "r0",
+     "Please state the total amount of money spent on the repair of Station Road in Pune."
+    ],
+    [
+     "r1",
+     "Please state the name of the contractor who did the repair work on Station Road in Pune."
+    ],
+    [
+     "r2",
+     "Please state the date by which the repair work on Station Road in Pune will be completed."
+    ],
+    [
+     "end",
+     "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me."
+    ]
+   ],
+   "guess": false
+  },
+  "trace": [
+   {
+    "what": "route",
+    "model": "sarvam-105b",
+    "ms": 200,
+    "rupees": 0.000562,
+    "ok": true
+   },
+   {
+    "what": "answer",
+    "model": "sarvam-105b",
+    "ms": 366,
+    "rupees": 0.004262,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 122,
+    "rupees": 0.002564,
+    "ok": true
+   },
+   {
+    "what": "write",
+    "model": "sarvam-105b",
+    "ms": 674,
+    "rupees": 0.002694,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 92,
+    "rupees": 0.000828,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 93,
+    "rupees": 0.001304,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 865,
+    "rupees": 0.596,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 900,
+    "rupees": 0.596,
+    "ok": true
+   },
+   {
+    "what": "translate",
+    "model": "sarvam-translate:v1",
+    "ms": 1245,
+    "rupees": 0.866,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 71,
+    "rupees": 0.00152,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 95,
+    "rupees": 0.001564,
+    "ok": true
+   },
+   {
+    "what": "check",
+    "model": "sarvam-prism",
+    "ms": 258,
+    "rupees": 0.002868,
+    "ok": true
+   }
+  ],
+  "took_ms": 2198,
+  "submitted_ago": 24,
+  "came": {
+   "date": "2026-12-18",
+   "reference": "NMP/MA/2026/342",
+   "points": [
+    {
+     "id": "r0",
+     "answered": true,
+     "says": "स्टेशन सड़क की मरम्मत पर अब तक 12,40,000/- रुपये का खर्च किया गया है।"
+    },
+    {
+     "id": "r1",
+     "answered": false,
+     "says": ""
+    },
+    {
+     "id": "r2",
+     "answered": false,
+     "says": ""
+    }
+   ]
+  }
+ }
+}

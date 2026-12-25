@@ -11,13 +11,14 @@ import uvicorn
 from app import clock, main
 
 sync = pytest.importorskip("playwright.sync_api")
+MIC = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"]   # a pretend microphone
 
 
 @pytest.fixture(scope="module")
 def browser():
     with sync.sync_playwright() as pw:
         try:
-            b = pw.chromium.launch()
+            b = pw.chromium.launch(args=MIC)
         except sync.Error:
             pytest.skip("no browser: python -m playwright install chromium")
         yield b
@@ -138,3 +139,62 @@ def test_an_id_number_does_not_stay_on_the_screen_after_it_was_spoken(browser, s
         return seen; }""")
     page.close()
     assert seen[-1] == "आधार [removed]"
+
+
+def opened(b, site, width, name, lang="hi-IN"):
+    page, wrong = b.new_page(viewport={"width": width, "height": 780}, reduced_motion="reduce"), []
+    page.on("pageerror", lambda e: wrong.append(str(e)))
+    page.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(body="", content_type="text/css"))
+    page.add_init_script("window.WebSocket = class { constructor() { setTimeout(() => this.onclose?.(), 5); } send() {} close() {} }")   # no live words: the recording is sent
+    page.goto(site)
+    page.wait_for_selector(".hero .mic")
+    cid = page.evaluate("([n, l]) => fetch(`/api/examples/${n}?lang=${l}`, {method: 'POST'}).then(r => r.json()).then(d => d.id)", [name, lang])
+    return page, cid, wrong
+
+
+@pytest.mark.parametrize("width", [1366, 375])
+def test_two_people_talk_across_the_counter_and_the_officers_words_become_steps(browser, site, online, width):
+    online["heard"] = ("आधारची प्रत घेऊन सोमवारी या", "mr-IN")
+    online["json"]["told"] = {"steps": [{"do": "Bring a copy of the Aadhaar card", "day": "monday", "time": "11:00"}], "accepted": False, "receipt": ""}
+    page, cid, wrong = opened(browser, site, width, "ex2")
+    page.goto(f"{site}/#/work/{cid}/letter")
+    page.locator(".does a[href$=counter]").click()
+    page.wait_for_selector(".quick button")
+    page.locator(".quick button").nth(4).click()
+    assert page.locator(".desk li").last.inner_text() != page.locator(".me li").last.inner_text() and page.locator(".desk[lang=mr-IN]").count() == 1
+    page.locator(".desk .talkkey").click()
+    page.wait_for_selector(".desk[data-state=hearing]")
+    page.wait_for_timeout(700)
+    page.locator(".desk .talkkey").click()
+    page.wait_for_selector(".me li:nth-child(2)")
+    assert "आधारची" in page.locator(".desk li").last.inner_text() and page.locator(".me li").last.inner_text().startswith("ta:")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".counter header .sun").click()
+    page.wait_for_selector(".told li")
+    assert page.locator(".told li").count() == 1 and page.locator(".told small").count() == 1
+    page.locator(".told .btn.strong").click()
+    page.wait_for_selector(".sheet .page")
+    assert not wrong
+
+
+@pytest.mark.parametrize("width", [1366, 375])
+def test_what_the_office_answered_and_the_next_letter(browser, site, width):
+    page, cid, wrong = opened(browser, site, width, "answer")
+    page.goto(f"{site}/#/work/{cid}")
+    page.wait_for_selector(".came li")
+    assert page.locator(".came .yes").count() == 1 and page.locator(".came .no").count() == 2 and page.locator(".sampled").count() == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".came .btn.strong").click()
+    page.wait_for_selector(".sheet .page")
+    assert "NMP/MA/2026/342" in page.locator(".sheet").inner_text() and not wrong
+
+
+def test_a_visitor_can_open_every_example(browser, site):
+    page, _, wrong = opened(browser, site, 1366, "ex1")
+    for n in range(6):
+        page.goto(site + "/#/")
+        page.locator(".other .quiet").last.click()
+        page.locator(".shows button:not(.x)").nth(n).click()
+        page.wait_for_selector(".sampled")
+        page.wait_for_selector("dialog[open]", state="detached")
+    assert not wrong

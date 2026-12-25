@@ -15,7 +15,10 @@ Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 - **Two linked copies.** The office's copy and yours sit side by side, line by line. Touch a line and its twin lights up. Change either one, by voice or by typing, and both change.
 - **Nothing invented.** Every sentence of a letter is checked against what you said. What you didn't say stays an empty space to fill in.
 - **The office's clock.** Once you've submitted, Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
+- **At the counter.** One phone between you and the officer: each of you speaks your own language, and Arzi shows and says it in the other's. What the officer tells you to do becomes your next steps, with a reminder. The conversation is not kept.
+- **What the office answered.** Photograph the reply. Arzi sets it beside what you asked, marks each request as answered or not, and writes the next letter about what was left out.
 - **A photo of a notice.** Arzi reads it, says who it is from and by when to answer, and writes your reply. The photo is not kept.
+- **Examples to open.** Six finished results open at once, without using any credit.
 - **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
 - **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.
 - **A laptop app** (`desktop/`): Ctrl+Shift+Space opens Arzi from any program and starts listening; it lives beside the clock and rings after its window is closed.
@@ -29,7 +32,7 @@ Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 | Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said |
 | Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages |
 | Bulbul | Reads the answer and either copy aloud, in 11 languages |
-| Document AI | Reads photographed notices |
+| Document AI | Reads photographed notices and the office's replies |
 | Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet |
 
 ## How it works
@@ -61,6 +64,8 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 | The right office suggested (`eval.offices`) | 40 of 40 |
 | Requests in 23 languages sorted correctly (`eval.run_eval`) | 134 of 135 |
 | Wrong translations caught (`eval.translation`) | 11 of 11 |
+| Requests marked answered or not answered correctly (`eval.answers`) | 56 of 57 |
+| Questions of an information request kept or stopped correctly (`eval.questions`) | 23 of 23 |
 
 These are small sets written for this project, not an independent benchmark.
 
@@ -69,6 +74,7 @@ These are small sets written for this project, not an independent benchmark.
 - Arzi never submits anything. You check, sign and submit.
 - Voter ID, PAN, Ayushman card, information requests (RTI), complaints and bank complaints apply across India. Ration card, income and domicile certificates follow Maharashtra's rules only.
 - The app's words and legal sentences in most languages were written with AI help, and some by machine translation; those are marked in the app. Native speakers have not checked them all yet.
+- What an officer says is translated by a machine. Ask for anything important in writing.
 - Bulbul speaks 11 of the 23 languages; the others are shown as text.
 - An Aadhaar number is recognised in digits, or read out digit by digit in any of the languages. Read out in pairs ("twenty-three forty-five") it can be missed.
 
@@ -86,7 +92,7 @@ Without a key it runs in offline mode: typed requests get the official facts as 
 ```bash
 pip install -r requirements-dev.txt && python -m playwright install chromium
 pytest -q                       # offline tests, including every page in a browser
-python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation (these use the key)
+python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation, eval.answers, eval.questions (these use the key)
 ```
 
 The laptop app: `cd desktop && npm install && npm start`.

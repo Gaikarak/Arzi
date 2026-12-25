@@ -20,7 +20,7 @@ import secrets
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time as clock_time, timedelta
-from typing import Callable, Iterator
+from typing import Callable, Iterator, Literal
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket
 from fastapi.responses import HTMLResponse, StreamingResponse
@@ -29,7 +29,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 
-from app import agent, clock, kb, letter as letters, limits, live, reminders, samvaad_proxy, sarvam_client as sc, translate
+from app import agent, came, clock, counter, kb, letter as letters, limits, live, reminders, samvaad_proxy, sarvam_client as sc, translate
 from app.config import ROOT, Settings
 from app.guardrails import check_input
 from app.lang import LANGS, STATES, guess, normalise
@@ -154,6 +154,13 @@ def _upload(f: UploadFile) -> bytes:
     return data
 
 
+def _kind(data: bytes) -> str:
+    kind = {b"\xff\xd8": "jpg", b"\x89P": "png", b"%P": "pdf", b"RI": "webp"}.get(data[:2])
+    if not kind:
+        raise HTTPException(415, "not_a_photo")
+    return kind
+
+
 _said: OrderedDict[str, tuple[str, str]] = OrderedDict()   # Arzi's last answers, by a random name, so they can be played
 
 
@@ -236,10 +243,32 @@ def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str =
 @app.post("/api/notice", dependencies=[Depends(costly)])
 def read_notice(image: UploadFile = File(...), lang: str = Form("auto"), secret: str = Depends(me)) -> StreamingResponse:
     data = _upload(image)
-    kind = {b"\xff\xd8": "jpg", b"\x89P": "png", b"%P": "pdf", b"RI": "webp"}.get(data[:2])
-    if not kind:
-        raise HTTPException(415, "not_a_photo")
+    kind = _kind(data)
     return _stream(lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None))
+
+
+SAMPLES: dict[str, dict] = json.loads((ROOT / "kb" / "samples.json").read_text(encoding="utf-8"))   # tools/samples.py made them
+
+
+@app.post("/api/examples/{name}")
+def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depends(me)) -> dict:
+    """A whole result that was made before. It needs neither Sarvam nor credit, so a visitor can always see what Arzi does."""
+    limits.spend(request, S, 0)
+    d = next((json.loads(json.dumps(SAMPLES[k])) for k in (name, f"{name}:{lang}", f"{name}:en-IN") if k in SAMPLES), None)
+    if not d:
+        raise HTTPException(404, "no_example")
+    more, ago = {k: d.pop(k) for k in ("choices", "photo") if k in d}, d.pop("submitted_ago", None)
+    case = store.new_case(secret, *(d.pop(k) for k in ("service", "lang", "office_lang", "state")), **d, sample=True)
+    sent = (clock.today() - timedelta(days=ago or 0)).isoformat()
+    store.event(case["id"], "notice" if case.get("notice") else "said", lang=case["lang"], on=sent)
+    if case.get("letter"):
+        store.event(case["id"], "written", langs=[x["lang"] for x in case["letter"]["copies"]], on=sent)
+    if ago:
+        with store.change(secret, case["id"]) as c:
+            c["submitted"] = sent
+        store.event(case["id"], "submitted", on=sent)
+        store.event(case["id"], "came", on=case["came"]["date"])
+    return _full(case["id"], secret, **more)
 
 
 @app.websocket("/api/live")
@@ -351,7 +380,7 @@ def make_smaller(i: int, case: dict = Depends(mine), secret: str = Depends(me)) 
 def plan(step: int = Form(...), text: str = Form(""), at: str = Form(""), audio: UploadFile | None = File(None), case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
     """When will you do it? Said, typed or picked."""
     _step(case, step)
-    now, when = datetime.now(clock.IST), None
+    now, when = clock.now(), None
     if at:
         try:
             when = datetime.fromisoformat(at).replace(tzinfo=clock.IST)
@@ -364,6 +393,82 @@ def plan(step: int = Form(...), text: str = Form(""), at: str = Form(""), audio:
         raise HTTPException(422, "no_time")
     with store.change(secret, case["id"]) as c:
         c["steps"][step]["at"] = when.isoformat()
+    return _full(case["id"], secret)
+
+
+# at the counter -------------------------------------------------------------------------------------------
+
+def _desk(desk: str) -> str:
+    if desk not in LANGS:
+        raise HTTPException(422, "no_lang")
+    return desk
+
+
+@app.get("/api/cases/{case_id}/counter")
+def ready_words(desk: str, case: dict = Depends(mine)) -> dict:
+    """The usual questions in both languages. They come from the phrase book, so they work without any credit left."""
+    return {"phrases": [{**p, "say": _sayable(p["theirs"], desk)} for p in counter.phrases(case["lang"], _desk(desk), S)]}
+
+
+@app.post("/api/cases/{case_id}/counter", dependencies=[Depends(costly)])
+def at_counter(who: Literal["me", "desk"] = Form(...), desk: str = Form(...), text: str = Form(""), audio: UploadFile | None = File(None), case: dict = Depends(mine)) -> dict:
+    """One of the two has spoken. The other one reads and hears it in their own language."""
+    source, target = (case["lang"], _desk(desk))[::1 if who == "me" else -1]
+    said = sc.transcribe(_upload(audio), audio.filename or "speech.webm", S, language=source)[0] if audio else text
+    try:
+        d = counter.cross(said, source, target, S)
+    except Exception as e:
+        log.warning("counter failed: %s", type(e).__name__)
+        raise HTTPException(502, "failed")
+    if not d:
+        raise HTTPException(422, "empty")
+    return {**d, "who": who, "say": _sayable(d["shown"], target)}
+
+
+class Said(BaseModel):
+    who: Literal["me", "desk"]
+    en: str = Field(max_length=2000)
+
+
+class Talk(BaseModel):
+    talk: list[Said] = Field(max_length=80)
+
+
+@app.post("/api/cases/{case_id}/counter/done", dependencies=[Depends(costly)])
+def counter_done(body: Talk, case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """What the officer told them becomes the next steps. The conversation itself is not saved."""
+    try:
+        d = counter.told([x.model_dump() for x in body.talk], case["lang"], S)
+    except Exception as e:
+        log.warning("counter steps failed: %s", type(e).__name__)
+        raise HTTPException(502, "failed")
+    with store.change(secret, case["id"]) as c:
+        steps = c.get("steps") or []
+        at = next((i for i, x in enumerate(steps) if not x.get("done")), len(steps))
+        c["steps"] = [*steps[:at], *d["steps"], *steps[at:]]
+    if body.talk:
+        store.event(case["id"], "counter", steps=len(d["steps"]))
+    return _full(case["id"], secret, told=len(d["steps"]), accepted=d["accepted"], given=d["receipt"])
+
+
+@app.post("/api/cases/{case_id}/came", dependencies=[Depends(costly)])
+def answer_came(image: UploadFile = File(...), case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    """A photo of the office's answer: which requests did it answer? The photo is not kept."""
+    if not case["submitted"] or not case.get("letter"):
+        raise HTTPException(409, "early")
+    data = _upload(image)
+    try:
+        d = came.read(data, f"answer.{_kind(data)}", case, S)
+    except HTTPException:
+        raise
+    except Exception as e:
+        log.warning("answer failed: %s", type(e).__name__)
+        d = None
+    if not d:
+        raise HTTPException(422, "unread")
+    with store.change(secret, case["id"]) as c:
+        c["came"] = d
+    store.event(case["id"], "came")
     return _full(case["id"], secret)
 
 

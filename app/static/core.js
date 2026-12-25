@@ -18,6 +18,7 @@ const PATHS = {
   photo: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>', keys: '<path d="M4 7h16v10H4zM7 10h.01M10.300 10h.01M13.600 10h.01M17 10h.01M8 14h8"/>',
   bell: '<path d="M6 16.500V11a6 6 0 1 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>', split: '<path d="M4 12h5M15 6h5M15 18h5M9 12c4 0 2-6 6-6M9 12c4 0 2 6 6 6"/>', shield: '<path d="M12 3.500 5 6v5.500c0 4.300 2.900 7.600 7 9 4.100-1.400 7-4.700 7-9V6zM9 12l2.200 2.200L15.200 10"/>',
   globe: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5.300 5 11.700 0 17-5-5.300-5-11.700 0-17z"/>', phone: '<path d="M5 4h4l1.500 5-2.300 1.500a12 12 0 0 0 5.300 5.300L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/>',
+  two: '<path d="M4 5h9.500v7H8.500L5.500 14.500V12H4zM16 9.500h4v7h-1.500V19L15.500 16.500H11V14.500"/>', turn: '<path d="M18.500 9A7 7 0 0 0 6 8M5.500 4.500V8.500H9.500M5.500 15A7 7 0 0 0 18 16M18.500 19.500V15.500H14.500"/>',
   paper: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9.500 14.500l2 2 3.500-4"/>', pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.500v13l10.500-6.500z"/>', trash: '<path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/>', back: '<path d="m14.500 5.500-6.500 6.500 6.500 6.500"/>', pin: '<path d="M12 21c4.500-5 6.800-8.400 6.800-11.200a6.800 6.800 0 1 0-13.600 0C5.200 12.600 7.500 16 12 21z"/><circle cx="12" cy="9.800" r="2.400"/>',
   calendar: '<path d="M4.500 6h15v14h-15zM4.500 10.500h15M8.500 3.500V7M15.500 3.500V7"/>', pen: '<path d="m5 19 1-4L16.500 4.500l3 3L9 18z"/>', warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17h.01"/>',
 };
@@ -79,7 +80,7 @@ export function day(iso, how = {day: 'numeric', month: 'long'}) {
 export const clockTime = iso => day(iso, {weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
 
 // requests ----------------------------------------------------------------------------------------------------
-const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', offline: 'e_net'};
+const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net'};
 export class Fail extends Error { constructor(code) { super(code); this.code = code; } get words() { return t(SAY[this.code] ?? 'e_failed'); } }
 
 async function send(path, options) {

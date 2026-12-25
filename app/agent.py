@@ -173,13 +173,16 @@ def _clock(case: dict, s: Settings) -> dict:
 
 
 def ahead(case: dict, s: Settings) -> dict | None:
-    """The letter to send if the office does not answer, ready while the office still has time."""
-    return clock.next_letter(case, "none", s) if case["submitted"] and case.get("letter") and not case["closed"] and not case.get("next") else None
+    """The letter to send if the office does not answer, or for what its answer left out. It is ready while the office still has time."""
+    came = case.get("came")
+    if not case["submitted"] or not case.get("letter") or case["closed"] or case.get("next") or (came and all(p["answered"] for p in came["points"])):
+        return None
+    return clock.next_letter(case, "refused" if came else "none", s)
 
 
 def full(case: dict, s: Settings, store: Store) -> dict:
     n = case.get("notice")
-    return {**brief(case, s), **{k: case.get(k) for k in ("words", "reply", "steps", "documents", "sources", "checked_for", "letter", "receipt", "trace", "took_ms")},
+    return {**brief(case, s), **{k: case.get(k) for k in ("words", "reply", "steps", "documents", "sources", "checked_for", "letter", "receipt", "trace", "took_ms", "came", "sample")},
             "notice": {**{k: v for k, v in n.items() if k != "raw"}, "left": _left(n)} if n else None, "ahead": ahead(case, s), "events": store.events(case["id"])}
 
 

@@ -116,10 +116,14 @@ def _called(office: str) -> str:
     return kb.names().get(office.lower().removeprefix("the "), {}).get("en-IN") or office
 
 
-def _clean(d: dict, said: str) -> dict | None:
+def _clean(d: dict, said: str, service: dict) -> dict | None:
     request = d.get("request") or []
     request = [r for r in map(_sentence, [request] if isinstance(request, str) else request) if r][:4]
+    if service.get("judge"):   # only questions: "How much was spent." becomes a request to the office
+        request = [r if re.match("please", r, re.I) else f"Please state {r[0].lower()}{r[1:].rstrip('?. ')}." for r in request]
     subject = title(_sentence(d.get("subject"))[:140])
+    if service.get("judge"):   # its letters say "information about ..." themselves
+        subject = title(re.sub(r"^(?:(?:request|seeking|for|information|inquiry|enquiry|query|details?) )+(?:regarding|about|on|of|for) (?:the )?", "", subject, flags=re.I))
     if not request or not subject or sum(r.count("[[") for r in request) > 3:
         return None
     name, copied, words = _short(d.get("name"))[:80], _flat(d.get("name_said")).lower(), _flat(said).lower()
@@ -178,7 +182,7 @@ def _draft(said: str, service: dict, s: Settings, reply: bool = False, usual: st
         except Exception:
             continue
         try:
-            d = _clean(sc.parse_json(content), said)
+            d = _clean(sc.parse_json(content), said, service)
         except (ValueError, AttributeError, TypeError):
             d = None
         if not d:

@@ -3,6 +3,7 @@ import {S, $, $$, h, t, api, setLang, setPlace, remembered, langOf, tongues, toa
 import * as talk from '/static/talk.js';
 import * as sheet from '/static/sheet.js';
 import * as clock from '/static/clock.js';
+import * as counter from '/static/counter.js';
 import {cases, fetchCase} from '/static/work.js';
 import {desk, look, tell} from '/static/desk.js';
 
@@ -12,9 +13,9 @@ const go = {work: id => { location.hash = `#/work/${id}`; }, clock: id => { if (
 async function route() {
   const [, view, id, part] = location.hash.split('/'); let c = id && cases.get(id);
   if (id && !c) { try { c = await fetchCase(id); } catch { return go.list(); } }
-  screen?.leave?.(); const which = view === 'work' ? (id && (part === 'letter' || !(c.submitted || c.closed)) ? 'sheet' : 'work') : 'talk';
-  document.body.dataset.view = which; screen = {talk, sheet, work: clock}[which];
-  main.replaceChildren(which === 'talk' ? talk.talk(go) : which === 'sheet' ? sheet.sheet(id, go) : clock.clock(id, go));
+  screen?.leave?.(); const which = view === 'work' ? (part === 'counter' && c.letter ? 'counter' : id && (part === 'letter' || !(c.submitted || c.closed)) ? 'sheet' : 'work') : 'talk';
+  document.body.dataset.view = which; screen = {talk, sheet, counter, work: clock}[which];
+  main.replaceChildren(which === 'talk' ? talk.talk(go) : which === 'sheet' ? sheet.sheet(id, go) : which === 'counter' ? counter.counter(id, go) : clock.clock(id, go));
   $$('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === (which === 'talk' ? 'talk' : 'work'))); scrollTo(0, 0);
   document.title = which === 'talk' ? 'Arzi' : `${c?.title ?? t('nav_work')} | Arzi`; look(); if (desk) remind();
 }

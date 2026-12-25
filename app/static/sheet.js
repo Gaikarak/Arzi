@@ -25,7 +25,7 @@ addEventListener('resize', () => box?.isConnected && ribbon());
 function draw() {
   const c = C(); if (!c) return box.replaceChildren(h('div.waiting', {}, h('p', {}, t('wait'))));
   const spot = $('.sheet .bar input', box)?.value; font(c.lang); font(c.office_lang);
-  box.replaceChildren(head(c), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || c.busy?.letter) && pair(c), c.letter && bar(c), how(c))));
+  box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || c.busy?.letter) && pair(c), c.letter && bar(c), how(c)))].filter(Boolean));
   if (spot) $('.bar input', box).value = spot;
   requestAnimationFrame(ribbon);
 }
@@ -35,7 +35,7 @@ function head(c) {
   return h('div.head', {},
     h('div', {}, h('h1', tongue(c.lang), c.title), h('p', tongue(c.lang), to ?? (c.notice ? c.notice.from_mine || c.notice.from : ''))),
     l && h('div.does', {}, voice >= 0 && button('btn listen', reading ? 'stop' : 'speaker', t(reading ? 'stop' : 'listen'), () => (reading ? quiet() : aloud(voice))),
-      h('a.btn', {href: `https://wa.me/?text=${encodeURIComponent(plain(c))}`, target: '_blank', rel: 'noopener'}, icon('share'), h('span', {}, t('whatsapp'))), desk && button('btn pdf', 'save', t('d_pdf'), () => paper(c, true)), button('btn strong', 'print', t('print'), () => paper(c))));
+      h('a.btn', {href: `https://wa.me/?text=${encodeURIComponent(plain(c))}`, target: '_blank', rel: 'noopener'}, icon('share'), h('span', {}, t('whatsapp'))), desk && button('btn pdf', 'save', t('d_pdf'), () => paper(c, true)), h('a.btn', {href: `#/work/${c.id}/counter`}, icon('two'), h('span', {}, t('counter'))), button('btn strong', 'print', t('print'), () => paper(c))));
 }
 export const words = s => s.replace(BLANK, (_, b) => `________ (${b})`);
 const plain = c => c.letter.copies.map(x => [`${x.labels.to}: ${x.to}`, `${x.labels.subject}: ${x.subject}`, x.labels.greeting, ...x.lines.map(l => l.text), `${x.labels.date}:            ${x.labels.sign}:`].filter(Boolean).map(words).join('\n\n')).join('\n\n----------\n\n');
@@ -56,9 +56,9 @@ function today(c) {
 async function tick(i, done) { try { await act(id, `/steps/${i}`, {done}); } catch (e) { oops(e); } }
 async function smaller(e, i) { const b = e.currentTarget; b.disabled = true; try { if ((await act(id, `/steps/${i}/smaller`, null).catch(x => { throw x; })).same) toast(t('same')); } catch (x) { oops(x); } finally { b.disabled = false; } }
 
-export function submitted(c) {
+export function submitted(c, given = '') {
   ask(end => {
-    const iso = n => { const d = new Date(Date.now() - n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }, other = h('input', {type: 'date', max: iso(0), min: iso(364), 'aria-label': t('other_day')}), receipt = h('input', {type: 'text', maxlength: 60, autocomplete: 'off'}); let when = iso(0);
+    const iso = n => { const d = new Date(Date.now() - n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }, other = h('input', {type: 'date', max: iso(0), min: iso(364), 'aria-label': t('other_day')}), receipt = h('input', {type: 'text', maxlength: 60, autocomplete: 'off', value: given}); let when = iso(0);
     const pick = v => { when = v; $$('.pick button', form).forEach((b, k) => b.setAttribute('aria-pressed', [iso(0), iso(1)][k] === v)); }, form = h('form', {onsubmit: e => { e.preventDefault(); end({date: when, receipt: receipt.value}); }},
       h('h2', {}, t('when_submitted')), h('div.pick', {}, h('button', {type: 'button', 'aria-pressed': 'true', onclick: () => pick(iso(0))}, t('today')), h('button', {type: 'button', 'aria-pressed': 'false', onclick: () => pick(iso(1))}, t('yesterday')), h('label', {}, t('other_day'), other)), h('label.field', {}, t('receipt'), receipt), h('button.btn.strong', {type: 'submit'}, t('save')));
     other.onchange = () => other.value && pick(other.value); return form;

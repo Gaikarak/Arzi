@@ -132,3 +132,20 @@ def test_a_time_the_model_missed_is_asked_for_once_more(monkeypatch):
     now, answers = datetime(2026, 12, 25, 18, 0, tzinfo=clock.IST), ['{"day": "", "time": ""}', '{"day": "tomorrow", "time": "10:00"}']
     monkeypatch.setattr(sc, "chat", lambda *a, **k: SimpleNamespace(content=answers.pop(0)))
     assert clock.when("दो घंटे बाद", now, ON).day == 26
+
+
+@pytest.mark.parametrize("day, date_", [
+    ("monday", "2026-12-28"), ("next monday", "2026-12-28"), ("on coming Monday", "2026-12-28"), ("this friday", "2027-01-01"), ("next week", "2027-01-01"),
+    ("after 8 days", "2027-01-02"), ("8 days later", "2027-01-02"), ("in a week", "2027-01-01"), ("in two weeks", "2027-01-08"), ("within 15 days", "2027-01-09"),
+    ("5th january", "2027-01-05"), ("January 5", "2027-01-05"), ("5 jan", "2027-01-05"), ("the 5th", "2027-01-05"), ("28", "2026-12-28"), ("5 january 2027", "2027-01-05"),
+    ("the day after tomorrow", "2026-12-27")])
+def test_a_day_as_people_name_it(day, date_):
+    """Today is Friday, 25 December 2026."""
+    at = clock.reckon(day.lower(), "11:00", datetime(2026, 12, 25, 19, 0, tzinfo=clock.IST))
+    assert at.date().isoformat() == date_ and at.hour == 11
+
+
+@pytest.mark.parametrize("day", ["when the file is ready", "31 february", "someday", "the 45th"])
+def test_a_day_that_is_no_day_is_not_guessed(day):
+    with pytest.raises(ValueError):
+        clock.reckon(day, "", datetime(2026, 12, 25, 19, 0, tzinfo=clock.IST))

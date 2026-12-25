@@ -21,7 +21,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from app import agent, clock, kb, letter, sarvam_client as sc, translate
+from app import agent, clock, counter, kb, letter, sarvam_client as sc, translate
 from app.config import ROOT, Settings
 from app.lang import LANGS, SCRIPT, foreign
 from app.letter import title
@@ -59,7 +59,7 @@ def _patient(kind: str, fn):
 
 
 def needed() -> list[str]:
-    own = [*agent.FIXED, *letter.FIXED, *clock.FIXED, clock.APPEAL_CLOCK["why"], *(x for s in kb.services().values() for x in kb.sentences(s)), *(o["name"]["en-IN"] for o in kb.offices().values()), *(n["en-IN"] for n in kb.names().values())]
+    own = [*agent.FIXED, *letter.FIXED, *clock.FIXED, *counter.PHRASES, clock.APPEAL_CLOCK["why"], *(x for s in kb.services().values() for x in kb.sentences(s)), *(o["name"]["en-IN"] for o in kb.offices().values()), *(n["en-IN"] for n in kb.names().values())]
     return list(dict.fromkeys(own))
 
 

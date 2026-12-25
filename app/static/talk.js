@@ -1,7 +1,7 @@
 // The opening screen: say it in your language, over a sunrise flight across India.
-import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, toast, oops, font} from '/static/core.js';
+import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, toast, oops, font, ask, api} from '/static/core.js';
 import {Ear, hush, play} from '/static/voice.js';
-import {request, readNotice} from '/static/work.js';
+import {request, readNotice, put} from '/static/work.js';
 import {India, PLACES} from '/static/india.js';
 import {desk} from '/static/desk.js';
 
@@ -16,7 +16,7 @@ export function talk(open) {
       h('div.askbar', {}, h('button.mic', {type: 'button', onclick: press}, h('i', {}, icon('mic')), h('span.bars', {'aria-hidden': 'true'}, ...Array.from({length: BARS}, () => h('s'))), h('b', {role: 'status'}, t('press')))),
       h('form.typed', {hidden: true, onsubmit: e => { e.preventDefault(); const text = $('textarea', box).value.trim(); if (text) send({text}); }},
         h('textarea', {rows: 2, maxlength: 3000, placeholder: t('placeholder'), 'aria-label': t('placeholder'), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }}), h('button.go', {type: 'submit'}, t('send'))),
-      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), button('quiet', 'paper', t('sample'), sample)),
+      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), button('quiet', 'paper', t('ex_open'), examples)),
       h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
     h('div.stagebox', {}, h('article.glass'), h('article.said')),
     h('div.langs', {role: 'group', 'aria-label': t('pick_lang')}, ...FIRST.map(c => h('button', {type: 'button', 'data-c': c, ...tongue(c), onclick: () => choose(c), title: langOf(c).en}, langOf(c).native)),
@@ -102,5 +102,12 @@ export async function notice(file) {
   const idle = () => { busy = false; if (box?.isConnected) { state('idle', t('press')); show(false); } };
   await readNotice(file, {nothing: idle, case: id => { busy = false; box.open.work(id); }}); busy = false;
 }
-async function sample() { notice(await (await fetch('/static/sample-notice.jpg')).blob()); }
+
+// examples that open at once: whole results that Arzi made before, so they need no credit ---------------------------
+async function open1(name) { if (busy) return; busy = true; try { const c = put(await api(`/api/examples/${name}?lang=${S.lang}`, null, 'POST')); box.open.clock(c.id); } catch (e) { oops(e); } finally { busy = false; } }
+function examples() {
+  const own = {answer: ['rp_title', 'sample-reply.jpg'], notice: ['n_title', 'sample-notice.jpg']};
+  ask(end => h('div.shows', {}, h('h2', {}, t('ex_open')), h('div', {}, ...Object.entries(own).map(([k, [title, pic]]) => h('button.pic', {type: 'button', onclick: () => end(k)}, h('img', {src: `/static/${pic}`, alt: ''}), h('b', {}, t(title)))),
+    ...shows.map(x => h('button', {type: 'button', onclick: () => end(x.key)}, h('b', {}, t(x.key)), h('small', {}, `${langOf(x.said.lang).native}, ${langOf(x.office_lang).native}`)))))).then(k => k && open1(k));
+}
 

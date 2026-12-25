@@ -435,8 +435,8 @@
    },
    "open": "Please give me the following information under section 6(1) of the Right to Information Act, 2005:",
    "end": "If another office holds this information, please send this application to it under section 6(3) of the Act and tell me.",
-   "write": "This is an application under the Right to Information Act, 2005. Write the request as 1 to 4 separate questions, each beginning with 'Please give' or 'Please state'. Each asks for a record, a date, an amount, or the name and post of the officer, about exactly what the person wants to know.",
-   "judge": "Is this question about something other than what the person wants to know?"
+   "write": "This is an application under the Right to Information Act, 2005. For it, the request is only questions, without any facts before them. Give each thing the person wants to know a sentence of its own, 1 to 4 in all, each beginning with 'Please state' or 'Please give'. Never join two questions: 'how much was spent and who did the work' becomes 'Please state how much was spent on it.' and 'Please state the name of the person who did the work.' Name the matter in each one. Each asks for a record, a date, an amount, or the name and post of the officer, about exactly what the person wants to know.",
+   "judge": "Is the answer to this question something that the person never asked for?"
   },
   {
    "id": "office_complaint",

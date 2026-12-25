@@ -246,3 +246,13 @@ def test_the_likeliest_office_is_suggested(monkeypatch, sarvam):
 def test_an_address_without_a_place_name_stays_a_blank(sarvam, place):
     sarvam["drafts"] = [{**DRAFT, "address": place}]
     assert "[[full address]]" in write(lang="en-IN", office="en-IN")["lines_en"][0][1]
+
+
+def test_an_information_request_puts_each_question_in_a_sentence_of_its_own(sarvam):
+    """An office can answer one and leave out another, so each has to stand alone; a bare question becomes a request."""
+    assert "Never join two questions" in kb.get("rti")["write"]
+    d = letter._clean({"subject": "Repair of the road", "request": ["How much was spent on the road.", "Which contractor did the work?", "Please state the date."]}, "x", kb.get("rti"))
+    assert d["request"] == ["Please state how much was spent on the road.", "Please state which contractor did the work.", "Please state the date."]
+    for was in ("Information regarding Station Road repairs", "Inquiry about the Station Road repairs", "Request for information about Station Road repairs"):
+        assert letter._clean({"subject": was, "request": ["Please state the cost."]}, "x", kb.get("rti"))["subject"] == "Station Road repairs"
+    assert letter._clean({"subject": "Street light", "request": ["The light is broken."]}, "x", kb.get("application"))["request"] == ["The light is broken."]
