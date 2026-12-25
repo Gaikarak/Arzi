@@ -10,9 +10,9 @@
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 
-[![Watch the Arzi demo video](docs/video.jpg)](docs/arzi-demo.mp4)
+https://github.com/user-attachments/assets/fcf0f3ac-f224-4fc9-bbdf-2f2b3bafe1bb
 
-**[Watch the demo](docs/arzi-demo.mp4)** (4 minutes, with captions). The first part is one real take of the running app, with live Sarvam calls. The second part shows the helper's screens with the app's ready-made examples, and says so.
+**The demo video** (4 minutes, with sound and captions). The first part is one real take of the running app, with live Sarvam calls. The second part shows the helper's screens with the app's ready-made examples, and says so.
 
 [The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [Limits](#limits)
 
@@ -225,7 +225,7 @@ tools/, scripts/     fill kb/ and write the Sahayak Line's instructions
 samvaad/             those instructions
 demo/                makes the demo video: python demo/run_demo.py
 art/                 the four landscapes, modelled in code for Blender
-docs/                the video and pictures on this page
+docs/                the pictures on this page
 ```
 
 The page talks to the server at `/api/ask` (say or type a request), `/api/notice` (a photo), `/api/live` (the live microphone), `/api/cases/…` (one piece of paperwork: its letter, steps, counter, reply and reminder) and `/health`.
