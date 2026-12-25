@@ -6,6 +6,8 @@
 
 **Say it in your language. Submit it in the office's.**
 
+**[Open Arzi](https://arzi.up.railway.app)** in a browser, or [download the laptop app](https://github.com/Gaikarak/Arzi/releases/latest).
+
 *Arzi* means "application". You say what you need from a government office in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
@@ -89,7 +91,7 @@ pytest -q                       # offline tests, including every page in a brows
 python -m eval.run_eval         # and eval.letters, eval.offices, eval.translation (these use the key)
 ```
 
-The laptop app: `cd desktop && npm install && npm start`.
+The laptop app: `cd desktop && npm install && npm start`. The [downloads](https://github.com/Gaikarak/Arzi/releases/latest) are not signed, so Windows and Mac warn before the first start. The Mac and Linux builds have not been tried on a real machine yet.
 
 ## Put it online
 
