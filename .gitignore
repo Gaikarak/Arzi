@@ -5,3 +5,12 @@ __pycache__/
 out/
 .pytest_cache/
 NOTES_FOR_AKSHAT.md
+
+# demo video outputs
+demo/raw/
+demo/replies/
+demo/audio/
+demo/work/
+demo/*.mp4
+demo/lines.md
+demo/notice.jpg

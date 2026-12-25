@@ -1,0 +1,17 @@
+{
+  "title": "Arzi (अर्जी): government paperwork by voice, in Marathi and Hindi. Built on Sarvam AI.",
+  "end": "Saaras · Sarvam 105B · Bulbul · Document AI\ngithub.com/Gaikarak/Arzi",
+  "scenes": [
+    {"id": "01", "kind": "speech", "lang": "mr-IN",
+     "text": "मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे, आम्ही पुण्याला शिफ्ट झालो.",
+     "caption": "Voter ID address change, asked in Marathi", "show_draft": true},
+    {"id": "02", "kind": "speech", "lang": "hi-IN",
+     "text": "पैन कार्ड में जन्मतिथि गलत है, सुधार कैसे करूं?",
+     "caption": "PAN correction, asked in Hindi", "show_draft": false},
+    {"id": "03", "kind": "speech", "lang": "mr-IN",
+     "text": "माझा आधार नंबर 1234 5678 9012 आहे, आजीसाठी आयुष्मान कार्ड हवे आहे.",
+     "caption": "Arzi removes the Aadhaar number and never asks for it", "show_draft": false},
+    {"id": "04", "kind": "photo", "lang": "mr-IN", "image": "notice.jpg",
+     "caption": "A photo of a notice, read by Sarvam Vision (Document AI)", "show_draft": false}
+  ]
+}

@@ -1,3 +1,22 @@
+# Arzi demo video: scripts are ready
+
+The scripts are already in `demo/`. In your `arzi` folder:
+
+```
+git pull
+pip install -r requirements.txt playwright
+python -m playwright install chromium
+python demo/run_demo.py
+```
+
+Install ffmpeg first if you don't have it (`winget install Gyan.FFmpeg`, then a new terminal). Details and the optional own-voice and photo steps are in `demo/README.md`.
+
+If anything fails, paste this to Claude Code: "Run `python demo/run_demo.py` in this repo, fix whatever stops it without faking any Sarvam output, and commit the fix."
+
+---
+
+The original build prompt is kept below for reference.
+
 # Make the Arzi demo video with Claude Code (about 90 seconds)
 
 This builds the demo video automatically on your laptop: a script opens Arzi in Chrome, "speaks" each request into the mic from a WAV file, records the screen, saves Arzi's spoken replies, and joins everything into an MP4 with captions.
