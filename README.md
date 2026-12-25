@@ -1,5 +1,7 @@
 # Kaam Zala (काम झाला)
 
+![tests](https://github.com/Gaikarak/kaam-zala/actions/workflows/tests.yml/badge.svg)
+
 A voice-first helper for government paperwork, in Marathi, Hindi and English. Say what you need ("मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे"), and Kaam Zala tells you the official steps out loud, lists the documents, makes a draft application to check, and gives you a calendar reminder for the next step. Snap a photo of a notice and it explains what the notice asks you to do.
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating** (an agent that gets everyday tasks done for you).
