@@ -1,7 +1,8 @@
 """The short film "How to use Arzi" on the first page: real screens from the demo recording, with a line of text for each part.
 
     python -m tools.howto --cut    # cut the film from demo/work/take.mp4. Free: Sarvam is not called
-    python -m tools.howto --dub    # Bulbul speaks the lines in English and Sarvam Dubbing makes the other languages (about 100 rupees)
+    python -m tools.howto --dub hi-IN    # Bulbul speaks the lines in English and Sarvam Dubbing makes the languages named (about 26 rupees each)
+    python -m tools.howto --get JOB        # fetch the voices of a job that was already paid for
 
 The lines are hw1 to hw5 in kb/ui.json, so the film can be followed in every language even without sound.
 """
@@ -47,12 +48,14 @@ def cut() -> None:
     facts([])
 
 
-def dub() -> None:
-    import httpx
+def dub(langs: list[str]) -> None:
+    from pydantic import ValidationError
 
     from app import sarvam_client as sc
     from app.config import Settings
     s, ui = Settings(), json.loads((ROOT / "kb" / "ui.json").read_text(encoding="utf-8"))
+    if not langs or set(langs) - set(DUBBED):
+        sys.exit(f"name the languages to pay for, from: {' '.join(DUBBED)}")
     if s.offline:
         sys.exit("SARVAM_API_KEY is not set")
     at, sound = starts(), io.BytesIO()
@@ -72,25 +75,41 @@ def dub() -> None:
         ffmpeg("-i", str(FILM), "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-shortest", str(film))
         ffmpeg("-i", str(wav), "-c:a", "aac", "-b:a", "64k", str(STATIC / "howto-en-IN.m4a"))
         c = sc.client(s).dubbing
-        job = c.create(source_language_code="en-IN", target_language_codes=DUBBED, export_options=["audio"], editor_flow=False, job_name="arzi-howto").data
+        job = c.create(source_language_code="en-IN", target_language_codes=langs, export_options=["audio"], register="formal", editor_flow=False, job_name="arzi-howto").data
+        print(f"job {job.job_id}; if this stops: python -m tools.howto --get {job.job_id}", flush=True)
         c.upload(job.upload_url, str(film))
-        c.start(job.job_id)
-        end = time.time() + 1800
-        while (now := c.get_live_status(job.job_id).data).progress < 100:
-            if now.error_message or time.time() > end:
-                sys.exit(f"dubbing stopped: {now.error_message or 'too slow'} (job {job.job_id})")
-            time.sleep(10)
-        voices = ["en-IN"]
-        for x in c.get_export_status(job.job_id, limit=50).data.exports:
-            if not x.download_url or "audio" not in str(x.export_type).lower():
-                continue
+        try:
+            c.start(job.job_id)
+        except ValidationError:   # the job has started: sarvamai 0.1.52 expects a job_id that the answer does not have
+            pass
+    get(job.job_id)
+
+
+def get(job: str) -> None:
+    """Wait for a job and keep its voices. Asking again costs nothing."""
+    import httpx
+
+    from app import sarvam_client as sc
+    from app.config import Settings
+    c, end = sc.client(Settings()).dubbing, time.time() + 1800
+    while (now := c.get_live_status(job).data).progress < 100:
+        if now.error_message or time.time() > end:
+            sys.exit(f"dubbing stopped: {now.error_message or 'too slow'} (job {job})")
+        time.sleep(10)
+    while not (made := [x for x in c.get_export_status(job, limit=50).data.exports if x.download_url and "audio" in str(x.export_type).lower()]):
+        if time.time() > end:   # the files can come a little after the job says that it is done
+            sys.exit(f"no voice to download (job {job})")
+        time.sleep(5)
+    with tempfile.TemporaryDirectory() as tmp:
+        for x in made:
             lang, raw = x.target_language.replace("or-IN", "od-IN"), Path(tmp, x.target_language)
             raw.write_bytes(httpx.get(x.download_url, timeout=120).raise_for_status().content)
             ffmpeg("-i", str(raw), "-vn", "-c:a", "aac", "-b:a", "64k", str(STATIC / f"howto-{lang}.m4a"))
-            voices.append(lang)
-    facts(sorted(voices))
+    voices = sorted(p.stem[6:] for p in STATIC.glob("howto-*.m4a"))
+    facts(voices)
     print("voices:", *voices)
 
 
 if __name__ == "__main__":
-    {"--cut": cut, "--dub": dub}.get("".join(sys.argv[1:]), lambda: print(__doc__))()
+    what, langs = (sys.argv[1:] or [""])[0], sys.argv[2:]
+    dub(langs) if what == "--dub" else get(*langs) if what == "--get" else cut() if what == "--cut" else print(__doc__)

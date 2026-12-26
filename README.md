@@ -80,10 +80,10 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
 | Token Factory (Gemma 4) | Looks at a photo and says what kind of paper it is, the boxes of a form, and the number on a receipt | [`paper.py`](app/paper.py) |
 | Managed Agents | Searches government websites for work Arzi has no steps for, and for the office's own format | [`finder.py`](app/finder.py), [`tools/agent.py`](tools/agent.py) |
-| Dubbing | Voices for the short film "How to use Arzi". Its text is there in 13 languages; the voices are not made yet | [`tools/howto.py`](tools/howto.py) |
+| Dubbing (the API behind Content Studio) | The Hindi voice of the short film "How to use Arzi", dubbed from Bulbul's English. The film's text is there in 13 languages | [`tools/howto.py`](tools/howto.py) |
 | Samvaad | The Sahayak Line on `/line`: a live voice call with an agent that knows Arzi's facts. The caller's words become the letter | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
 
-Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The film's Dubbing voices have not been made yet. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
+Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The film speaks English and Hindi; in the other languages it has text only. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
 Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
 

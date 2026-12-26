@@ -161,3 +161,10 @@ def test_a_call_ends_in_a_letter_that_is_on_the_page(site, online, page, width, 
     page.locator(".after .btn").click()
     page.wait_for_url("**/#/work/*")
     page.wait_for_selector(".sheet .page .line .ink")
+
+
+def test_every_voice_the_film_names_is_there():
+    import json
+    static = main.STATIC
+    voices = json.loads((static / "howto.json").read_text(encoding="utf-8"))["voices"]
+    assert {"en-IN", "hi-IN"} <= set(voices) and all((static / f"howto-{v}.m4a").stat().st_size > 50_000 for v in voices)
