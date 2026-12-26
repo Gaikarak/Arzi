@@ -89,7 +89,7 @@ const writes = lang => Intl.DateTimeFormat.supportedLocalesOf([lang]).length && 
 export const clockTime = (iso, lang) => day(iso, {weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}, lang);
 
 // requests ----------------------------------------------------------------------------------------------------
-const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net', link_gone: 'tk_gone'};
+const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net', link_gone: 'tk_gone', video_long: 'v_long', video_bad: 'v_bad', video_limit: 'v_limit'};
 export class Fail extends Error { constructor(code) { super(code); this.code = code; } get words() { return t(SAY[this.code] ?? 'e_failed'); } }
 
 async function send(path, options) {

@@ -322,6 +322,50 @@ def _find(obj: Any, key: str) -> dict:
     return {}
 
 
+DUB_LANGS = ("hi-IN", "bn-IN", "mr-IN", "te-IN", "ta-IN", "gu-IN", "kn-IN", "od-IN", "ml-IN", "pa-IN", "as-IN", "en-IN")   # what Sarvam Dubbing speaks
+DUB = "sarvam-dubbing"
+
+
+def _dub_code(lang: str) -> str:
+    return "or-IN" if lang == "od-IN" else lang   # Dubbing has its own code for Odia
+
+
+def dub(film: Any, name: str, kind: str, lang: str, seconds: float, s: Settings) -> str:
+    """Sarvam Dubbing, the API behind Content Studio: the same video, speaking `lang`. Returns the job, which takes some minutes.
+
+    Priced at nothing, because store.dub() keeps it inside the account's free minutes."""
+    from pydantic import ValidationError
+
+    c = client(s).dubbing
+
+    def run() -> str:
+        film.seek(0)
+        job = c.create(source_language_code="auto", target_language_codes=[_dub_code(lang)], export_options=["video"], register="formal",
+                       editor_flow=False, job_name="arzi-video", request_options=_limits(30, 0)).data
+        c.upload(job.upload_url, film, content_type=kind, timeout=120)
+        try:
+            c.start(job.job_id, request_options=_limits(30, 0))
+        except ValidationError:   # it has started: sarvamai 0.1.52 expects a job_id that the answer does not have
+            pass
+        return job.job_id
+    return _call("dub", DUB, run, lambda _: (seconds, 0.0))
+
+
+def dubbed(job: str, s: Settings) -> tuple[str, int, str]:
+    """How a dubbing job is doing: working, ready or failed, how far it is, and where the finished video is."""
+    c = client(s).dubbing
+    now = c.get_live_status(job, request_options=_limits(15)).data
+    if now.status in ("failed", "partial_failure", "deleted") or now.error_message:
+        return "failed", now.progress, ""
+    if now.progress >= 100 or now.status == "completed":   # the file can come a little after the job says that it is done
+        made = [x for x in c.get_export_status(job, limit=10, request_options=_limits(15)).data.exports if x.export_type == "video"]
+        if done := next((x.download_url for x in made if x.status == "completed" and x.download_url), ""):
+            return "ready", 100, done
+        if made and all(x.status == "failed" for x in made):
+            return "failed", 100, ""
+    return "working", min(now.progress, 99), ""
+
+
 def parse_json(content: str) -> dict:
     start, end = content.find("{"), content.rfind("}")
     return json.loads(content[start : end + 1])

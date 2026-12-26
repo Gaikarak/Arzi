@@ -6,14 +6,15 @@ import * as clock from '/static/clock.js';
 import * as counter from '/static/counter.js';
 import {take as taking} from '/static/people.js';
 import {table} from '/static/scan.js';
+import {video, leave as unwatch} from '/static/video.js';
 import {cases, fetchCase} from '/static/work.js';
 import {desk, look, tell} from '/static/desk.js';
 
-const main = $('#main'); let screen = null;
+const main = $('#main'); let screen = null, dropped = null;                    // dropped: a video put on the page, for its own screen
 const go = {work: id => { location.hash = `#/work/${id}`; }, clock: id => { if (location.hash === `#/work/${id}`) route(); else location.hash = `#/work/${id}`; }, list: () => { location.hash = '#/work'; }, languages};
 
 async function route() {
-  const [, view, id, part] = location.hash.split('/'), alone = {take: () => taking(id), scan: table}[view]; if (alone) { screen?.leave?.(); screen = null; document.body.dataset.view = view; main.replaceChildren(alone()); $$('[data-nav]').forEach(a => a.removeAttribute('aria-current')); scrollTo(0, 0); return; }
+  unwatch(); const [, view, id, part] = location.hash.split('/'), alone = {take: () => taking(id), scan: table, video: () => { const f = dropped; dropped = null; return video(f); }}[view]; if (alone) { screen?.leave?.(); screen = null; document.body.dataset.view = view; main.replaceChildren(alone()); $$('[data-nav]').forEach(a => a.removeAttribute('aria-current')); scrollTo(0, 0); return; }
   let c = id && cases.get(id);
   if (id && !c) { try { c = await fetchCase(id); } catch { return go.list(); } }
   screen?.leave?.(); const which = view === 'work' ? (part === 'counter' && c.letter ? 'counter' : id && (part === 'letter' || !(c.submitted || c.closed)) ? 'sheet' : 'work') : 'talk';
@@ -55,5 +56,8 @@ async function start() {
   desk?.on(x => { if (x.do === 'talk') { location.hash = '#/'; setTimeout(talk.listen, 60); } else if (x.do === 'open') location.hash = `#/work${x.id ? `/${x.id}` : ''}`; else if (x.do === 'notice') take(new File([x.bytes], 'notice', {type: x.type})); else toast(t('e_big'), true); });
   await route(); setInterval(remind, 60000); setTimeout(remind, 4000);
 }
-async function take(file) { if (document.body.dataset.view !== 'talk') { location.hash = '#/'; await new Promise(r => setTimeout(r, 60)); } talk.notice(file); }
+async function take(file) {
+  if (/^video\//.test(file.type)) { dropped = file; if (location.hash === '#/video') route(); else location.hash = '#/video'; return; }
+  if (document.body.dataset.view !== 'talk') { location.hash = '#/'; await new Promise(r => setTimeout(r, 60)); } talk.notice(file);
+}
 start();

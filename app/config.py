@@ -34,6 +34,8 @@ class Settings:
     agent_id: str = os.getenv("ARZI_AGENT_ID", "")                          # the agent that searches government websites; tools/agent.py makes it
     finds_per_day: int = int(os.getenv("ARZI_FINDS_PER_DAY", "40"))
     calls_per_day: int = int(os.getenv("ARZI_CALLS_PER_DAY", "8"))
+    dubs_per_day: int = int(os.getenv("ARZI_DUBS_PER_DAY", "4"))             # videos given a new voice each day, for everyone together
+    dub_minutes: float = float(os.getenv("ARZI_DUB_MINUTES", "15"))         # and in 90 days: keep this under the account's free dubbing minutes
     default_lang: str = os.getenv("DEFAULT_LANG", "mr-IN")
     samvaad_key: str = os.getenv("SAMVAAD_API_KEY", "") or os.getenv("SARVAM_API_KEY", "")
     samvaad_org: str = os.getenv("SAMVAAD_ORG_ID", "")

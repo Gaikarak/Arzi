@@ -62,6 +62,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 - **Scan and submit.** Arzi straightens and whitens each photo, refuses a blurred one, and makes one PDF. The scans stay on the device; the server never gets them.
 
 **For everyone**
+- **Hear a video in your language.** Offices explain schemes in videos, often in a language the person does not speak. Add one of up to a minute, choose from 12 languages, and it comes back with a new voice, to watch, save or send. Arzi reads its length first, so nothing too long or without sound is sent, and it does not keep the video.
 - **One person helping many.** Arzi sorts the list by who needs something today: a visit, a late office, an unanswered request. Give the papers to their own phone with a code that works once, or print a slip in their language that says when to come back.
 - **Bigger and simpler.** One press makes the words and buttons large, for older people.
 - **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.
@@ -80,10 +81,10 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
 | Token Factory (Gemma 4) | Looks at a photo and says what kind of paper it is, the boxes of a form, and the number on a receipt | [`paper.py`](app/paper.py) |
 | Managed Agents | Searches government websites for work Arzi has no steps for, and for the office's own format | [`finder.py`](app/finder.py), [`tools/agent.py`](tools/agent.py) |
-| Dubbing (the API behind Content Studio) | The voices of the short film "How to use Arzi" in 11 Indian languages, dubbed from Bulbul's English. The film's text is there in 13 languages | [`tools/howto.py`](tools/howto.py) |
+| Content Studio (Sarvam Dubbing) | **Hear a video in your language**: a person adds a short video from an office and gets it back speaking one of 12 languages. It also made the voices of the film "How to use Arzi" in 11 Indian languages, from Bulbul's English | [`video.py`](app/video.py), [`sarvam_client.py`](app/sarvam_client.py), [`tools/howto.py`](tools/howto.py) |
 | Samvaad | The Sahayak Line on `/line`: a live voice call with an agent that knows Arzi's facts. The caller's words become the letter | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
 
-Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The film speaks English and 11 Indian languages; their words and timing were checked by machine, not yet by native speakers. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
+Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The video screen was tried once with a real 13-second English video: it came back in Hindi in about a minute and a half, with the meaning right. The film speaks English and 11 Indian languages; their words and timing were checked by machine, not yet by native speakers. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
 Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
 
@@ -171,6 +172,8 @@ All are in `.env`, and only the key is needed.
 | `ARZI_AGENT_ID` | The agent that searches government websites. `python -m tools.agent` makes it and prints this line | no search |
 | `ARZI_FINDS_PER_DAY` | How often the agent may search each day | 40 |
 | `ARZI_CALLS_PER_DAY` | How many Sahayak Line calls may start each day (a call costs ₹3.50 a minute) | 8 |
+| `ARZI_DUBS_PER_DAY` | How many videos may get a new voice each day, for everyone together. 0 hides the screen | 4 |
+| `ARZI_DUB_MINUTES` | Minutes of video in any 90 days. Keep it under the free minutes of your Sarvam account: longer use is paid and is not part of the daily limit below | 15 |
 | `ARZI_DAILY_RUPEES` | Sarvam spending stops here each day | 250 |
 | `ARZI_PER_MINUTE` | Costly requests allowed from one address each minute | 40 |
 | `ARZI_KEEP_DAYS` | Paperwork is deleted after this many days without use | 90 |
@@ -223,6 +226,7 @@ app/                 the server
   counter.py         the person and the officer, one phone
   helper.py          many people's papers: who needs something today
   live.py            words that appear while you speak
+  video.py           a short video, back in the person's language
   guardrails.py      ID numbers and hidden instructions
   sarvam_client.py   the calls to Sarvam, and what they cost
   store.py           saved paperwork, in one SQLite file
@@ -232,6 +236,7 @@ app/static/          the page
   talk.js            the first screen          sheet.js    the two copies
   clock.js           my paperwork              counter.js  at the counter
   scan.js            scanning, on the device   people.js   whose papers, and handing them over
+  video.js           hear a video in your language
 kb/                  official facts with their sources, offices, fixed sentences in every language
 desktop/             the laptop app (Electron)
 eval/                the measurements above

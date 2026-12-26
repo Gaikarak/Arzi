@@ -1,4 +1,5 @@
 """The newer tools in a real browser: details said in one go, any paper from a photo, a receipt, and steps the agent found."""
+import os
 import re
 import time
 from dataclasses import replace
@@ -9,10 +10,17 @@ from app import clock, finder, main
 from tests.test_finder import GOT, SITE
 from tests.test_pages import browser, site  # noqa: F401
 from tests.test_notice import photo  # noqa: F401
+from tests.test_video import dubbing  # noqa: F401
 
 expect = pytest.importorskip("playwright.sync_api").expect
 PIC = {"name": "p.jpg", "mimeType": "image/jpeg", "buffer": b"\xff\xd8x"}
 WIDTHS = pytest.mark.parametrize("width", [1366, 375])
+
+
+def shot(page, name):
+    """Pictures of the screens for a person to look at, when ARZI_SHOTS names a folder."""
+    if folder := os.getenv("ARZI_SHOTS"):
+        page.screenshot(path=f"{folder}/{name}.png", full_page=True)
 
 
 @pytest.fixture
@@ -168,3 +176,57 @@ def test_every_voice_the_film_names_is_there():
     static = main.STATIC
     voices = json.loads((static / "howto.json").read_text(encoding="utf-8"))["voices"]
     assert len(voices) == 12 and all((static / f"howto-{v}.m4a").stat().st_size > 50_000 for v in voices)
+
+
+@WIDTHS
+def test_a_video_comes_back_speaking_the_persons_language(site, dubbing, page, width, monkeypatch):
+    import httpx
+    from types import SimpleNamespace as N
+    from app import video
+    from tests.test_video import film
+    monkeypatch.setattr(video, "transport", httpx.MockTransport(lambda r: httpx.Response(200, content=b"new voice")))
+    page.reload()
+    page.locator(".other a[href='#/video']").click()
+    page.locator(".film2 .strong").wait_for()
+    shot(page, f"video-1-{width}")
+    page.locator(".film2 input[type=file]").set_input_files({"name": "long.mp4", "mimeType": "video/mp4", "buffer": film(75)})
+    page.locator(".film2 select").select_option("ta-IN")
+    expect(page.locator(".film2 .strong")).to_contain_text("தமிழ்")
+    page.locator(".film2 .strong").click()
+    expect(page.locator("#toast.bad.on")).to_contain_text("1 minute")
+    assert not dubbing.made
+    page.locator(".film2 .row .btn", has_text="Back").click()
+    page.locator(".film2 input[type=file]").set_input_files({"name": "office.mp4", "mimeType": "video/mp4", "buffer": film(20)})
+    page.locator(".film2 select").select_option("ta-IN")
+    shot(page, f"video-2-{width}")
+    page.locator(".film2 .strong").click()
+    page.locator(".film2 progress").wait_for()
+    shot(page, f"video-3-{width}")
+    page.goto(site + "/#/work")                                                # leaving does not lose it
+    dubbing.now = N(status="completed", progress=100, error_message=None)
+    dubbing.exports = [N(export_type="video", status="completed", download_url="https://store/out")]
+    page.goto(site + "/#/video")
+    expect(page.locator(".film2 video")).to_have_attribute("src", re.compile("^blob:"))
+    expect(page.locator(".film2 a[download]")).to_have_attribute("download", "Arzi Tamil.mp4")
+    shot(page, f"video-4-{width}")
+    assert dubbing.made[0]["target_language_codes"] == ["ta-IN"] and len(dubbing.made) == 1
+
+
+@pytest.mark.parametrize("width", [1366])
+def test_a_video_dropped_on_the_page_opens_its_screen(site, dubbing, page, width):
+    page.reload()
+    page.wait_for_selector(".hero .mic")
+    page.evaluate("""() => { const d = new DataTransfer(); d.items.add(new File(['x'], 'v.mp4', {type: 'video/mp4'})); dispatchEvent(new DragEvent('drop', {dataTransfer: d, cancelable: true})); }""")
+    expect(page.locator(".film2 .field select")).to_be_visible()
+
+
+@pytest.mark.parametrize("width", [1366])
+def test_without_a_key_no_video_is_offered(page, width):
+    assert page.locator(".other a[href='#/video']").count() == 0
+
+
+def test_the_video_screens_words_are_there_in_every_language_written_by_hand():
+    import json
+    ui = json.loads((main.ROOT / "kb" / "ui.json").read_text(encoding="utf-8"))
+    mine = {k: v for k, v in ui.items() if k.startswith("v_")}
+    assert len(mine) == 14 and all(len(v) == 13 and all(v.values()) and all(("{lang}" in x) == (k == "v_go") for x in v.values()) for k, v in mine.items())

@@ -272,5 +272,19 @@
 "hw2": "Arzi writes the application in the office's language and in yours.",
 "hw3": "Say your name and address. Both copies fill in.",
 "hw4": "Photograph a paper from an office. Arzi explains it. This one is a sample.",
-"hw5": "After you submit it, Arzi counts the days the office has to answer."
+"hw5": "After you submit it, Arzi counts the days the office has to answer.",
+"v_title": "Hear a video in your language",
+"v_about": "Choose a short video from an office or about a scheme. Arzi gives it back speaking your language.",
+"v_lang": "Which language should it speak?",
+"v_pick": "Choose a video",
+"v_rule": "Up to 1 minute, with clear speech",
+"v_go": "Make it speak {lang}",
+"v_work": "Making the new voice",
+"v_leave": "This takes a few minutes. You can leave this page and come back today.",
+"v_ready": "Your video is ready",
+"v_note": "A machine made this voice. Check dates and amounts with the office.",
+"v_long": "This video is too long. Cut it to 1 minute on your phone, then choose it again.",
+"v_bad": "This video could not be used. Choose an MP4 video in which someone speaks clearly.",
+"v_limit": "The free videos are used up for now. Please try again tomorrow.",
+"v_safe": "The video goes to Sarvam AI to get its new voice. Arzi does not keep a copy."
 }

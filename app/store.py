@@ -29,10 +29,12 @@ CREATE TABLE IF NOT EXISTS usage(
   day TEXT NOT NULL, at REAL NOT NULL, what TEXT NOT NULL, model TEXT NOT NULL, units REAL NOT NULL, rupees REAL NOT NULL, ms INTEGER NOT NULL, ok INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS usage_by_day ON usage(day);
 CREATE TABLE IF NOT EXISTS hands(token TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE, until REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS dubs(id TEXT PRIMARY KEY, sid TEXT NOT NULL, job TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL, seconds REAL NOT NULL, day TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS phrases(src TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY(src, lang));
 PRAGMA user_version = 1;
 """
 HAND_HOURS = 24
+DUB_HOURS = 24   # Sarvam keeps a finished video ready to download for about a day
 COLUMNS = ("id", "service", "lang", "office_lang", "state", "submitted", "closed", "created", "touched")
 
 
@@ -144,13 +146,40 @@ class Store:
         return self._run("DELETE FROM cases WHERE id=? AND sid=?", case_id, _hash(secret)).rowcount > 0
 
     def forget(self, secret: str) -> int:
-        """Delete everything this browser saved."""
+        """Delete everything this browser saved. A video's length stays, without its owner, so that the limits still hold."""
+        self._run("UPDATE dubs SET sid='', job='' WHERE sid=?", _hash(secret))
         return self._run("DELETE FROM cases WHERE sid=?", _hash(secret)).rowcount
 
     def purge(self, days: int) -> int:
         self._run("DELETE FROM hands WHERE until < ?", time.time())
         self._run("DELETE FROM usage WHERE at < ?", time.time() - days * 86400)
+        self._run("UPDATE dubs SET sid='', job='' WHERE at < ?", time.time() - DUB_HOURS * 3600)
+        self._run("DELETE FROM dubs WHERE at < ?", time.time() - 90 * 86400)
         return self._run("DELETE FROM cases WHERE touched < ?", time.time() - days * 86400).rowcount
+
+    # videos given a new voice: which job belongs to whom, and how much was used. The video itself is never here ------
+    def dub(self, secret: str, lang: str, seconds: float, day: str, per_day: int, minutes: float) -> str | None:
+        """Take one of the day's places before anything is paid for, or None when they are used up."""
+        with self._lock:
+            used = self._all("SELECT COALESCE(SUM(day=?), 0) AS n, COALESCE(SUM(seconds), 0) AS s FROM dubs", day)[0]
+            if used["n"] >= per_day or used["s"] + seconds > minutes * 60:
+                return None
+            token = secrets.token_urlsafe(12)
+            self._run("INSERT INTO dubs VALUES(?,?,'',?,?,?,?)", token, _hash(secret), lang, seconds, day, time.time())
+            return token
+
+    def dub_job(self, token: str, job: str | None) -> None:
+        """The job has started; without one nothing was paid, and the place is free again."""
+        if job:
+            self._run("UPDATE dubs SET job=? WHERE id=?", job, token)
+        else:
+            self._run("DELETE FROM dubs WHERE id=?", token)
+
+    def my_dub(self, secret: str, token: str = "") -> dict | None:
+        """One video of this browser: the one named, or the last."""
+        rows = self._all("SELECT * FROM dubs WHERE sid=? AND job!='' AND at > ? AND (?='' OR id=?) ORDER BY at DESC LIMIT 1",
+                         _hash(secret), time.time() - DUB_HOURS * 3600, token, token)
+        return dict(rows[0]) if rows else None
 
     # spending ---------------------------------------------------------------------------------------------
     def meter(self, what: str, model: str, units: float, rupees: float, ms: int, ok: bool) -> None:

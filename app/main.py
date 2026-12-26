@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 
-from app import agent, came, clock, counter, details, helper, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate
+from app import agent, came, clock, counter, details, helper, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate, video
 from app.config import ROOT, Settings
 from app.guardrails import check_input
 from app.lang import LANGS, STATES, guess, normalise
@@ -212,7 +212,7 @@ def setup(lang: str = "en-IN") -> dict:
     lang = normalise(lang, "en-IN")
     known = list(kb.services().values())
     titles = translate.say([x["title"]["en-IN"] for x in known], lang, S)
-    return {"online": not S.offline, "line": samvaad_proxy.ready(), "finds": bool(S.agent_id) and not S.offline, "app": S.app_link, "keep_days": S.keep_days,
+    return {"online": not S.offline, "line": samvaad_proxy.ready(), "finds": bool(S.agent_id) and not S.offline, "video": list(sc.DUB_LANGS) if not S.offline and S.dubs_per_day > 0 else [], "app": S.app_link, "keep_days": S.keep_days,
             "langs": [{"code": k, "en": l.en, "native": l.native, "voice": bool(l.voice), "rtl": l.rtl} for k, l in LANGS.items()],
             "states": [{"code": k, "name": n, "lang": l} for k, (n, l) in STATES.items()],
             "services": [{"id": x["id"], "title": x["title"].get(lang) or t, "states": x.get("states") or []} for x, t in zip(known, titles)]}
@@ -299,6 +299,57 @@ def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depe
         raise HTTPException(404, "no_example")
     more = {k: d.pop(k) for k in ("choices", "photo") if k in d}
     return _full(_example(secret, d), secret, **more)
+
+
+# a short video, speaking the person's language ----------------------------------------------------------------
+
+@app.post("/api/video", dependencies=[Depends(costly)])
+def start_video(film: UploadFile = File(...), lang: str = Form(...), secret: str = Depends(me)) -> dict:
+    if S.offline:
+        raise HTTPException(503, "no_key")
+    if lang not in sc.DUB_LANGS:
+        raise HTTPException(422, "no_voice")
+    try:
+        return video.begin(film.file, lang, secret, S, store)
+    except video.Refused as e:
+        raise HTTPException(429 if str(e) == "video_limit" else 422, str(e)) from None
+    except Exception:
+        log.exception("a video could not be sent")
+        raise HTTPException(502, "failed") from None
+
+
+def _video(token: str, secret: str) -> tuple[dict, str]:
+    mine = None if S.offline else store.my_dub(secret, token)
+    if not mine:
+        raise HTTPException(404, "no_video")
+    try:
+        return video.look(mine, S)
+    except Exception:
+        log.exception("a video could not be looked up")
+        raise HTTPException(502, "failed") from None
+
+
+@app.get("/api/video")
+def last_video(secret: str = Depends(me)) -> dict | None:
+    return _video("", secret)[0] if not S.offline and store.my_dub(secret) else None
+
+
+@app.get("/api/video/{token}")
+def video_state(token: str, secret: str = Depends(me)) -> dict:
+    return _video(token, secret)[0]
+
+
+@app.get("/api/video/{token}/file")
+def video_file(token: str, secret: str = Depends(me)) -> StreamingResponse:
+    _, url = _video(token, secret)
+    if not url:
+        raise HTTPException(409, "not_ready")
+    try:
+        parts, headers = video.fetch(url)
+    except Exception:
+        log.error("a finished video could not be downloaded")
+        raise HTTPException(502, "failed") from None
+    return StreamingResponse(parts, media_type="video/mp4", headers=headers)
 
 
 @app.websocket("/api/live")
