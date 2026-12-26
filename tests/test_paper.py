@@ -78,3 +78,8 @@ def test_when_the_picture_model_is_down_a_notice_is_read_as_before(web, photo, m
 def test_an_answer_that_makes_no_sense_is_read_as_a_notice(web, photo, odd):
     photo["look"] = odd
     assert "notice" in events(send(web, "en-IN"))
+
+
+def test_a_box_without_an_explanation_is_still_listed(web, photo):
+    photo["look"] = {"kind": "form", "about": "Water connection", "from": "", "boxes": [{"box": "Mobile number", "write": ""}]}
+    assert events(send(web, "en-IN"))["answer"]["steps"][0]["do"] == "Mobile number"

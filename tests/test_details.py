@@ -66,3 +66,13 @@ def test_what_was_dictated_is_still_there_after_a_later_change(web, online, lett
     say(web, letter)
     ask(web, "make it two months", case=letter)
     assert "Sunita Patil from Vadgaon" in dict(online["words"])["write"]
+
+
+def test_when_nothing_can_hear_the_person_is_told_and_the_letter_stays(web, online, letter, monkeypatch):
+    def down(*a, **k):
+        raise ConnectionError
+    monkeypatch.setattr(sc, "dictate", down)
+    monkeypatch.setattr(sc, "transcribe", down)
+    before = web.get(f"/api/cases/{letter}").json()["letter"]
+    r = web.post(f"/api/cases/{letter}/details", files={"audio": ("a.wav", b"RIFF" + b"0" * 60)})
+    assert r.status_code == 502 and web.get(f"/api/cases/{letter}").json()["letter"] == before

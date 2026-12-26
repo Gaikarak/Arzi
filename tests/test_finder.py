@@ -97,3 +97,20 @@ def test_the_agent_is_asked_and_waited_for(monkeypatch):
     monkeypatch.setattr(finder.time, "sleep", lambda s: None)
     got = finder._turn("caste certificate", replace(main.S, api_key="k", agent_id="agent-1"))
     assert got == (GOT, [SITE]) and calls[0][2]["json"] == {"agentId": "agent-1"} and calls[0][2]["headers"]["X-Panja-Origin"] == "managed_agents"
+
+
+def test_pages_that_the_search_returned_count_as_used_but_not_what_was_only_asked_for():
+    part = {"type": "dynamic-tool", "toolName": "web_search", "input": {"query": "https://asked.gov.in/"}, "output": {"results": [{"url": SITE, "text": "see (https://second.gov.in/a)."}]}}
+    turn = {"output": [{"role": "user", "parts": [{"type": "text", "text": "https://person.gov.in/"}]}, {"role": "assistant", "parts": [{"type": "text", "text": "https://made-up.gov.in/"}, part]}], "outputCitations": None}
+    assert finder.used(turn) == [SITE, "https://second.gov.in/a"]
+
+
+def test_the_agent_has_room_to_search_before_its_limit():
+    assert finder.SETTINGS["limits"]["max_tokens_per_turn"] >= 100000, "its own instructions take about 12000 for each call"
+
+
+def test_long_names_are_shortened_between_words_and_the_office_is_one_office(web, agent):
+    agent["got"] = ({**GOT, "office": "Sub-Divisional Officer (SDO) / Deputy Collector — submitted through the Tahsildar office", "documents": ["Proof of address (ration card, electricity bill, water bill, telephone bill, property tax receipt, 7/12 extract or rent receipt)"]}, [SITE])
+    cid = ask(web, "caste certificate")["case"]["case"]["id"]
+    d = web.get(f"/api/cases/{cid}").json()
+    assert d["letter"]["to_en"] == "Sub-Divisional Officer" and d["documents"] == ["Proof of address (ration card, electricity bill, water bill, telephone bill, property tax receipt…)"]

@@ -321,7 +321,7 @@ def _reply(run: _Run, text: str, lang: str) -> Iterator[dict]:
 def _form(d: dict, run: _Run, lang: str, who: str) -> Iterator[dict]:
     """A form with empty boxes: what to write in each, in the person's language, as a list to tick off."""
     s, store = run.s, run.store
-    does, about = [f"{b['box']}: {b['write']}" for b in d["boxes"]], d["about"] or "Form"
+    does, about = [": ".join(x for x in (b["box"], b["write"]) if x) for b in d["boxes"]], d["about"] or "Form"
     flat = [*does, about, *([d["from"]] if d["from"] else [])]
     got = run.step(lambda: translate.lines(flat, [lang], s))[lang]
     mine = [x["text"] for x in got] if got else flat

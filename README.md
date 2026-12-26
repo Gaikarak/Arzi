@@ -83,7 +83,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Dubbing | Voices for the short film "How to use Arzi". Its text is there in 13 languages; the voices are not made yet | [`tools/howto.py`](tools/howto.py) |
 | Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
 
-Dictate, the photo model, the agent and Dubbing are the newest parts. They are built and tested with stand-ins, and have not been measured with real calls yet. The agent also needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
+Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The film's Dubbing voices have not been made yet. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
 Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
 

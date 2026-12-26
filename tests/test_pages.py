@@ -109,8 +109,8 @@ def test_the_land_behind_the_first_page_plays_and_follows_the_language(browser, 
     page.wait_for_timeout(1500)
     assert page.evaluate("document.querySelector('.land video').currentTime") > .3
     page.click(".langs [lang=ta-IN]")
-    page.wait_for_timeout(2600)
-    assert page.evaluate("[...document.querySelectorAll('.land video')].map(v => v.getAttribute('src'))") == ["/static/land-3.mp4"], "the old place is taken away"
+    sync.expect(page.locator(".land video[src='/static/land-3.mp4']")).to_have_count(1, timeout=10000)
+    sync.expect(page.locator(".land video")).to_have_count(1, timeout=10000)   # the old place is taken away when the flight ends
     page.goto(site + "/#/work")
     page.wait_for_timeout(300)
     page.goto(site + "/#/")

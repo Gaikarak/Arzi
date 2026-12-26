@@ -547,7 +547,11 @@ def say_details(audio: UploadFile | None = File(None), text: str = Form("", max_
         raise HTTPException(422, "empty")
     if audio:
         data = _upload(audio)
-        said, values = details.hear(data, audio.filename or "speech.webm", d, case["lang"], S)
+        try:
+            said, values = details.hear(data, audio.filename or "speech.webm", d, case["lang"], S)
+        except Exception as e:
+            log.warning("details failed: %s", type(e).__name__)
+            raise HTTPException(502, "failed")
     else:
         said = check_input(text).text
         values = details.given({k: v for k, (_, v) in details.blanks(d).items()}, said, S)
