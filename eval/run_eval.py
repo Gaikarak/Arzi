@@ -36,7 +36,7 @@ def one(case: dict, s: Settings) -> dict:
 
 def everywhere() -> list[dict]:
     """The four examples from the opening screen, in every language Arzi speaks."""
-    say = {"ex1": ["application", "office_complaint"], "ex2": "ration_card", "ex3": ["application", "office_complaint"], "ex4": "application"}
+    say = {"ex1": ["social_pension", "application", "office_complaint"], "ex2": "ration_card", "ex3": ["application", "office_complaint"], "ex4": "application"}
     words = {l: json.loads((ROOT / "app" / "static" / "text" / f"{l}.json").read_text(encoding="utf-8")) for l in LANGS}
     return [{"text": words[l][k], "lang": l, "expect": e, "online": True} for l in LANGS for k, e in say.items() if words[l].get(k)]
 

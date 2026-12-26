@@ -24,8 +24,7 @@ log = logging.getLogger("arzi")
 
 NO_IDS = "I don't need your Aadhaar, PAN or voter ID number, so I removed it. Please don't share it here."
 BLOCKED = "I can only help with paperwork and applications to offices."
-UNKNOWN = ("I don't have checked steps for that yet. Tell me what you need an office to do, and I will write the application. "
-           "I know the official steps for the voter ID, PAN, Ayushman card, ration card, income and domicile certificates, RTI, and complaints about offices and banks.")
+UNKNOWN = "Tell me what you need an office to do, and I will write the application. You can also photograph any paper that an office sent you."
 READY = "Your application is ready. Read it in your language, fill the blanks, print it and submit it. Then tell me the date, and I will watch the days for you."
 ELSEWHERE = "I checked these steps for Maharashtra. Your state may use another form, so ask the office for its own."
 PLAIN_STEPS = [("Read the letter and fill the blanks", 5), ("Print it and sign the office's copy", 10), ("Submit it and keep a stamped copy or receipt", 30)]

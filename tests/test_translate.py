@@ -1,6 +1,7 @@
 """Two translators and a checker: a wrong line is caught and redone, and never slips through quietly."""
 import re
 
+import json
 import pytest
 
 from app import sarvam_client as sc, translate
@@ -144,7 +145,10 @@ def test_every_sentence_arzi_says_itself_is_in_the_book_for_every_language():
     from app.lang import LANGS
     from tools.phrases import TRANSLATE_FIRST, needed
     assert {*agent.FIXED, *letter.FIXED, *clock.FIXED, *(x for s in kb.services().values() for x in kb.sentences(s))} <= set(needed())
-    missing = {(l, t) for t in needed() for l in LANGS if l != "en-IN" and l not in TRANSLATE_FIRST and not translate.book.get(t, {}).get(l)}
+    from tools.phrases import HAND
+    by_hand = json.loads(HAND.read_text(encoding="utf-8"))
+    small = {"ne-IN", "mai-IN", "sa-IN", "kok-IN", "doi-IN", "sd-IN"}   # a sentence written by hand in the 12 larger ones is translated for these when first needed
+    missing = {(l, t) for t in needed() for l in LANGS if l != "en-IN" and l not in TRANSLATE_FIRST and not translate.book.get(t, {}).get(l) and not (l in small and len(by_hand.get(t, {})) >= 12)}
     assert not missing, (len(missing), sorted(missing)[:3])
 
 

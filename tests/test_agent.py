@@ -70,7 +70,7 @@ def test_work_arzi_has_no_facts_for_still_gets_an_application(db, sarvam):
 def test_something_else_entirely_is_not_forced_into_a_form(db, sarvam):
     sarvam["service"] = "none"
     events, e = ask("what is the weather", db, lang="en-IN")
-    assert [x["type"] for x in events] == ["heard", "reply", "done"] and "checked steps" in e["reply"]["text"] and db.cases("me") == []
+    assert [x["type"] for x in events] == ["heard", "reply", "done"] and "photograph any paper" in e["reply"]["text"] and db.cases("me") == []
 
 
 def test_a_further_detail_goes_into_the_same_letter(db, sarvam):
@@ -102,7 +102,7 @@ def test_offline_it_answers_from_the_official_facts(db):
     _, e = ask("मला मतदार ओळखपत्रावरचा पत्ता बदलायचा आहे", db, OFF)
     assert e["heard"]["lang"] == "mr-IN" and e["case"]["case"]["service"] == "voter_address_change"
     assert e["answer"]["steps"][0]["do"] == kb.get("voter_address_change")["facts"][0] and e["letter"]["letter"]["by"] == "template"
-    assert ask("मला पासपोर्ट काढायचा आहे", db, OFF, secret="other")[1]["reply"]["text"].startswith("त्याची तपासलेली")
+    assert ask("मला पासपोर्ट काढायचा आहे", db, OFF, secret="other")[1]["reply"]["text"].startswith("कार्यालयाकडून तुम्हाला काय हवे आहे")
 
 
 def test_offline_a_follow_up_stays_with_the_work(db):

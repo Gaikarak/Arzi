@@ -207,6 +207,142 @@ If unsure:
 
 Official source: https://aaplesarkar.mahaonline.gov.in/en/Login/Certificate_Documents?ServiceId=1253 https://aaplesarkar.mahaonline.gov.in/en
 
+## Register as a construction worker
+Marathi name: बांधकाम कामगार म्हणून नोंदणी
+Hindi name: निर्माण श्रमिक के रूप में पंजीकरण
+
+Facts:
+- A construction worker aged 18 to 60 who has worked at least 90 days in construction in the past 12 months can register with the state's Building and Other Construction Workers Welfare Board.
+- In Maharashtra, fill Form V and submit it to the board with the documents.
+- The registration has to be renewed to keep the benefits.
+- Worker welfare schemes such as health insurance come through this registration.
+
+Documents to keep ready:
+- Proof of age
+- Certificate of 90 days of construction work
+- Proof of address and identity
+- Three passport size photos
+
+Not yet verified:
+- Fee
+- How long approval takes
+- Who may sign the 90 days certificate
+
+If unsure:
+- Marathi: शंका असल्यास कामगार अधिकाऱ्यांना विचारा.
+- Hindi: संदेह हो तो श्रम अधिकारी से पूछें।
+- English: If unsure, ask the Labour Officer.
+
+Official source: https://mahabocw.in/en/workers-registration/ https://pib.gov.in/PressReleasePage.aspx?PRID=1943204
+
+## Old-age, widow or disability pension
+Marathi name: वृद्धापकाळ, विधवा किंवा दिव्यांग निवृत्तीवेतन
+Hindi name: वृद्धावस्था, विधवा या दिव्यांग पेंशन
+
+Facts:
+- Under the National Social Assistance Programme the old-age pension starts at 60 years, the widow pension at 40 years, and the disability pension at 18 years with a disability of 80%.
+- The application form is free. Get it from the Gram Panchayat or the municipality.
+- A family whose name is missing from the BPL list can still apply if it is eligible.
+- For age, a birth or school certificate is relied on; without them the ration card or voter ID may be considered, or a government hospital's medical officer can certify the age.
+- The application is verified within two weeks and discussed in the Gram Sabha or Ward Sabha.
+- The whole process, from receipt to approval or rejection, should not take more than 60 days.
+- If it is rejected, the office must tell you the reason, and you can appeal to the Appellate Authority named by the state.
+
+Documents to keep ready:
+- Proof of age
+- Husband's death certificate, for a widow pension
+- Disability certificate, for a disability pension
+
+Not yet verified:
+- The amount: each state adds its own
+- State schemes with other age limits
+- Changes made after the 2014 guidelines
+
+If unsure:
+- Marathi: शंका असल्यास ग्रामपंचायत किंवा नगरपालिकेत विचारा.
+- Hindi: संदेह हो तो ग्राम पंचायत या नगरपालिका में पूछें।
+- English: If unsure, ask the Gram Panchayat or the municipality.
+
+Official source: https://ssepd.odisha.gov.in/sites/default/files/2024-04/Guideline%20on%20National%20Social%20Assistance%20Programme%20-%20NSAP.pdf
+
+## Get provident fund money
+Marathi name: भविष्य निर्वाह निधीचे पैसे मिळवणे
+Hindi name: भविष्य निधि का पैसा पाना
+
+Facts:
+- The provident fund scheme gives 20 days to settle a claim. The Citizens' Charter aims for 7 working days for a final withdrawal and 3 working days for an illness advance.
+- Final withdrawal is Form 19, part withdrawal or an illness advance is Form 31, a transfer is Form 13, and a claim by the family after a death is Form 20.
+- Register a complaint on epfigms.gov.in or in the UMANG app. You get a registration number by SMS and email.
+- On the same website you can send a reminder, add papers and see the status of the complaint.
+- A complaint should be settled in 7 working days; if it is not, it goes to the next higher officer.
+- EPFO never asks for your UAN, password, OTP or bank details by phone.
+
+Documents to keep ready:
+- The number of your claim, if you made one
+
+Not yet verified:
+- Which documents each claim needs
+- Tax on an early withdrawal
+
+If unsure:
+- Marathi: शंका असल्यास EPFO हेल्पडेस्कला 14470 वर कॉल करा.
+- Hindi: संदेह हो तो EPFO हेल्पडेस्क को 14470 पर कॉल करें।
+- English: If unsure, call the EPFO helpdesk on 14470.
+
+Official source: https://epfigms.gov.in/ https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2025/11/CitizenCharter.pdf
+
+## PM-KISAN payment not received
+Marathi name: PM-KISAN चा हप्ता मिळाला नाही
+Hindi name: PM-KISAN की किस्त नहीं मिली
+
+Facts:
+- PM-KISAN pays Rs 6,000 a year to land-holding farmer families, in three equal instalments, into the Aadhaar-linked bank account.
+- Open 'Know Your Status' on pmkisan.gov.in to see the payment and the reason if it stopped.
+- e-KYC is compulsory. It can be done in the PM-KISAN mobile app by scanning the face, without an OTP or fingerprint.
+- A Common Service Centre can also check your status and instalments.
+- Register a complaint in the grievance section of the PM-KISAN website. State and district officers answer it.
+- You can also complain on the public grievance portal, CPGRAMS.
+
+Documents to keep ready:
+- Your mobile phone, for the PM-KISAN app
+
+Not yet verified:
+- Which district office deals with it in each state
+- How many days a complaint takes
+
+If unsure:
+- Marathi: शंका असल्यास जवळच्या कॉमन सर्व्हिस सेंटरमध्ये विचारा.
+- Hindi: संदेह हो तो नज़दीकी कॉमन सर्विस सेंटर में पूछें।
+- English: If unsure, ask at the nearest Common Service Centre.
+
+Official source: https://pmkisan.gov.in/ https://pib.gov.in/PressReleasePage.aspx?PRID=2146932 https://pib.gov.in/PressReleasePage.aspx?PRID=1982790
+
+## Birth or death certificate
+Marathi name: जन्म किंवा मृत्यू प्रमाणपत्र
+Hindi name: जन्म या मृत्यु प्रमाणपत्र
+
+Facts:
+- The Registrar gives the certificate free of charge, within seven days of registering the birth or death, to the person who reported it.
+- A birth or death reported after 30 days but within one year needs the written permission of the District Registrar, a fee and a self-attested document.
+- After one year it is registered only on an order of the authority that the Act names.
+- Anybody can ask the Registrar for a certificate from the register. A death certificate does not show the cause of death.
+- If the Registrar refuses, you can appeal to the District Registrar within 30 days, and the appeal is decided within 90 days.
+
+Documents to keep ready:
+- Doctor's certificate of the cause of death, for a death
+
+Not yet verified:
+- The late fee
+- Papers for correcting a name
+- The website used in each state
+
+If unsure:
+- Marathi: शंका असल्यास जन्म-मृत्यू निबंधकांना विचारा.
+- Hindi: संदेह हो तो जन्म-मृत्यु रजिस्ट्रार से पूछें।
+- English: If unsure, ask the Registrar of Births and Deaths.
+
+Official source: https://egazette.gov.in/WriteReadData/2023/248044.pdf
+
 ## Ask an office for information (RTI)
 Marathi name: कार्यालयाकडे माहिती मागणे (RTI)
 Hindi name: कार्यालय से जानकारी मांगना (RTI)

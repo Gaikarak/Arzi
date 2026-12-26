@@ -41,3 +41,8 @@
 {"text": "The post office is not giving me the money from my savings account since October", "lang": "en-IN", "expect": "application", "online": true}
 {"text": "পোস্ট অফিসে আমার সেভিংস অ্যাকাউন্টের টাকা দিচ্ছে না", "lang": "bn-IN", "expect": "application", "online": true}
 {"text": "தபால் அலுவலகம் என் சேமிப்புப் பணத்தைத் தரவில்லை", "lang": "ta-IN", "expect": "application", "online": true}
+{"text": "Register my father as a construction worker", "lang": "en-IN", "expect": "construction_card"}
+{"text": "मेरी माँ को विधवा पेंशन चाहिए", "lang": "hi-IN", "expect": "social_pension"}
+{"text": "माझ्या पीएफचे पैसे अजून आले नाहीत", "lang": "mr-IN", "expect": "provident_fund"}
+{"text": "पीएम किसान की किस्त नहीं आई", "lang": "hi-IN", "expect": "pm_kisan"}
+{"text": "मुलाचा जन्म दाखला हवा आहे", "lang": "mr-IN", "expect": "birth_death"}
