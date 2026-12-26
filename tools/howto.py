@@ -2,7 +2,7 @@
 
     python -m tools.howto --cut    # cut the film from demo/work/take.mp4. Free: Sarvam is not called
     python -m tools.howto --dub hi-IN    # Bulbul speaks the lines in English and Sarvam Dubbing makes the languages named (about 26 rupees each)
-    python -m tools.howto --get JOB        # fetch the voices of a job that was already paid for
+    python -m tools.howto --get JOB 1      # fetch that many voices of a job that was already paid for
 
 The lines are hw1 to hw5 in kb/ui.json, so the film can be followed in every language even without sound.
 """
@@ -82,10 +82,10 @@ def dub(langs: list[str]) -> None:
             c.start(job.job_id)
         except ValidationError:   # the job has started: sarvamai 0.1.52 expects a job_id that the answer does not have
             pass
-    get(job.job_id)
+    get(job.job_id, len(langs))
 
 
-def get(job: str) -> None:
+def get(job: str, count: int = 1) -> None:
     """Wait for a job and keep its voices. Asking again costs nothing."""
     import httpx
 
@@ -96,9 +96,9 @@ def get(job: str) -> None:
         if now.error_message or time.time() > end:
             sys.exit(f"dubbing stopped: {now.error_message or 'too slow'} (job {job})")
         time.sleep(10)
-    while not (made := [x for x in c.get_export_status(job, limit=50).data.exports if x.download_url and "audio" in str(x.export_type).lower()]):
+    while len(made := [x for x in c.get_export_status(job, limit=50).data.exports if x.download_url and "audio" in str(x.export_type).lower()]) < count:
         if time.time() > end:   # the files can come a little after the job says that it is done
-            sys.exit(f"no voice to download (job {job})")
+            sys.exit(f"only {len(made)} of {count} voices to download (job {job})")
         time.sleep(5)
     with tempfile.TemporaryDirectory() as tmp:
         for x in made:
@@ -112,4 +112,4 @@ def get(job: str) -> None:
 
 if __name__ == "__main__":
     what, langs = (sys.argv[1:] or [""])[0], sys.argv[2:]
-    dub(langs) if what == "--dub" else get(*langs) if what == "--get" else cut() if what == "--cut" else print(__doc__)
+    dub(langs) if what == "--dub" else get(langs[0], int((langs[1:] or [1])[0])) if what == "--get" else cut() if what == "--cut" else print(__doc__)

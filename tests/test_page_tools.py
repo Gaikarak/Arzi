@@ -167,4 +167,4 @@ def test_every_voice_the_film_names_is_there():
     import json
     static = main.STATIC
     voices = json.loads((static / "howto.json").read_text(encoding="utf-8"))["voices"]
-    assert {"en-IN", "hi-IN"} <= set(voices) and all((static / f"howto-{v}.m4a").stat().st_size > 50_000 for v in voices)
+    assert len(voices) == 12 and all((static / f"howto-{v}.m4a").stat().st_size > 50_000 for v in voices)
