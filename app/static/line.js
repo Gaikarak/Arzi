@@ -2,12 +2,12 @@
 import {ConversationAgent, BrowserAudioInterface} from '/static/vendor/samvaad-sdk.js';
 import {S, $, h, t, button, icon, api, setLang, remembered, langOf, tongues, toast} from '/static/core.js';
 import {request} from '/static/work.js';
-import {mask} from '/static/line-text.js';
+import {grows, mask} from '/static/line-text.js';
 import {look} from '/static/desk.js';
 
 const MAX_MS = 10 * 60 * 1000, BARS = 44;                                     // a forgotten call must not run on and use up credits
 const main = $('.call'), bars = Array.from({length: BARS}, () => h('s')); $('#bars').append(...bars);
-let state = 'idle', error = '', muted = false, agent = null, cut = 0, called = false, said = [], ids = null, began = 0;
+let state = 'idle', error = '', muted = false, agent = null, cut = 0, called = false, said = [], last = {}, ids = null, began = 0;
 const live = () => ['connecting', 'listening', 'speaking'].includes(state);
 
 function draw() {
@@ -24,8 +24,9 @@ function draw() {
   $('#lang').disabled = live(); $('#lang span').textContent = langOf(S.lang).native; for (const x of document.querySelectorAll('[data-who]')) x.textContent = x.dataset.who === 'you' ? t('you') : 'Arzi';
 }
 function heard(role, text) {
-  if (!text?.trim()) return; const who = role === 'user' ? 'you' : 'arzi', words = mask(text); if (who === 'you') said.push(words);
-  const li = h('li', {class: who}, h('b', {'data-who': who}), h('span', {}, words)); $('#talk').append(li); li.scrollIntoView({block: 'nearest'}); draw();
+  if (!text?.trim()) return; const who = role === 'user' ? 'you' : 'arzi', words = mask(text);
+  if (who === 'you') { if (grows(last.text, text, $('#talk').lastElementChild !== last.li)) { said.pop(); last.li.remove(); } said.push(words); }
+  const li = h('li', {class: who}, h('b', {'data-who': who}), h('span', {}, words)); $('#talk').append(li); li.scrollIntoView({block: 'nearest'}); if (who === 'you') last = {li, text}; draw();
 }
 function level(v) { const now = performance.now() / 140; bars.forEach((b, i) => { const mid = 1 - Math.abs(i - BARS / 2) / (BARS / 2); b.style.transform = `scaleY(${.06 + Math.min(1, v * 7) * mid * (.45 + .55 * Math.abs(Math.sin(i * .9 + now)))})`; }); }
 function mute() { muted = !muted; muted ? agent.mute() : agent.unmute(); draw(); }
@@ -36,7 +37,7 @@ function finish(mine, why = '') {
 
 async function call() {
   if (live()) return;
-  state = 'connecting'; error = ''; muted = false; said = []; $('#talk').replaceChildren(); draw();
+  state = 'connecting'; error = ''; muted = false; said = []; last = {}; $('#talk').replaceChildren(); draw();
   const fail = why => { if (agent === mine) finish(mine, why); }, open = {stop: async () => {}}; let mine = agent = open;   // stands for the call until the SDK's own object exists
   try {
     try { (await navigator.mediaDevices.getUserMedia({audio: true})).getTracks().forEach(x => x.stop()); } catch { return fail('e_mic'); }   // ask first: a call without a microphone still costs
@@ -55,8 +56,8 @@ async function call() {
 }
 async function write() {                                                       // the same path as words said on the first screen
   state = 'writing'; error = ''; draw(); let went = false;
-  await request('/api/ask', {text: said.join('\n').slice(0, 3000), lang: S.lang}, {case: id => { went = true; location.href = `/#/work/${id}`; }, reply: e => toast(e.text)});
-  if (!went) { state = 'ended'; draw(); }
+  const id = await request('/api/ask', {text: said.join('\n').slice(0, 3000), lang: S.lang}, {case: () => { went = true; }, reply: e => toast(e.text)});
+  if (went && id) location.href = `/#/work/${id}`; else { state = 'ended'; draw(); }   // only now: a page opened earlier would not have the letter
 }
 
 try { [S.setup, ids] = await Promise.all([api('/api/setup'), api('/api/line-config')]); } catch { ids = {ready: false}; S.setup ??= {langs: [], states: []}; }

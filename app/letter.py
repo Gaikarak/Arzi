@@ -35,7 +35,7 @@ Rules:
 - When they named somebody, write that name. Only if the office cannot act without a detail they left out, write it as a blank in double square brackets, like [[son's name]]. Use at most two blanks.
 - Do not write the person's own name or address in the request, and do not call them 'the applicant'. The letter already says who they are.
 - If the Please sentence already says everything, write only that sentence.
-- Never begin a sentence with 'I'. Say 'my mother', 'our house', 'Please correct'."""
+- The person is the writer. Say 'my mother', 'our area', 'Please correct', never 'the person's area'. Never begin a sentence with 'I'."""
 EXAMPLES = [
     ("माझं नाव अनिल जाधव, नाशिकला राहतो. आईचं नाव सुमन लाईट बिलावर टाकायचं आहे, वडील गेल्या वर्षी वारले",
      {"subject": "Change of name on the electricity bill",
@@ -51,6 +51,9 @@ EXAMPLES = [
       "request": ["The contractor has not paid my wages for two months.", "Please make the contractor pay my wages for these two months."],
       "name": "", "name_said": "", "address": "", "state": "", "office": ""}),
 ]
+CLAIM = re.compile(r",?\s*\b(?:as|since|because) (?:I am|we are|she is|he is) (?:eligible|entitled)\b[^.,;]*", re.I)   # whether they are is for the office to say
+MYSELF = re.compile(r"^(?:I am|My name is) [A-Z][^.]*\.\s+(?=\S)")   # the first line has said it
+THEIRS = re.compile(r"\b[Tt]he (?:person|applicant|caller|writer)['\u2019]s\b")   # the model sometimes writes about the person instead of as them
 TO = "The letter goes to: {name}, who deals with {matters}, unless the person names another office. Ask for what that officer can do about it."
 REPLY = """The words begin with a notice that they received. This letter is their answer to it.
 - The letter's first line already names the notice, its number and its date. Do not repeat them, and do not name the office that sent it.
@@ -113,12 +116,12 @@ def _place(text) -> str:
 
 
 def _called(office: str) -> str:
-    return kb.names().get(office.lower().removeprefix("the "), {}).get("en-IN") or office
+    return kb.names().get(office.lower().removeprefix("the ").replace("tehsil", "tahsil"), {}).get("en-IN") or office
 
 
 def _clean(d: dict, said: str, service: dict) -> dict | None:
     request = d.get("request") or []
-    request = [r for r in map(_sentence, [request] if isinstance(request, str) else request) if r][:4]
+    request = [MYSELF.sub("", CLAIM.sub("", THEIRS.sub(lambda m: "Our" if m[0][0] == "T" else "our", r))) for r in map(_sentence, [request] if isinstance(request, str) else request) if r][:4]
     if service.get("judge"):   # only questions: "How much was spent." becomes a request to the office
         request = [r if re.match("please", r, re.I) else f"Please state {r[0].lower()}{r[1:].rstrip('?. ')}." for r in request]
     subject = title(_sentence(d.get("subject"))[:140])
@@ -229,6 +232,8 @@ def _compose(d: dict, service: dict, state: str, fixed: dict, usual: str) -> tup
     official, named = kb.office(service, state), d.get("office") if service.get("named") else ""
     if official and named and not fixed.get("to"):   # the officer's title is written by hand; only the office's name is translated
         return {"to": f"{official['en-IN']}, {named}", "office": official["en-IN"], "named": named, "subject": d["subject"]}, lines
+    if service.get("their_office"):   # more than one office takes it, so the one that they named is right
+        named = d.get("office")
     return {"to": fixed.get("to") or named or (official["en-IN"] if official else usual or NO_OFFICE), "subject": d["subject"]}, lines
 
 

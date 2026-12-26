@@ -81,7 +81,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Token Factory (Gemma 4) | Looks at a photo and says what kind of paper it is, the boxes of a form, and the number on a receipt | [`paper.py`](app/paper.py) |
 | Managed Agents | Searches government websites for work Arzi has no steps for, and for the office's own format | [`finder.py`](app/finder.py), [`tools/agent.py`](tools/agent.py) |
 | Dubbing | Voices for the short film "How to use Arzi". Its text is there in 13 languages; the voices are not made yet | [`tools/howto.py`](tools/howto.py) |
-| Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
+| Samvaad | The Sahayak Line on `/line`: a live voice call with an agent that knows Arzi's facts. The caller's words become the letter | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
 
 Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The film's Dubbing voices have not been made yet. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
@@ -170,6 +170,7 @@ All are in `.env`, and only the key is needed.
 | `SARVAM_API_KEY` | Your Sarvam key. It stays on the server | offline mode |
 | `ARZI_AGENT_ID` | The agent that searches government websites. `python -m tools.agent` makes it and prints this line | no search |
 | `ARZI_FINDS_PER_DAY` | How often the agent may search each day | 40 |
+| `ARZI_CALLS_PER_DAY` | How many Sahayak Line calls may start each day (a call costs ₹3.50 a minute) | 8 |
 | `ARZI_DAILY_RUPEES` | Sarvam spending stops here each day | 250 |
 | `ARZI_PER_MINUTE` | Costly requests allowed from one address each minute | 40 |
 | `ARZI_KEEP_DAYS` | Paperwork is deleted after this many days without use | 90 |

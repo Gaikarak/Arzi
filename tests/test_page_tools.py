@@ -1,5 +1,6 @@
 """The newer tools in a real browser: details said in one go, any paper from a photo, a receipt, and steps the agent found."""
 import re
+import time
 from dataclasses import replace
 
 import pytest
@@ -135,3 +136,28 @@ def test_the_film_follows_with_a_line_in_the_persons_language(site, online, page
     expect(page.locator(".line2")).to_contain_text("बटण दाबा")
     page.evaluate("document.querySelector('.film1 video').currentTime = 30")
     expect(page.locator(".line2")).to_contain_text("कार्यालयाकडे उत्तर देण्यासाठी")
+
+
+CALL = """export class BrowserAudioInterface {}
+export class ConversationAgent {
+  constructor(o) { this.o = o; } async waitForConnect() { return true; } waitForDisconnect() { return new Promise(() => {}); } async stop() {} mute() {} unmute() {}
+  async start() { const say = (role, content) => this.o.transcriptCallback({role, content}); setTimeout(async () => { await this.o.stateCallback('listening');
+    await say('user', 'Please add my son'); await say('assistant', 'Of course.'); await say('user', 'Please add my son to the ration card.'); }, 50); } }"""
+
+
+@WIDTHS
+def test_a_call_ends_in_a_letter_that_is_on_the_page(site, online, page, width, monkeypatch):
+    from app import samvaad_proxy as sp
+    from app import letter
+    quick = letter.write
+    monkeypatch.setattr(letter, "write", lambda *a, **k: (time.sleep(2.5), quick(*a, **k))[1])   # a real letter takes a few seconds
+    monkeypatch.setattr(sp, "S", replace(sp.S, samvaad_key="k", samvaad_org="o", samvaad_workspace="w", samvaad_app="a"))
+    page.route("**/vendor/samvaad-sdk.js", lambda r: r.fulfill(body=CALL, content_type="text/javascript"))
+    page.add_init_script("navigator.mediaDevices.getUserMedia = async () => ({getTracks: () => []})")
+    page.goto(site + "/line")
+    page.locator(".keys .btn").click()
+    expect(page.locator("#talk .you span")).to_have_text(["Please add my son to the ration card."])
+    page.locator(".keys .danger").click()
+    page.locator(".after .btn").click()
+    page.wait_for_url("**/#/work/*")
+    page.wait_for_selector(".sheet .page .line .ink")

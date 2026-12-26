@@ -11,6 +11,7 @@ from collections import deque
 import httpx
 from fastapi import APIRouter, HTTPException
 
+from app import clock
 from app.config import Settings
 
 UPSTREAM = "https://apps.sarvam.ai/api/app-runtime"
@@ -20,6 +21,7 @@ router = APIRouter()
 S = Settings()
 transport: httpx.AsyncBaseTransport | None = None  # tests put a fake Samvaad here
 recent: deque[float] = deque()
+today: list = [None, 0]   # the day, and the calls started on it
 
 
 def ready() -> bool:
@@ -43,9 +45,12 @@ async def call_address(org: str, workspace: str, agent: str) -> dict:
     now = time.monotonic()
     while recent and now - recent[0] > WINDOW:
         recent.popleft()
-    if len(recent) >= MAX_CALLS:
-        raise HTTPException(429, "Too many calls right now. Please try again in a few minutes.")
+    if today[0] != clock.today():
+        today[:] = [clock.today(), 0]
+    if len(recent) >= MAX_CALLS or today[1] >= S.calls_per_day:
+        raise HTTPException(429, "Too many calls right now. Please try again later.")
     recent.append(now)
+    today[1] += 1
     url = f"{UPSTREAM}/orgs/{S.samvaad_org}/workspaces/{S.samvaad_workspace}/apps/{S.samvaad_app}/url"
     try:
         async with httpx.AsyncClient(transport=transport, timeout=15) as client:

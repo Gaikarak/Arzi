@@ -33,6 +33,7 @@ class Settings:
     vision_model: str = os.getenv("SARVAM_VISION_MODEL", "gemma4")           # looks at photos, on Token Factory
     agent_id: str = os.getenv("ARZI_AGENT_ID", "")                          # the agent that searches government websites; tools/agent.py makes it
     finds_per_day: int = int(os.getenv("ARZI_FINDS_PER_DAY", "40"))
+    calls_per_day: int = int(os.getenv("ARZI_CALLS_PER_DAY", "8"))
     default_lang: str = os.getenv("DEFAULT_LANG", "mr-IN")
     samvaad_key: str = os.getenv("SAMVAAD_API_KEY", "") or os.getenv("SARVAM_API_KEY", "")
     samvaad_org: str = os.getenv("SAMVAAD_ORG_ID", "")

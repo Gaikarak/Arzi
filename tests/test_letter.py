@@ -256,3 +256,25 @@ def test_an_information_request_puts_each_question_in_a_sentence_of_its_own(sarv
     for was in ("Information regarding Station Road repairs", "Inquiry about the Station Road repairs", "Request for information about Station Road repairs"):
         assert letter._clean({"subject": was, "request": ["Please state the cost."]}, "x", kb.get("rti"))["subject"] == "Station Road repairs"
     assert letter._clean({"subject": "Street light", "request": ["The light is broken."]}, "x", kb.get("application"))["request"] == ["The light is broken."]
+
+
+def test_the_letter_speaks_as_the_person_not_about_them(sarvam):
+    sarvam["drafts"] = [{**DRAFT, "request": ["Garbage has not been collected in the person's neighbourhood for three months.", "Please collect the applicant's garbage."]}]
+    lines = dict(write(sid="application", lang="en-IN", office="en-IN")["lines_en"])
+    assert lines["r0"] == "Garbage has not been collected in our neighbourhood for three months." and lines["r1"] == "Please collect our garbage."
+
+
+def test_a_pension_letter_goes_to_the_office_the_person_named(sarvam):
+    sarvam["drafts"] = [{**DRAFT, "office": "Tehsil Office, Maval"}]
+    assert write(sid="social_pension")["to_en"] == "Tehsil Office, Maval"
+    sarvam["asked"].clear(); sarvam["drafts"] = [DRAFT]
+    assert "Welfare Officer" in write(sid="social_pension")["to_en"]
+
+
+def test_nobody_is_called_eligible_and_the_name_is_not_said_twice(sarvam):
+    sarvam["drafts"] = [{**DRAFT, "name": "Sunita Patil", "office": "Tehsil Office", "request": [
+        "I am Sunita Patil and I live in Vadgaon, Pune. My husband passed away 2 years ago.", "Please grant me the widow pension as I am eligible."]}]
+    d = write(sid="social_pension", lang="mr-IN")
+    lines = dict(d["lines_en"])
+    assert lines["r0"] == "My husband passed away 2 years ago." and lines["r1"] == "Please grant me the widow pension."
+    assert d["to_en"] == "Tahsil Office" and d["copies"][0]["to"] == "तहसील कार्यालय", "called what it is called, however it is spelled"

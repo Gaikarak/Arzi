@@ -435,6 +435,7 @@
   },
   {
    "id": "social_pension",
+   "their_office": true,
    "title": {
     "en-IN": "Old-age, widow or disability pension",
     "mr-IN": "वृद्धापकाळ, विधवा किंवा दिव्यांग निवृत्तीवेतन",

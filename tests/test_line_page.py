@@ -35,3 +35,18 @@ def test_id_numbers_are_hidden_in_the_transcript():
     for text in out[:len(hidden)]:
         assert "[removed]" in text and not any(d in text for d in ("5678", "५६७८", "1234"))
     assert out[len(hidden):] == shown
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node is not installed")
+@pytest.mark.parametrize("before, now, answered, same", [
+    ("मेरा नाम अनिल है। हमारे मोहल्ले में तीन महीने से।", "मेरा नाम अनिल है। हमारे मोहल्ले में तीन महीने से कचरा नहीं उठाया गया है।", False, True),
+    ("My address is? 12 Gandhi Street.", "My address is 12 Gandhi Street, Adyar", True, True),   # Arzi began to answer too early
+    ("My number is 2234", "My number is 2234 5678 9012", False, True),
+    ("Yes", "Yes, send it to the municipality", True, False),   # the answer to another question
+    ("Yes", "Yes, the municipality", False, True),
+    ("My name is Anil", "I live in Chennai", False, False),
+    ("", "I live in Chennai", False, False)])
+def test_a_sentence_that_is_still_being_said_replaces_its_beginning(before, now, answered, same):
+    code = f"import {{grows}} from {json.dumps((STATIC / 'line-text.js').as_uri())};console.log(grows(...{json.dumps([before, now, answered])}))"
+    r = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert r.stdout.strip() == str(same).lower(), r.stderr
