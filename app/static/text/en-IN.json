@@ -266,5 +266,11 @@
 "how_dictate": "Details filled in from speech",
 "how_look": "Paper recognised",
 "how_find": "Government websites searched",
-"how_details": "Details matched"
+"how_details": "Details matched",
+"howto": "How to use Arzi",
+"hw1": "Press the button and say what you need.",
+"hw2": "Arzi writes the application in the office's language and in yours.",
+"hw3": "Say your name and address. Both copies fill in.",
+"hw4": "Photograph a paper from an office. Arzi explains it. This one is a sample.",
+"hw5": "After you submit it, Arzi counts the days the office has to answer."
 }

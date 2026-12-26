@@ -111,8 +111,17 @@ function belongs(d) {
 }
 async function kinds() {                                                       // everything that Arzi has checked steps for
   let all; try { all = (await api(`/api/setup?lang=${S.lang}`)).services; } catch (e) { return oops(e); }
-  const x = await ask(end => h('div', {}, h('h2', {}, t('kinds')), h('div.kinds', {}, ...all.map(s => h('button', {type: 'button', onclick: () => end(s.title)}, h('b', {}, s.title))))));
+  const x = await ask(end => h('div', {}, h('h2', {}, t('kinds')), h('button.day1.film', {type: 'button', onclick: () => end('film')}, icon('play'), h('b', {}, t('howto'))), h('div.kinds', {}, ...all.map(s => h('button', {type: 'button', onclick: () => end(s.title)}, h('b', {}, s.title))))));
+  if (x === 'film') return howto();
   if (!x) return; if ($('.typed', box).hidden) typing(); const f = $('textarea', box); f.value = `${x}. `; f.focus();
+}
+
+// a short film of the real screens, with a line for each part in the person's language, and a voice where there is one
+async function howto() {
+  const {starts, voices} = await fetch('/static/howto.json').then(r => r.json()).catch(() => ({starts: [], voices: []})), line = h('p.line2', {...tongue(S.lang), 'aria-live': 'polite'});
+  const say = voices.includes(S.lang) ? new Audio(`/static/howto-${S.lang}.m4a`) : null, tell = () => { const i = starts.findLastIndex(x => x <= film.currentTime); if (i >= 0 && line.textContent !== t(`hw${i + 1}`)) line.textContent = t(`hw${i + 1}`); };
+  const film = h('video', {src: '/static/howto.mp4', controls: true, playsinline: true, muted: true, preload: 'auto', ontimeupdate: tell, onplay: () => { hush(); if (say) { say.currentTime = film.currentTime; say.play().catch(() => {}); } }, onpause: () => say?.pause(), onseeked: () => { if (say) say.currentTime = film.currentTime; }});
+  tell(); const shown = ask(() => h('div.film1', {}, h('h2', {}, t('howto')), film, line)); film.play().catch(() => {}); await shown; film.pause();
 }
 
 // examples that open at once: whole results that Arzi made before, so they need no credit ---------------------------

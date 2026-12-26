@@ -32,8 +32,8 @@ It is for anyone who has to deal with an office in a language that isn't their o
 
 | | |
 |---|---|
-| ![The first screen: say it in English, submit it in Marathi](docs/start.jpg) | **1. Say it.** Press the yellow button and speak, type, or photograph a notice. Choose the office's state at the top; the letter comes out in the language that state's offices use. |
-| ![The Marathi letter beside the same letter in Tamil, with one pair of lines lit up](docs/letter.jpg) | **2. Check it.** The office's copy is on the left and yours is on the right. Touch a line to see its twin. Say your name and address, and both copies fill in. Then print, sign and submit. |
+| ![The first screen: say it in English, submit it in Marathi](docs/start.jpg) | **1. Say it.** Press the yellow button and speak, type, or photograph any paper from an office. Choose the office's state at the top; the letter comes out in the language that state's offices use. |
+| ![The Marathi letter beside the same letter in Tamil, with one pair of lines lit up](docs/letter.jpg) | **2. Check it.** The office's copy is on the left and yours is on the right. Touch a line to see its twin. Say your name, address and whatever else is still empty in one go, and both copies fill in. Then print, sign and submit. |
 | ![The office's reply: one request answered, two not answered](docs/reply.jpg) | **3. Let it watch the office.** Press "I submitted it". Arzi counts the days. Photograph the reply, and it shows what was answered, what was left out, and the next letter. |
 | ![The counter: Marathi for the officer, Tamil for the person](docs/counter.jpg) | **4. Take it to the counter.** Put the phone between you and the officer. Each of you speaks your own language, or taps a ready sentence. |
 | ![Scanning a sample bill: four corners on the edges of the paper](docs/scan.jpg) | **5. Attach the papers.** Photograph each paper the office asks for. Arzi makes one PDF with the letter in front. |
@@ -46,11 +46,14 @@ It is for anyone who has to deal with an office in a language that isn't their o
 **The letter**
 - **Two linked copies.** The office's copy and yours sit side by side, line by line. Change either one, by voice or by typing, and both change.
 - **Nothing invented.** Every sentence of a letter is checked against what you said. What you didn't say stays an empty space to fill in.
-- **A photo of a notice.** Arzi reads it, says who it is from and by when to answer, and writes your reply. The photo is not kept.
-- **Any request to an office.** It knows the official steps for nine kinds of work: voter ID address, PAN correction, Ayushman card, ration card, income certificate, domicile certificate, information requests (RTI), complaints about an office, and bank complaints. For anything else it writes a plain application.
+- **All the details in one go.** Arzi lists what the letter still needs. Say it once, up to 28 seconds, and each detail goes to its place in both copies. A detail you didn't say stays empty.
+- **A photo of any paper.** Arzi first sees what kind of paper it is. For a notice, a bill or a refusal it says who it is from and by when to answer, and writes the reply that fits. For a form it lists what to write in each box. An identity paper is not needed, so it is not kept. No photo is.
+- **Any request to an office.** It knows the official steps for fourteen kinds of work: voter ID address, PAN correction, Ayushman card, ration card, income certificate, domicile certificate, construction worker registration, old-age, widow and disability pension, provident fund, PM-KISAN, birth and death certificates, information requests (RTI), complaints about an office, and bank complaints.
+- **Work it doesn't know.** An agent looks for the steps on government websites only. A step is shown only with the government page it came from, and marked as found just now. If the office publishes its own format, the letter includes what that format asks for, and links to it. If the agent finds nothing sure, Arzi says no more than it knows and writes a plain application.
 
 **After you submit**
 - **The office's clock.** Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
+- **The receipt.** Photograph it, and Arzi fills in its number and date for you to check.
 - **What the office answered.** Photograph the reply. Arzi marks each request as answered or not, and writes the next letter about what was left out.
 - **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
 
@@ -70,11 +73,17 @@ It is for anyone who has to deal with an office in a language that isn't their o
 |---|---|---|
 | Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops | [`live.py`](app/live.py) |
 | Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it, and what is said across the counter | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`counter.py`](app/counter.py) |
-| Prism | Quick yes/no decisions: which service, and whether each sentence is supported by what was said | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py) |
+| Dictate | One recording fills every empty place in the letter, as a form | [`details.py`](app/details.py) |
+| Prism | Quick yes/no decisions: which service, and whether each sentence and each detail is supported by what was said | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`details.py`](app/details.py) |
 | Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages | [`translate.py`](app/translate.py) |
 | Bulbul | Reads the answer and either copy aloud, in 11 languages | [`main.py`](app/main.py) |
 | Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
+| Token Factory (Gemma 4) | Looks at a photo and says what kind of paper it is, the boxes of a form, and the number on a receipt | [`paper.py`](app/paper.py) |
+| Managed Agents | Searches government websites for work Arzi has no steps for, and for the office's own format | [`finder.py`](app/finder.py), [`tools/agent.py`](tools/agent.py) |
+| Dubbing | Voices for the short film "How to use Arzi". Its text is there in 13 languages; the voices are not made yet | [`tools/howto.py`](tools/howto.py) |
 | Samvaad | The Sahayak Line on `/line`: a live voice call. Built, not switched on yet | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
+
+Dictate, the photo model, the agent and Dubbing are the newest parts. They are built and tested with stand-ins, and have not been measured with real calls yet. The agent also needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
 Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
 
@@ -83,7 +92,7 @@ Except for the live microphone and the voice line, every call goes through one f
 ```
  speech ──> Saaras live ─┐
  typing ─────────────────┼─> ID numbers removed ──> Prism + 105B: what is this about?
- photo ──> Document AI ──┘                                   │
+ photo ──> which paper? ─┘                                   │
                                     ┌────────────────────────┴───────────────┐
                              official facts (kb/)                      facts of the letter
                              steps, documents, days                    checked by Prism against
@@ -99,7 +108,7 @@ One request, from start to finish:
 
 1. **Heard.** Speech becomes text while you are still speaking. ID numbers and hidden instructions are taken out first (`guardrails.py`).
 2. **Understood.** Prism and Sarvam 105B decide which kind of work it is, or whether it belongs to work you already started (`agent.py`).
-3. **Two things at once.** The steps come only from the official facts in `kb/services.json`, each with its source page. The letter takes its facts only from your words, and Prism checks every one (`letter.py`).
+3. **Two things at once.** The steps come from the official facts in `kb/services.json`, each with its source page, or from a government page that the agent just opened (`finder.py`). The letter takes its facts only from your words, and Prism checks every one (`letter.py`).
 4. **Two languages.** Legal sentences are not left to a translator: they are fixed per language. The rest is translated and checked by translating it back, and a line that may differ is marked for you to read (`translate.py`).
 5. **Shown as it is made.** The answer streams to the page. Arzi has understood the request in about 2 seconds, and the whole letter is ready in about 5.
 6. **Watched.** After you submit, `clock.py` knows how long the office has and which letter comes next.
@@ -120,7 +129,7 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 | Spoken words that keep their day, paper and place in English (`eval.spoken`) | 13 of 14; a translator alone 8 of 14 |
 | Questions of an information request kept or stopped correctly (`eval.questions`) | 23 of 23 |
 
-These are small sets written for this project, not an independent benchmark.
+These are small sets written for this project, not an independent benchmark. They were measured before the five newest kinds of work and the tools named above were added.
 
 ## Run it
 
@@ -159,6 +168,8 @@ All are in `.env`, and only the key is needed.
 | Name | What it does | If left alone |
 |---|---|---|
 | `SARVAM_API_KEY` | Your Sarvam key. It stays on the server | offline mode |
+| `ARZI_AGENT_ID` | The agent that searches government websites. `python -m tools.agent` makes it and prints this line | no search |
+| `ARZI_FINDS_PER_DAY` | How often the agent may search each day | 40 |
 | `ARZI_DAILY_RUPEES` | Sarvam spending stops here each day | 250 |
 | `ARZI_PER_MINUTE` | Costly requests allowed from one address each minute | 40 |
 | `ARZI_KEEP_DAYS` | Paperwork is deleted after this many days without use | 90 |
@@ -203,7 +214,10 @@ app/                 the server
   letter.py          the letter in two languages, line for line
   translate.py       both languages, checked by translating back
   clock.py           how long the office has, and the next letter
+  details.py         what the letter still needs, said in one go
+  paper.py           a photo of any paper: what kind is it?
   notice.py          a photo of a notice: who, what, by when
+  finder.py          the agent that looks for steps on government websites
   came.py            the office's answer, compared with what was asked
   counter.py         the person and the officer, one phone
   helper.py          many people's papers: who needs something today
@@ -221,7 +235,7 @@ kb/                  official facts with their sources, offices, fixed sentences
 desktop/             the laptop app (Electron)
 eval/                the measurements above
 tests/               offline tests
-tools/, scripts/     fill kb/ and write the Sahayak Line's instructions
+tools/, scripts/     fill kb/, set up the agent, cut the short film, and write the Sahayak Line's instructions
 samvaad/             those instructions
 demo/                makes the demo video: python demo/run_demo.py
 art/                 the four landscapes, modelled in code for Blender
@@ -233,14 +247,15 @@ The page talks to the server at `/api/ask` (say or type a request), `/api/notice
 ## Privacy
 
 - There are no accounts. A browser is known by a random secret, and the server saves only its hash.
-- Sarvam hears your voice and reads your photo as they are. ID numbers are taken out of the words that come back, before those are saved or sent to a language model.
-- Photos of notices and replies, sound, and what is said at the counter are not kept. Scans never leave the device.
+- Sarvam hears your voice and reads your photo as they are. This holds for an identity paper photographed by mistake too: it is looked at once to see what it is, and nothing from it is saved. ID numbers are taken out of the words that come back, before those are saved or sent to a language model.
+- Photos of papers, receipts and replies, sound, and what is said at the counter are not kept. Scans never leave the device.
 - Paperwork is deleted after 90 days without use, or at once with *Delete everything*.
 
 ## Limits
 
 - Arzi never submits anything. You check, sign and submit.
-- Voter ID, PAN, Ayushman card, information requests (RTI), complaints and bank complaints apply across India. Ration card, income and domicile certificates follow Maharashtra's rules only.
+- Ration card, income and domicile certificates and the construction worker's form follow Maharashtra's rules only. The other kinds apply across India, though states add their own rules, such as a higher pension.
+- Steps that the agent finds can be incomplete or out of date. Check them with the office.
 - The app's words and legal sentences in most languages were written with AI help, and some by machine translation; those are marked in the app. Native speakers have not checked them all yet.
 - What an officer says is translated by a machine. Ask for anything important in writing.
 - Bulbul speaks 11 of the 23 languages; the others are shown as text.

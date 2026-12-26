@@ -123,3 +123,15 @@ def test_the_list_of_what_to_ask_for_starts_the_request(site, online, page, widt
     assert page.locator("dialog .kinds button").count() == len(main.kb.services())
     page.locator("dialog .kinds button", has_text="PM-KISAN").click()
     expect(page.locator(".typed textarea")).to_have_value(re.compile("PM-KISAN"))
+
+
+@WIDTHS
+def test_the_film_follows_with_a_line_in_the_persons_language(site, online, page, width):
+    page.locator("#lang").click()
+    page.locator(".tongues button", has_text="Marathi").click()
+    page.wait_for_selector("html[lang=mr-IN] .hero .mic")
+    page.locator("[data-do=kinds]").click()
+    page.locator("dialog .film").click()
+    expect(page.locator(".line2")).to_contain_text("बटण दाबा")
+    page.evaluate("document.querySelector('.film1 video').currentTime = 30")
+    expect(page.locator(".line2")).to_contain_text("कार्यालयाकडे उत्तर देण्यासाठी")
