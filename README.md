@@ -4,9 +4,11 @@
 
 ![tests](https://github.com/Gaikarak/Arzi/actions/workflows/tests.yml/badge.svg)
 
-**Say it in your language. Submit it in the office's.**
+**The office work you keep putting off, started in one minute.**
 
-*Arzi* means "application". You say what you need from a government office, in any of 22 Indian languages or English. Arzi tells you what to do today, writes the application in the language the office works in, and shows you every line of it in your own language before you sign. Then it keeps the office's deadline for you, and writes the next letter if the office doesn't answer.
+A pension that stopped. A name missing from the ration card. A complaint nobody answered. People leave these for months, because the form is in a language they don't read well and the first step isn't clear.
+
+With Arzi (the word means "application") you say what is wrong, in any of 22 Indian languages or English. It gives you one small step for today, writes the application in the language the office works in, and shows you every line in your own language before you sign. Then it counts the office's days, and writes the next letter if the office doesn't answer.
 
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 
@@ -18,13 +20,16 @@ https://github.com/user-attachments/assets/fcf0f3ac-f224-4fc9-bbdf-2f2b3bafe1bb
 
 ## The main job
 
-People put off government work because of three things: the form is in a language they don't read well, nobody tells them the first step, and after they submit, nobody tells them when the office is late.
+Arzi takes away the reasons for putting office work off, from the first sentence to the office's answer:
 
-Arzi does that work from start to finish:
-
-1. **Before:** it turns a spoken sentence into a letter ready to sign, and into small steps, with the first one for today.
-2. **At the office:** it translates between the person and the officer.
-3. **After:** it counts the office's days, checks the reply against what was asked, and writes the reminder or the appeal.
+| Why people put it off | What Arzi does |
+|---|---|
+| "I don't know where to start" | Turns one spoken sentence into short steps, with the first one for today |
+| "It's too much for now" | *Make it smaller* splits a step into two or three of about five minutes each |
+| "I can't write it in their language" | Writes the letter in the office's language, with the same letter in yours beside it |
+| "I'll do it later" | Asks when. "Tomorrow at ten" is enough. The reminder rings while Arzi is open, and one press puts it in your calendar |
+| "I won't understand the officer" | Translates between the two of you at the counter |
+| "I submitted it, and nothing happened" | Counts the days the office has, checks its reply against what you asked, and writes the reminder or the appeal |
 
 It is for anyone who has to deal with an office in a language that isn't their own, and for the neighbour, shopkeeper or volunteer who fills in forms for many people.
 
