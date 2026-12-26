@@ -250,5 +250,21 @@
 "s_ready": "Your file is ready: {n} pages, {size}",
 "s_share": "Send the file",
 "big": "Bigger and simpler",
-"big_off": "Normal size"
+"big_off": "Normal size",
+"photo_any": "Photograph any paper",
+"reading_any": "Reading the paper",
+"n_paper": "What the paper says",
+"blanks": "Still empty",
+"fill_any": "Say these details in one go. Both copies fill in.",
+"snap": "Photograph the receipt",
+"snap_ok": "Read from the photo. Please check it.",
+"looking": "Looking on government websites",
+"found1": "Found just now. Please check it with the office.",
+"rc_which": "Which paperwork is this receipt for?",
+"follows": "Follows the office's format on {site}",
+"kinds": "What can I ask for?",
+"how_dictate": "Details filled in from speech",
+"how_look": "Paper recognised",
+"how_find": "Government websites searched",
+"how_details": "Details matched"
 }

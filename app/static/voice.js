@@ -5,13 +5,13 @@
 const LONGEST = 120, QUIET = 3.5;                                              // seconds: the longest message, and the silence that ends one
 
 export class Ear {
-  constructor({level = () => {}, words = () => {}, quiet = () => {}} = {}) { Object.assign(this, {level, words, quiet, heard: '', final: null, waiting: [], spoke: 0, silent: 0, floor: .01, secs: 0}); }
+  constructor({level = () => {}, words = () => {}, quiet = () => {}, longest = LONGEST, live = true} = {}) { Object.assign(this, {level, words, quiet, longest, wantsLive: live, heard: '', final: null, waiting: [], spoke: 0, silent: 0, floor: .01, secs: 0}); }
 
   async open(lang) {
     this.mic = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
     const kind = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(k => window.MediaRecorder?.isTypeSupported(k));
     this.rec = new MediaRecorder(this.mic, kind ? {mimeType: kind, audioBitsPerSecond: 32000} : {}); this.parts = []; this.rec.ondataavailable = e => e.data.size && this.parts.push(e.data); this.rec.start(500);
-    if (lang !== 'auto') this.live(lang);
+    if (lang !== 'auto' && this.wantsLive) this.live(lang);
     try {
       const c = this.ctx = new AudioContext(); await c.audioWorklet.addModule('/static/pcm.js');
       const node = new AudioWorkletNode(c, 'pcm'); node.port.onmessage = e => this.piece(e.data); c.createMediaStreamSource(this.mic).connect(node); await c.resume();
@@ -33,7 +33,7 @@ export class Ear {
     if (this.ready) this.ws?.send(piece); else if (this.ws && this.waiting.length < 100) this.waiting.push(piece);
     this.level(level); this.secs += .1; this.floor += (Math.min(level, this.floor * 2) - this.floor) * .05;
     if (level > Math.max(.012, this.floor * 2.6)) { this.spoke += .1; this.silent = 0; } else this.silent += .1;
-    if (this.secs > LONGEST || (this.spoke > .6 && this.silent > QUIET)) { this.secs = -1e9; this.quiet(); }
+    if (this.secs > this.longest || (this.spoke > .6 && this.silent > QUIET)) { this.secs = -1e9; this.quiet(); }
   }
   async close() {                                                              // {text} or {blob, name}
     this.ending = true;

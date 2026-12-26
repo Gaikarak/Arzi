@@ -14,10 +14,10 @@ import time
 from concurrent.futures import as_completed
 from typing import Iterator
 
-from app import clock, helper, kb, letter, notice, sarvam_client as sc, translate
+from app import clock, details, finder, helper, kb, letter, notice, paper, sarvam_client as sc, translate
 from app.config import Settings
 from app.guardrails import check_input, clean_output
-from app.lang import guess, normalise, office_lang
+from app.lang import STATES, guess, normalise, office_lang
 from app.store import Store
 
 log = logging.getLogger("arzi")
@@ -32,7 +32,7 @@ SAY_WHAT = "What should the reply say? Speak, or choose one."
 CHOICES = ["I have already done this. Please correct your records.", "I need more time. Please extend the last date.", "I do not agree with this notice. Please check it again."]
 LAST_DAY, READ_REPLY = "The last date is {date}.", "Read the reply and fill the blanks"
 SUBMIT_BY, SUBMIT = "Submit the reply by {date} and keep a stamped copy", "Submit the reply and keep a stamped copy"
-FIXED = [NO_IDS, BLOCKED, UNKNOWN, READY, ELSEWHERE, SAY_WHAT, *CHOICES, *(d for d, _ in PLAIN_STEPS), LAST_DAY, READ_REPLY, SUBMIT_BY, SUBMIT, *notice.OPENINGS]
+FIXED = [NO_IDS, BLOCKED, UNKNOWN, READY, ELSEWHERE, SAY_WHAT, *CHOICES, *(d for d, _ in PLAIN_STEPS), LAST_DAY, READ_REPLY, SUBMIT_BY, SUBMIT, *notice.OPENINGS, *paper.FIXED, *finder.FIXED]
 WRONG = 0.5
 RECENT = 3600   # a further question belongs to the work touched in the last hour
 
@@ -129,6 +129,8 @@ def answer(words: str, service: dict, lang: str, state: str, s: Settings) -> dic
     extra = [] if kb.covers(service, state) else [ELSEWHERE]
     base = {"sources": service["sources"], "checked_for": service.get("states") or []}
     if not service["facts"]:
+        if found := finder.find(words, STATES[state][0] if state in STATES else "", s):
+            return _found(found, lang, s)
         does = translate.say([d for d, _ in PLAIN_STEPS], lang, s)
         return {**base, "reply": translate.say([READY], lang, s)[0], "documents": [], "by": "fixed", "steps": _plain_steps(does)}
     reply, steps, by = _facts(words, service, s)
@@ -144,6 +146,18 @@ def answer(words: str, service: dict, lang: str, state: str, s: Settings) -> dic
             steps = [{**x, "do": next(said).strip(" .।")} for x in steps]
             steps = [{**x, "why": next(said) if x["why"] else ""} for x in steps]
     return {**base, "reply": " ".join(translate.say(extra, lang, s) + reply), "steps": steps, "documents": translate.say(service["documents"], lang, s), "by": by}
+
+
+def _found(d: dict, lang: str, s: Settings) -> dict:
+    """What the agent read on government pages, in the person's language, with where it comes from."""
+    steps, papers = [{"do": x["do"], "en": x["do"], "why": x["why"], "minutes": None} for x in d["steps"]], d["documents"]
+    if lang != "en-IN" and (got := translate.lines([*(x["do"] for x in steps), *(x["why"] for x in steps if x["why"]), *papers], [lang], s)[lang]):
+        said = iter(l["text"] for l in got)
+        steps = [{**x, "do": next(said).strip(" .।")} for x in steps]
+        steps = [{**x, "why": next(said) if x["why"] else ""} for x in steps]
+        papers = [next(said) for _ in papers]
+    return {"reply": f"{translate.say([finder.FOUND], lang, s)[0]} {steps[0]['do']}.", "steps": steps, "documents": papers, "sources": d["sources"], "checked_for": [], "by": "agent",
+            "found": True, "format": d["format"], "office": d["office"]}
 
 
 def _of(case: dict, who: str) -> bool:
@@ -186,7 +200,8 @@ def ahead(case: dict, s: Settings) -> dict | None:
 
 def full(case: dict, s: Settings, store: Store) -> dict:
     n = case.get("notice")
-    return {**brief(case, s), **{k: case.get(k) for k in ("words", "reply", "steps", "documents", "sources", "checked_for", "letter", "receipt", "trace", "took_ms", "came", "sample")},
+    return {**brief(case, s), **{k: case.get(k) for k in ("words", "reply", "steps", "documents", "sources", "checked_for", "letter", "receipt", "trace", "took_ms", "came", "sample", "found")},
+            "format": {k: case["format"][k] for k in ("title", "url")} if case.get("format") else None,
             "notice": {**{k: v for k, v in n.items() if k != "raw"}, "left": _left(n)} if n else None, "ahead": ahead(case, s), "events": store.events(case["id"])}
 
 
@@ -232,11 +247,16 @@ class _Run:
                     was = {x["do"]: x for x in c.get("steps") or []}
                     c.update(steps=[{**x, **{k: v for k, v in was.get(x["do"], {}).items() if k in ("done", "at")}} for x in r["steps"]],
                              documents=r["documents"], sources=r["sources"], checked_for=r["checked_for"], reply=r["reply"])
+                    if r["by"] == "agent":
+                        c.update(found=True, format=r["format"], to_office=r["office"])
+                    elif r["by"] == "fixed":
+                        c["looked"] = True   # it is not searched for again
                 else:
                     c.update(letter=r, office_lang=r["office_lang"], state=r["state"] or c["state"])
                 case = c
             if kind == "letter":
-                store.event(case["id"], "written", langs=[x["lang"] for x in r["copies"]])
+                if (store.events(case["id"]) or [{}])[-1].get("kind") != "written":   # the same letter, now in the office's format, is one event
+                    store.event(case["id"], "written", langs=[x["lang"] for x in r["copies"]])
                 yield {"type": "letter", "letter": r, "case": brief(case, s)}
             else:
                 yield {"type": "answer", **r, "steps": case["steps"], "ms": self.ms()}
@@ -279,19 +299,61 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
     yield {"type": "case", "case": run.step(lambda: brief(case, s))}
 
     work = {}
-    if not case.get("notice") and not case.get("kind"):   # a notice and an appeal keep the steps they came with
+    if not case.get("notice") and not case.get("kind") and not case.get("found") and not case.get("looked"):   # a notice and an appeal keep the steps they came with
         work["answer"] = lambda: answer("\n".join(words[-4:]), service, lang, case["state"], s)
     if case.get("kind") or (case.get("letter") or {}).get("by") == "rules":
         work["letter"] = lambda: letter.introduce(case["letter"], g.text, s)
     elif not case["submitted"]:   # a letter the office already has is not rewritten
         work["letter"] = lambda: letter.write(words, service, lang, s, case.get("office"), case["state"] if case.get("picked") else "", case.get("fixed"))
     yield from run.parts(case, work)
+    case = store.case(secret, case["id"])
+    if case and "letter" in work and case.get("found") and case.get("letter") and not case["submitted"]:   # the office's own format, once the agent has found it
+        form, to = case.get("format") or {}, case.get("to_office") or ""
+        yield from run.parts(case, {"letter": lambda: details.follow(case["letter"], form.get("asks") or [], to, "\n".join(words), s)})
     yield run.done(how=how)
 
 
+def _reply(run: _Run, text: str, lang: str) -> Iterator[dict]:
+    yield {"type": "reply", "text": run.say(text, lang), "lang": lang}
+    yield run.done(how="photo")
+
+
+def _form(d: dict, run: _Run, lang: str, who: str) -> Iterator[dict]:
+    """A form with empty boxes: what to write in each, in the person's language, as a list to tick off."""
+    s, store = run.s, run.store
+    does, about = [f"{b['box']}: {b['write']}" for b in d["boxes"]], d["about"] or "Form"
+    flat = [*does, about, *([d["from"]] if d["from"] else [])]
+    got = run.step(lambda: translate.lines(flat, [lang], s))[lang]
+    mine = [x["text"] for x in got] if got else flat
+    n = {"from": d["from"], "about": about, "asks": [], "deadline": None, "counted": False, "date": None, "reference": "", "amount": "", "lang": lang, "boxes": [], "raw": {}, "kind": "form",
+         "about_mine": mine[len(does)], "from_mine": mine[-1] if d["from"] else ""}
+    case = store.new_case(run.secret, "application", lang, lang, "", who=who, words=[f"NOTICE The person has a form to fill. About: {about}. From: {d['from']}."], notice=n, steps=[], documents=[], sources=[], checked_for=[])
+    store.event(case["id"], "notice", reference="", deadline=None)
+    yield {"type": "notice", "notice": full(case, s, store)["notice"]}
+    yield {"type": "case", "case": brief(case, s)}
+    steps = [{"do": m.strip(" .।"), "en": en, "why": "", "minutes": None} for m, en in zip(mine, does)] + [{"do": run.say(paper.SIGN, lang), "en": paper.SIGN, "why": "", "minutes": None}]
+    yield from run.parts(case, {"answer": lambda: {"reply": translate.say([paper.IS_FORM], lang, s)[0], "steps": steps, "documents": [], "sources": [], "checked_for": [], "by": "notice"}})
+    yield run.done(how="photo")
+
+
 def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: str, lang: str | None = None, steps: list | None = None, who: str = "") -> Iterator[dict]:
-    """A photo of a notice: what it says, what it asks and by when. The reply is written once the person says what they want."""
+    """A photo of any paper. For a notice, a bill or a refusal: what it says, what it asks and by when. The reply is written
+    once the person says what they want."""
     run, lang = _Run(s, store, secret, steps), normalise(lang, s.default_lang)
+    seen = run.step(lambda: paper.look(image, filename.rsplit(".", 1)[-1], s))
+    kind = seen.get("kind", "notice")
+    if kind == "identity":
+        yield from _reply(run, paper.IDENTITY, lang)
+        return
+    if kind == "receipt" and (seen["date"] or seen["number"]):
+        waiting = [brief(c, s) for c in store.cases(secret) if c.get("letter") and not c["submitted"] and not c["closed"] and _of(c, who)][:12]
+        if waiting:
+            yield {"type": "receipt", "date": seen["date"], "number": seen["number"], "cases": waiting}
+            yield run.done(how="photo")
+            return
+    if kind == "form" and seen["boxes"]:
+        yield from _form(seen, run, lang, who)
+        return
     try:
         n = run.step(lambda: notice.read(image, filename, s))
     except Exception as e:
@@ -310,7 +372,7 @@ def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: 
     submit = SUBMIT_BY if n["deadline"] else SUBMIT
     office, (opening, values) = n["lang"], notice.opening(n)
     case = store.new_case(secret, "application", lang, office, "", office=office, who=who, words=[notice.words(n)],
-                          notice={**n, "about_mine": mine.get(n["about"], ""), "from_mine": mine.get(n["from"], "")},
+                          notice={**n, "kind": kind, "about_mine": mine.get(n["about"], ""), "from_mine": mine.get(n["from"], "")},
                           fixed={"to": n["from"], "printed": {office: n["raw"]["from_office"]}, "open": opening, "values": values}, steps=[], documents=[], sources=[], checked_for=[])
     store.event(case["id"], "notice", **{k: n[k] for k in ("reference", "deadline")})
     yield {"type": "notice", "notice": full(case, s, store)["notice"]}
@@ -319,7 +381,7 @@ def from_notice(image: bytes, filename: str, s: Settings, store: Store, secret: 
     made = [*({"do": mine[a].strip(" .।"), "en": a, "why": "", "minutes": None} for a in asks), {"do": fixed(READ_REPLY), "en": READ_REPLY, "why": "", "minutes": 5},
             {"do": fixed(submit), "en": submit.replace("{date}", last["en-IN"]), "why": "", "minutes": 30}]
     yield from run.parts(case, {"answer": lambda: {"reply": reply, "steps": made, "documents": [], "sources": [], "checked_for": [], "by": "notice"}})
-    yield {"type": "choices", "ask": run.say(SAY_WHAT, lang), "items": run.step(lambda: translate.say(CHOICES, lang, s))}
+    yield {"type": "choices", "ask": run.say(SAY_WHAT, lang), "items": run.step(lambda: translate.say(paper.CHOICES.get(kind, CHOICES), lang, s))}
     yield run.done(how="photo")
 
 

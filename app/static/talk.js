@@ -1,7 +1,8 @@
 // The opening screen: say it in your language, over a sunrise flight across India.
 import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, setBig, toast, oops, font, ask, api} from '/static/core.js';
 import {Ear, hush, play} from '/static/voice.js';
-import {request, readNotice, put} from '/static/work.js';
+import {request, readNotice, put, cases, fetchCase} from '/static/work.js';
+import {submitted} from '/static/sheet.js';
 import {India, PLACES} from '/static/india.js';
 import {desk} from '/static/desk.js';
 
@@ -16,8 +17,8 @@ export function talk(open) {
       h('div.askbar', {}, h('button.mic', {type: 'button', onclick: press}, h('i', {}, icon('mic')), h('span.bars', {'aria-hidden': 'true'}, ...Array.from({length: BARS}, () => h('s'))), h('b', {role: 'status'}, t('press')))),
       h('form.typed', {hidden: true, onsubmit: e => { e.preventDefault(); const text = $('textarea', box).value.trim(); if (text) send({text}); }},
         h('textarea', {rows: 2, maxlength: 3000, placeholder: t('placeholder'), 'aria-label': t('placeholder'), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }}), h('button.go', {type: 'submit'}, t('send'))),
-      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo'), () => $('#photo').click()), h('a.quiet', {href: '#/scan'}, icon('scan'), h('span', {}, t('s_scan'))), S.big ? h('a.quiet', {href: '#/work'}, icon('paper'), h('span', {}, t('nav_work'))) : button('quiet', 'paper', t('ex_open'), examples)),
-      h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), button('quiet size', 'large', t(S.big ? 'big_off' : 'big'), () => setBig(!S.big), {'data-do': 'big'}), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
+      h('div.other', {}, button('quiet', 'keys', t('type'), typing), button('quiet', 'photo', t('photo_any'), () => $('#photo').click()), h('a.quiet', {href: '#/scan'}, icon('scan'), h('span', {}, t('s_scan'))), S.big ? h('a.quiet', {href: '#/work'}, icon('paper'), h('span', {}, t('nav_work'))) : button('quiet', 'paper', t('ex_open'), examples)),
+      h('div.low1', {}, h('p.safe', {}, icon('shield'), t('safe')), button('quiet size', 'paper', t('kinds'), kinds, {'data-do': 'kinds'}), button('quiet size', 'large', t(S.big ? 'big_off' : 'big'), () => setBig(!S.big), {'data-do': 'big'}), S.setup.app && !desk && h('a.quiet.getapp', {href: S.setup.app + (/Windows/.test(navigator.userAgent) ? '/download/Arzi-Setup.exe' : ''), rel: 'noopener'}, icon('save'), h('span', {}, t('d_get'))))),
     h('div.stagebox', {}, h('article.glass'), h('article.said')),
     h('div.langs', {role: 'group', 'aria-label': t('pick_lang')}, ...FIRST.map(c => h('button', {type: 'button', 'data-c': c, ...tongue(c), onclick: () => choose(c), title: langOf(c).en}, langOf(c).native)),
       h('button.more', {type: 'button', onclick: open.languages}, t('more', {n: S.setup.langs.length - FIRST.length})), h('button.pause', {type: 'button', 'aria-label': t('stop'), onclick: () => (stopped ? resume() : halt())}, icon('pause'))));
@@ -98,9 +99,20 @@ function typing() { const f = $('.typed', box), open = f.hidden; f.hidden = !ope
 // a photo of a notice ---------------------------------------------------------------------------------------------
 export async function notice(file) {
   if (busy) return; busy = true; clearInterval(timer);
-  if (box?.isConnected) { state('waiting', t('reading')); const src = /^image\//.test(file.type) ? URL.createObjectURL(file) : null; $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('reading')), h('span', {}, t('not_kept'))), src ? h('div.scan', {}, h('img', {src, alt: ''})) : ''); $('.said', box).replaceChildren(); }
+  if (box?.isConnected) { state('waiting', t('reading_any')); const src = /^image\//.test(file.type) ? URL.createObjectURL(file) : null; $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('reading_any')), h('span', {}, t('not_kept'))), src ? h('div.scan', {}, h('img', {src, alt: ''})) : ''); $('.said', box).replaceChildren(); }
   const idle = () => { busy = false; if (box?.isConnected) { state('idle', t('press')); show(false); } };
-  await readNotice(file, {nothing: idle, case: id => { busy = false; box.open.work(id); }}); busy = false;
+  await readNotice(file, {nothing: idle, reply: e => { idle(); ask(() => h('p.told2', tongue(e.lang), e.text)); }, receipt: e => { idle(); belongs(e); }, case: id => { busy = false; box.open.work(id); }}); busy = false;
+}
+
+// a receipt: which paperwork is it for? Then the usual dialog, filled in, for the person to check
+function belongs(d) {
+  ask(end => h('div', {}, h('h2', {}, t('rc_which')), h('div.kinds', {}, ...d.cases.map(c => h('button', {type: 'button', onclick: () => end(c.id)}, h('b', tongue(c.lang), c.title), c.who && h('small', {}, c.who))))))
+    .then(async id => { if (!id) return; try { if (!cases.get(id)?.letter) await fetchCase(id); box.open.work(id); setTimeout(() => submitted(cases.get(id), d.number, d.date), 250); } catch (e) { oops(e); } });
+}
+async function kinds() {                                                       // everything that Arzi has checked steps for
+  let all; try { all = (await api(`/api/setup?lang=${S.lang}`)).services; } catch (e) { return oops(e); }
+  const x = await ask(end => h('div', {}, h('h2', {}, t('kinds')), h('div.kinds', {}, ...all.map(s => h('button', {type: 'button', onclick: () => end(s.title)}, h('b', {}, s.title))))));
+  if (!x) return; if ($('.typed', box).hidden) typing(); const f = $('textarea', box); f.value = `${x}. `; f.focus();
 }
 
 // examples that open at once: whole results that Arzi made before, so they need no credit ---------------------------

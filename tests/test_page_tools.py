@@ -1,0 +1,125 @@
+"""The newer tools in a real browser: details said in one go, any paper from a photo, a receipt, and steps the agent found."""
+import re
+from dataclasses import replace
+
+import pytest
+
+from app import clock, finder, main
+from tests.test_finder import GOT, SITE
+from tests.test_pages import browser, site  # noqa: F401
+from tests.test_notice import photo  # noqa: F401
+
+expect = pytest.importorskip("playwright.sync_api").expect
+PIC = {"name": "p.jpg", "mimeType": "image/jpeg", "buffer": b"\xff\xd8x"}
+WIDTHS = pytest.mark.parametrize("width", [1366, 375])
+
+
+@pytest.fixture
+def page(browser, site, width):
+    p, wrong = browser.new_page(viewport={"width": width, "height": 780}, reduced_motion="reduce"), []
+    p.on("pageerror", lambda e: wrong.append(str(e)))
+    p.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(body="", content_type="text/css"))
+    p.add_init_script("window.WebSocket = class { constructor() { window.live = (window.live ?? 0) + 1; setTimeout(() => this.onclose?.(), 5); } send() {} close() {} }")
+    p.set_default_timeout(8000)
+    p.goto(site)
+    p.wait_for_selector(".hero .mic")
+    yield p
+    assert not wrong and p.evaluate("document.documentElement.scrollWidth <= innerWidth"), wrong or "scrolls sideways"
+    p.close()
+
+
+def write(page, text="add my son to the ration card"):
+    page.locator(".other .quiet").first.click()
+    page.locator(".typed textarea").fill(text)
+    page.locator(".typed .go").click()
+    page.wait_for_selector(".sheet .page .line .ink")
+    page.wait_for_selector(".sheet .bar:not(.busy)")
+
+
+@WIDTHS
+def test_one_recording_fills_the_blanks_and_shows_which_lines_changed(site, online, page, width):
+    online["dictated"] = ("I am Sunita Patil from Vadgaon", {"b0": "Sunita Patil", "b1": "Vadgaon village"}, "en-IN")
+    write(page)
+    assert page.locator(".empty li").count() == 2
+    page.evaluate("window.live = 0")
+    page.locator(".empty .btn").click()
+    page.wait_for_selector(".empty.hearing")
+    page.wait_for_timeout(600)
+    page.locator(".empty .btn").click()
+    page.wait_for_selector(".line.fresh")
+    assert "Sunita Patil" in page.locator(".page").first.inner_text() and page.locator(".empty").count() == 0
+    assert page.evaluate("window.live") == 0, "Dictate hears the recording, so the live words are not paid for as well"
+
+
+@WIDTHS
+def test_words_that_fill_nothing_wait_in_the_bar(site, online, page, width):
+    online["dictated"] = ("make it two months", {}, "en-IN")
+    write(page)
+    page.locator(".empty .btn").click()
+    page.wait_for_selector(".empty.hearing")
+    page.wait_for_timeout(500)
+    page.locator(".empty .btn").click()
+    expect(page.locator(".bar input")).to_have_value("make it two months")
+
+
+@WIDTHS
+def test_a_receipts_photo_fills_the_dialog_and_the_person_saves(site, photo, page, width):
+    write(page)
+    photo["look"] = {"kind": "receipt", "date": clock.today().strftime("%d/%m/%Y"), "number": "MH-4471"}
+    page.locator("aside > .btn.wide").click()
+    with page.expect_file_chooser() as f:
+        page.locator("dialog .btn.snapit").click()
+    f.value.set_files(PIC)
+    expect(page.locator("dialog .field input").first).to_have_value("MH-4471")
+    assert page.locator("dialog .checkit").is_visible()
+    page.locator("dialog .btn.strong").click()
+    page.wait_for_selector(".page1 .big")
+
+
+@WIDTHS
+def test_a_receipt_on_the_first_page_finds_its_paperwork(site, photo, page, width):
+    write(page)
+    photo["look"] = {"kind": "receipt", "date": "", "number": "MH-4471"}
+    page.goto(site + "/#/")
+    page.wait_for_selector(".hero .mic")
+    page.locator("#photo").set_input_files(PIC)
+    page.locator("dialog .kinds button").first.click()
+    expect(page.locator("dialog .field input").first).to_have_value("MH-4471")
+
+
+@WIDTHS
+def test_a_form_shows_what_to_write_in_each_box(site, photo, page, width):
+    photo["look"] = {"kind": "form", "about": "Water connection", "from": "Municipal Council", "boxes": [{"box": "Name", "write": "Your full name"}, {"box": "Property number", "write": "From your tax bill"}]}
+    page.locator("#photo").set_input_files(PIC)
+    page.wait_for_selector(".all li")
+    assert page.locator(".all li").count() == 3 and page.locator(".notice .by").count() == 0 and page.locator(".choices").count() == 0
+
+
+@WIDTHS
+def test_an_identity_paper_gets_an_answer_and_leaves_nothing(site, photo, page, width):
+    photo["look"] = {"kind": "identity"}
+    page.locator("#photo").set_input_files(PIC)
+    page.wait_for_selector("dialog .told2")
+    assert "identity paper" in page.locator("dialog .told2").inner_text() and page.locator(".scan img").count() == 0
+
+
+@WIDTHS
+def test_steps_from_the_agent_say_where_they_come_from(site, online, page, width, monkeypatch):
+    monkeypatch.setattr(main, "S", replace(main.S, agent_id="agent-1"))
+    monkeypatch.setattr(finder, "_turn", lambda words, s: (GOT, [SITE]))
+    finder.reset()
+    online["service"] = "application"
+    page.reload()
+    page.wait_for_selector(".hero .mic")
+    write(page, "caste certificate")
+    page.wait_for_selector(".foundnow")
+    assert "mahadbt.maharashtra.gov.in" in page.locator(".follows").inner_text() and page.locator(".follows a").get_attribute("href") == SITE
+
+
+@WIDTHS
+def test_the_list_of_what_to_ask_for_starts_the_request(site, online, page, width):
+    page.locator("[data-do=kinds]").click()
+    page.wait_for_selector("dialog .kinds button")
+    assert page.locator("dialog .kinds button").count() == len(main.kb.services())
+    page.locator("dialog .kinds button", has_text="PM-KISAN").click()
+    expect(page.locator(".typed textarea")).to_have_value(re.compile("PM-KISAN"))

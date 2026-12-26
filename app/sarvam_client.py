@@ -1,7 +1,8 @@
 """Every call to Sarvam lives here, over one shared connection.
 
 Saaras hears, Sarvam 105B thinks, Sarvam Prism checks, Sarvam Translate and Mayura translate, Bulbul speaks and
-Document AI reads photos. Each call has a time limit and one retry, and is timed and priced. When Sarvam asks for a
+Document AI reads photos. Dictate fills a form from speech, and a model on Token Factory
+looks at a picture and says what it is. Each call has a time limit and one retry, and is timed and priced. When Sarvam asks for a
 pause, because many people are using Arzi at once, the call waits and goes on. When Sarvam keeps failing, that service
 is skipped for a short while, so a person gets the fallback at once instead of waiting.
 
@@ -28,6 +29,7 @@ FALLBACK_TTS_MODEL = "bulbul:v4-flash"
 TRANSLATE, TRANSLATE_2, CHECK, EXTRACT = "sarvam-translate:v1", "mayura:v1", "sarvam-prism", "doc-ai-extract"
 # Rupees, from docs.sarvam.ai on 25 Dec 2026: chat and checks per million tokens, text per 1,000 characters, speech per minute.
 CHAT_IN, CHAT_CACHED, CHAT_OUT, CHECK_RATE, TEXT_RATE, HEAR_RATE, PAGE_RATE = 10.0, 0.25, 25.0, 4.0, 2.0, 0.49, 1.0
+DICTATE_RATE, LOOK_IN, LOOK_CACHED, LOOK_OUT = 0.5, 35.0, 10.0, 90.0   # Dictate per minute; gemma4 on Token Factory per million tokens
 TRIP, COOL = 3, 20.0   # after 3 failures in a row, wait 20 seconds before trying that service again
 WAITS = (0.6, 1.2, 2.4)   # seconds, when Sarvam says "too many requests": its allowance refills all the time
 
@@ -163,6 +165,40 @@ def transcribe(audio: bytes, filename: str, s: Settings, language: str | None = 
               lambda: c.speech_to_text.transcribe(file=f, model=s.stt_model, mode="transcribe", language_code=language or "unknown", request_options=_limits(30)),
               lambda r: (minutes, minutes * HEAR_RATE))
     return r.transcript.strip(), r.language_code
+
+
+def dictate(audio: bytes, filename: str, s: Settings, language: str, rules: str, reference: str = "") -> tuple[str, dict, str | None]:
+    """Sarvam Dictate, up to 30 seconds. Returns the finished words, the form that `rules` describe, and the language."""
+    c = client(s)
+    f = io.BytesIO(audio)
+    f.name = filename or "speech.webm"
+    minutes = len(audio) / (32000 if f.name.endswith(".wav") else 4000) / 60
+    code = {"od-IN": "or-IN"}   # Dictate's own code for Odia
+    r = _call("dictate", "dictate",
+              lambda: c.dictate.transcribe(file=(f.name, audio), language_code=code.get(language, language), output_rules=rules, request_options=_limits(45),
+                                           **({"context": {"reference": reference}} if reference else {})),
+              lambda r: (minutes, minutes * DICTATE_RATE))
+    try:
+        form = parse_json(getattr(r.output, "text", None) or "{}")
+    except ValueError:
+        form = {}
+    return r.text.strip(), form, {v: k for k, v in code.items()}.get(r.language_code, r.language_code)
+
+
+def look(image: bytes, kind: str, ask: str, s: Settings) -> dict:
+    """A model on Sarvam Token Factory looks at a picture and answers in JSON."""
+    c = client(s)
+    url = f"data:image/{'jpeg' if kind == 'jpg' else kind};base64,{base64.b64encode(image).decode()}"
+
+    def price(r: Any) -> tuple[float, float]:
+        u = getattr(r, "usage", None)
+        tin, tout = getattr(u, "prompt_tokens", 0) or 0, getattr(u, "completion_tokens", 0) or 0
+        old = getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", 0) or 0
+        return tin + tout, ((tin - old) * LOOK_IN + old * LOOK_CACHED + tout * LOOK_OUT) / 1e6
+    r = _call("look", s.vision_model,
+              lambda: c.chat.completions_v2(model=s.vision_model, temperature=0.1, max_tokens=1500, request_options=_limits(30),
+                                            messages=[{"role": "user", "content": [{"type": "text", "text": ask}, {"type": "image_url", "image_url": {"url": url}}]}]), price)
+    return parse_json(r.choices[0].message.content or "{}")
 
 
 def _voice(text: str, lang: str, s: Settings) -> dict[str, Any]:

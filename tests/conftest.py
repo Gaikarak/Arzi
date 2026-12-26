@@ -49,5 +49,7 @@ def online(monkeypatch, fresh):
     monkeypatch.setattr(sc, "translate", lambda text, a, b, s, model=sc.TRANSLATE: "\n".join(f"{b[:2]}:{l}" for l in text.split("\n")))
     monkeypatch.setattr(sc, "decide", lambda state, qs, s: {k: 0.9 if any(w in q for w in log["wrong"]) else 0.02 for k, q in qs.items()})
     monkeypatch.setattr(sc, "transcribe", lambda *a, **k: log["heard"])
+    monkeypatch.setattr(sc, "look", lambda image, kind, ask, s: log.get("look", {}))
+    monkeypatch.setattr(sc, "dictate", lambda audio, name, s, **k: log.setdefault("asked", []).append(k) or log["dictated"])
     monkeypatch.setattr(sc, "speak_stream", lambda text, lang, s: iter([b"ID3", text.encode()]))
     return log

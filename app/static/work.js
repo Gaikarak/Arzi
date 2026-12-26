@@ -19,6 +19,7 @@ export async function request(path, fields, on = {}) {
       else if (e.type === 'empty') { toast(t('e_empty'), true); on.nothing?.(); }
       else if (e.type === 'unread') { toast(t('e_unread'), true); on.nothing?.(); }
       else if (e.type === 'reply') on.reply?.(e);
+      else if (e.type === 'receipt') on.receipt?.(e);
       else if (e.type === 'case') { id = e.case.id; S.who = ''; put({letter: null, steps: [], ...cases.get(id), ...e.case, notice: on.notice ?? cases.get(id)?.notice, busy: path.endsWith('ask') ? {letter: !e.case.submitted, answer: !fields.case} : {answer: true}}, 'new'); on.case?.(id); }
       else if (e.type === 'notice') { on.notice = e.notice; if (id) put({id, notice: e.notice}, 'notice'); on.read?.(e.notice); }
       else if (e.type === 'answer') { const {type, ...a} = e; put({id, ...a, busy: {...cases.get(id).busy, answer: false}}, 'answer'); }
@@ -43,5 +44,5 @@ export async function smallPhoto(file) {                                       /
 }
 export async function readNotice(file, on = {}) {
   const small = await smallPhoto(file), url = /^image\//.test(small.type) ? URL.createObjectURL(small) : null;
-  return request('/api/notice', {image: [small, small.type === 'application/pdf' ? 'notice.pdf' : 'notice.jpg']}, {...on, case: id => { put({id, photo: url}, 'photo'); on.case?.(id); }});
+  return request('/api/notice', {lang: S.lang, image: [small, small.type === 'application/pdf' ? 'notice.pdf' : 'notice.jpg']}, {...on, case: id => { put({id, photo: url}, 'photo'); on.case?.(id); }});
 }

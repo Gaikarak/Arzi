@@ -105,3 +105,24 @@ def test_connections_are_opened_ahead_without_the_key(monkeypatch):
         f.result()
     assert asked and all("k" not in str(k.get("headers", "")) and u == "https://api.sarvam.ai/" for u, k in asked)
     assert sc.warm(Settings(api_key="")) == []
+
+
+def test_dictate_sends_the_form_and_reads_its_answer(monkeypatch):
+    sent = {}
+    r = SimpleNamespace(text="मैं सुनीता", transcript="उम मैं सुनीता", language_code="or-IN", output=SimpleNamespace(text='{"b0": "Sunita"}'))
+    monkeypatch.setattr(sc, "client", lambda s: SimpleNamespace(dictate=SimpleNamespace(transcribe=lambda **k: sent.update(k) or r)))
+    with sc.tracing() as trace:
+        assert sc.dictate(b"x" * 4000 * 60, "a.webm", S, language="od-IN", rules="R", reference="Sunita Patil") == ("मैं सुनीता", {"b0": "Sunita"}, "od-IN")
+    assert sent["output_rules"] == "R" and sent["language_code"] == "or-IN" and sent["context"] == {"reference": "Sunita Patil"}
+    assert trace[0]["what"] == "dictate" and trace[0]["rupees"] == pytest.approx(0.5)
+
+
+def test_a_picture_goes_to_token_factory_and_comes_back_as_facts(monkeypatch):
+    sent = {}
+    r = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=1000, completion_tokens=100, prompt_tokens_details=None), choices=[SimpleNamespace(message=SimpleNamespace(content='```json\n{"kind": "bill"}\n```'))])
+    monkeypatch.setattr(sc, "client", lambda s: SimpleNamespace(chat=SimpleNamespace(completions_v2=lambda **k: sent.update(k) or r)))
+    with sc.tracing() as trace:
+        assert sc.look(b"\xff\xd8", "jpg", "What is this?", S) == {"kind": "bill"}
+    part = sent["messages"][-1]["content"][-1]
+    assert part["type"] == "image_url" and part["image_url"]["url"].startswith("data:image/jpeg;base64,") and sent["model"] == S.vision_model
+    assert trace[0]["what"] == "look" and trace[0]["rupees"] == pytest.approx(0.044)
