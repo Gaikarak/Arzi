@@ -144,13 +144,14 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 |---|---|
 | Invented sentences caught in letters (`eval.letters`) | 38 of 38, with no true sentence flagged |
 | The right office suggested (`eval.offices`) | 40 of 40 |
-| Requests in 23 languages sorted correctly (`eval.run_eval`) | 134 of 135 |
+| Requests in 23 languages sorted correctly (`eval.run_eval`), 27 December 2026 | 144 of 145 |
+| Photos of papers recognised: licence, voter ID, passport, vehicle papers, ration card, certificates, traffic fine, tax bill, form, refusal, receipt, land notice (samples drawn for the test, 27 December 2026) | 14 of 14 |
 | Wrong translations caught (`eval.translation`) | 11 of 11 |
 | Requests marked answered or not answered correctly (`eval.answers`) | 56 of 57 |
 | Spoken words that keep their day, paper and place in English (`eval.spoken`) | 13 of 14; a translator alone 8 of 14 |
 | Questions of an information request kept or stopped correctly (`eval.questions`) | 23 of 23 |
 
-These are small sets written for this project, not an independent benchmark. They were measured before the five newest kinds of work and the tools named above were added.
+These are small sets written for this project, not an independent benchmark. The others were measured before the five newest kinds of work and the tools named above were added.
 
 ### When many people ask at once
 

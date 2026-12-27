@@ -131,3 +131,14 @@ def test_searches_do_not_hold_up_other_peoples_letters(web, agent, monkeypatch):
     for t in others:
         t.join()
     assert "letter" in got and took < 3
+
+
+@pytest.mark.parametrize("office", ["Urban local body for your city or town", "Your ward office"])
+def test_a_letter_is_not_addressed_to_your_office(web, agent, office):
+    agent["got"] = ({**GOT, "office": office}, [SITE])
+    assert finder.find("a street light", "Bihar", main.S)["office"] == ""
+
+
+def test_a_forms_instructions_are_not_copied_into_the_letter(web, agent):
+    agent["got"] = ({**GOT, "particulars": ["Service applied for (tick 'Duplicate Driving Licence')", "Class of vehicle(s)", "Licensing authority that issued the licence and its address and office code"]}, [SITE])
+    assert finder.find("a lost licence", "Uttar Pradesh", main.S)["format"]["asks"] == ["Service applied for", "Class of vehicle"]

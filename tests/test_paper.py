@@ -36,6 +36,7 @@ def test_an_identity_paper_is_not_kept(web, photo, monkeypatch):
     photo["look"] = {"kind": "identity", "about": "Aadhaar card of 1234 5678 9012"}
     r = send(web, "en-IN")
     assert "identity paper" in events(r)["reply"]["text"] and "5678" not in r.text and web.get("/api/cases").json() == []
+    assert "Tell me what you need an office to do" in events(r)["reply"]["text"], "a licence that is lost or wrong is why they are here: say what comes next"
 
 
 def test_a_receipt_on_the_first_page_asks_which_paperwork_it_belongs_to(web, photo):

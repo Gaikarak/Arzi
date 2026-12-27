@@ -116,7 +116,10 @@ def find(words: str, state: str, s: Settings) -> dict | None:
     steps = [x for x in steps if len(x["do"]) > 5][:6]
     if not steps:
         return None
-    asked = [a for a in (_say(p, 60) for p in d.get("particulars") or []) if a and "[" not in a][:12]
+    asked = [a for a in (_say(re.sub(r"\s*\([^)]*\)", "", str(p)), 60) for p in d.get("particulars") or []) if a and "[" not in a and not a.endswith("…")][:12]   # a label, without the form's own instructions
     form = {"title": _say(d.get("format_title"), 120), "url": d["format_url"], "asks": asked} if real(d.get("format_url")) and asked else None
-    return {"steps": steps, "documents": [x for x in (_say(p, 100) for p in d.get("documents") or []) if x][:6], "office": _say(re.split(r"\s*(?:\(|/|—|;| - )", str(d.get("office") or ""))[0], 80),
+    office = _say(re.split(r"\s*(?:\(|/|—|;| - )", str(d.get("office") or ""))[0], 80)
+    if re.search(r"\byour\b", office, re.I):   # advice to the reader, not a name that can stand on a letter
+        office = ""
+    return {"steps": steps, "documents": [x for x in (_say(p, 100) for p in d.get("documents") or []) if x][:6], "office": office,
             "sources": list(dict.fromkeys(x["url"] for x in steps))[:3], "format": form}
