@@ -16,7 +16,17 @@ https://github.com/user-attachments/assets/fcf0f3ac-f224-4fc9-bbdf-2f2b3bafe1bb
 
 **The demo video** (4 minutes, with sound and captions). The first part is one real take of the running app, with live Sarvam calls. The second part shows the helper's screens with the app's ready-made examples, and says so.
 
-[The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [Limits](#limits)
+[Try it in one minute](#try-it-in-one-minute) · [The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [Limits](#limits)
+
+## Try it in one minute
+
+Open the live app given with our hackathon entry, or [run it](#run-it) on your computer. There is no account to make. The examples below open at once, need no key and use no credits, and nothing is sent to any office. Choose **English** at the top right first.
+
+1. **See the point of Arzi.** On the first screen press **Open an example**, then **What the office answered**. A person asked an office three questions. Arzi shows the days left to answer, marks two questions as not answered, and has the next letter ready: press **Read the letter**.
+2. **See the two copies.** Go back to the first screen, press **Open an example** and choose the widow pension. The letter is in Hindi for the office and in Punjabi for the person, line by line. Touch a line to light up its twin. **How Arzi did this**, at the bottom, lists the Sarvam models that made it and how long each took.
+3. **See it help many people.** Press **Open an example**, then **Show an example day**: six invented people, with those who need something today first.
+
+**Then try your own words.** On the live app choose a state under **Where is the office?**, press the yellow button and speak, or press **Type instead** and write "The street light near our house has not worked for two months". The letter arrives in that state's office language, with your copy in English beside it.
 
 ## The main job
 
