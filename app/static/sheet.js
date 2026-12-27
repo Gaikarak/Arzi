@@ -1,7 +1,7 @@
 // One application: what to do today, and the letter in two languages with every line tied to its twin.
 import {S, $, $$, h, t, api, icon, button, tongue, langOf, toast, oops, ask, day, clockTime, font} from '/static/core.js';
 import {Ear, play, hush} from '/static/voice.js';
-import {cases, act, request, fetchCase, put, smallPhoto} from '/static/work.js';
+import {cases, act, request, fetchCase, put, smallPhoto, watch, writeAgain} from '/static/work.js';
 import {desk} from '/static/desk.js';
 import {whose} from '/static/people.js';
 import {papers} from '/static/scan.js';
@@ -11,7 +11,7 @@ let box, id, go, active = null, reading = 0, ear = null, side = 0, fresh = [];
 
 export function sheet(caseId, open) {
   [id, go, active, side, fresh] = [caseId, open, null, 0, []]; box = h('section.sheet');
-  draw(); if (!cases.get(id)?.letter && !cases.get(id)?.busy) fetchCase(id).catch(e => { oops(e); go.list(); });
+  draw(); if (!cases.get(id)?.letter && !cases.get(id)?.busy?.letter) fetchCase(id).then(() => watch(caseId)).catch(e => { oops(e); go.list(); });
   return box;
 }
 export function leave() { quiet(); ear?.off(); ear = null; }
@@ -27,10 +27,13 @@ addEventListener('resize', () => box?.isConnected && ribbon());
 function draw() {
   const c = C(); if (!c) return box.replaceChildren(h('div.waiting', {}, h('p', {}, t('wait'))));
   const spot = $('.sheet .bar input', box)?.value; font(c.lang); font(c.office_lang);
-  box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || c.busy?.letter) && pair(c), c.letter && empty(c), c.letter && bar(c), papers(c), how(c)))].filter(Boolean));
+  box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || writing(c)) ? pair(c) : c.missing && unwritten(c), c.letter && empty(c), c.letter && bar(c), papers(c), how(c)))].filter(Boolean));
   if (spot) $('.bar input', box).value = spot;
   requestAnimationFrame(ribbon);
 }
+
+const writing = c => c.busy?.letter || (c.writing && !c.letter && (!c.notice || c.words?.length > 1));
+const unwritten = c => h('div.unwritten', {}, h('p', {}, t('e_failed')), button('btn strong', 'paper', t('again'), () => writeAgain(c.id)));   // it failed on the way; the words are saved
 
 function head(c) {
   const l = c.letter, to = l && l.copies[mine()].to, voice = l && l.copies.findLastIndex(x => langOf(x.lang).voice);
@@ -44,8 +47,9 @@ const plain = c => c.letter.copies.map(x => [`${x.labels.to}: ${x.to}`, `${x.lab
 
 // today -----------------------------------------------------------------------------------------------------------
 function today(c) {
-  if (c.busy?.answer && !c.steps?.length) return [h('div.today', {}, h('small', {}, t(c.service === 'application' && !c.notice && S.setup.finds ? 'looking' : 'today')), h('div.bones', {}, h('s'), h('s'), h('s')))];
+  if ((c.busy?.answer || c.writing) && !c.steps?.length) return [h('div.today', {}, h('small', {}, t(c.service === 'application' && !c.notice && S.setup.finds ? 'looking' : 'today')), h('div.bones', {}, h('s'), h('s'), h('s')))];
   const steps = c.steps ?? [], i = steps.findIndex(x => !x.done), x = steps[i], sent = c.submitted;
+  if (!steps.length && c.missing) return c.letter ? [unwritten(c)] : [];
   const submit = !sent && c.letter && button(i < 0 ? 'btn sun' : 'btn wide', 'check', t('i_submitted'), () => submitted(c));
   return [
     h('div.today', tongue(c.lang), h('small', {}, t('today')), x ? [h('h2', {}, x.do), (x.why || x.minutes) && h('p', {}, x.why, x.why && x.minutes ? ' ' : '', x.minutes ? h('span', {}, t('minutes', {n: x.minutes})) : ''), x.at && h('p.at', {}, icon('bell'), clockTime(x.at)),

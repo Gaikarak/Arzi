@@ -202,7 +202,7 @@ def full(case: dict, s: Settings, store: Store) -> dict:
     n = case.get("notice")
     return {**brief(case, s), **{k: case.get(k) for k in ("words", "reply", "steps", "documents", "sources", "checked_for", "letter", "receipt", "trace", "took_ms", "came", "sample", "found")},
             "format": {k: case["format"][k] for k in ("title", "url")} if case.get("format") else None,
-            "notice": {**{k: v for k, v in n.items() if k != "raw"}, "left": _left(n)} if n else None, "ahead": ahead(case, s), "events": store.events(case["id"])}
+            "notice": {**{k: v for k, v in n.items() if k != "raw"}, "left": _left(n)} if n else None, "ahead": ahead(case, s), "missing": bool(missing(case)), "events": store.events(case["id"])}
 
 
 def _left(n: dict) -> int | None:
@@ -295,22 +295,43 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
             c["office"] = office
         case = c
     store.event(case["id"], "said", lang=lang)
-    service, words = kb.get(case["service"]), [*case["words"], *(case.get("edits") or {}).values()]
     yield {"type": "case", "case": run.step(lambda: brief(case, s))}
+    yield from _write(run, case, lang, g.text)
+    yield run.done(how=how)
 
-    work = {}
+
+def _write(run: _Run, case: dict, lang: str, last: str, only: tuple[str, ...] = ("answer", "letter")) -> Iterator[dict]:
+    """The steps and the letter, side by side. `last` is what the person said last."""
+    s, store, secret = run.s, run.store, run.secret
+    service, words, work = kb.get(case["service"]), [*case["words"], *(case.get("edits") or {}).values()], {}
     if not case.get("notice") and not case.get("kind") and not case.get("found") and not case.get("looked"):   # a notice and an appeal keep the steps they came with
         work["answer"] = lambda: answer("\n".join(words[-4:]), service, lang, case["state"], s)
     if case.get("kind") or (case.get("letter") or {}).get("by") == "rules":
-        work["letter"] = lambda: letter.introduce(case["letter"], g.text, s)
+        work["letter"] = lambda: letter.introduce(case["letter"], last, s)
     elif not case["submitted"]:   # a letter the office already has is not rewritten
         work["letter"] = lambda: letter.write(words, service, lang, s, case.get("office"), case["state"] if case.get("picked") else "", case.get("fixed"))
+    work = {k: v for k, v in work.items() if k in only}
     yield from run.parts(case, work)
     case = store.case(secret, case["id"])
     if case and "letter" in work and case.get("found") and case.get("letter") and not case["submitted"]:   # the office's own format, once the agent has found it
         form, to = case.get("format") or {}, case.get("to_office") or ""
         yield from run.parts(case, {"letter": lambda: details.follow(case["letter"], form.get("asks") or [], to, "\n".join(words), s)})
-    yield run.done(how=how)
+
+
+def missing(case: dict) -> tuple[str, ...]:
+    """What should be there and is not, because something failed on the way. A notice waits for what the person wants to say."""
+    if case["submitted"] or case["closed"] or case.get("sample") or case.get("kind"):
+        return ()
+    n = case.get("notice")
+    return (*(["answer"] if not n and not case.get("steps") else []), *(["letter"] if not case.get("letter") and (not n or len(case["words"]) > 1) else []))
+
+
+def again(case: dict, s: Settings, store: Store, secret: str) -> Iterator[dict]:
+    """Writes what is missing from the words that are saved, so the person does not have to say them again."""
+    run = _Run(s, store, secret, None)
+    yield {"type": "case", "case": run.step(lambda: brief(case, s))}
+    yield from _write(run, case, case["lang"], case["words"][-1], missing(case))
+    yield run.done(how="again")
 
 
 def _reply(run: _Run, text: str, lang: str) -> Iterator[dict]:

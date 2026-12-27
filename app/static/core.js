@@ -102,15 +102,20 @@ export async function api(path, body, method = body === undefined ? 'GET' : 'POS
   const form = body instanceof FormData, r = await send(path, {method, ...(body === undefined || body === null ? {} : form ? {body} : {body: JSON.stringify(body), headers: {'Content-Type': 'application/json'}})});
   return r.status === 204 ? null : r.json();
 }
-export async function* stream(path, form) {                                   // one JSON object per line, as each part is ready
-  const r = await send(path, {method: 'POST', body: form}), from = r.body.getReader(), text = new TextDecoder(); let rest = '';
-  for (;;) {
-    let part; try { part = await from.read(); } catch { throw new Fail('offline'); }
-    rest += text.decode(part.value ?? new Uint8Array(), {stream: !part.done});
-    const lines = rest.split('\n'); rest = lines.pop();
-    for (const l of lines) if (l.trim()) yield JSON.parse(l);
-    if (part.done) return;
-  }
+const SILENT = 40000;                                                         // the server sends a sign of life every 15 seconds; longer silence is a dead connection
+export async function* stream(path, form) {                                   // one JSON object per line, as each part is ready; first whether this is work that went on without us
+  const stop = new AbortController(); let watch = 0; const alive = () => { clearTimeout(watch); watch = setTimeout(() => stop.abort(), SILENT); };
+  const r = await send(path, {method: 'POST', body: form, signal: stop.signal}), from = r.body.getReader(), text = new TextDecoder(); let rest = '';
+  alive(); yield {type: 'joined', again: r.headers.has('x-arzi-again')};
+  try {
+    for (;;) {
+      let part; try { part = await from.read(); } catch { throw new Fail('offline'); }
+      alive(); rest += text.decode(part.value ?? new Uint8Array(), {stream: !part.done});
+      const lines = rest.split('\n'); rest = lines.pop();
+      for (const l of lines) if (l.trim()) yield JSON.parse(l);
+      if (part.done) return;
+    }
+  } finally { clearTimeout(watch); }
 }
 
 let fade;

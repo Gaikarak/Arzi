@@ -84,24 +84,29 @@ async function finish() {
   if (!ear) return; const mine = ear; ear = null; busy = true; state('waiting', t('wait')); wave(0);
   try { send(await mine.close()); } catch (e) { busy = false; state('idle', t('press')); oops(e); }
 }
-async function send({text, blob, name}) {
-  clearInterval(timer); busy = true; state('waiting', t('writing')); if (text) said(text, S.lang);
+async function send({text, blob, name, key}) {
+  if (!text && !blob) { busy = false; return state('idle', t('press')); }
+  clearInterval(timer); $('.resend', box)?.remove(); busy = true; state('waiting', t('writing')); if (text) said(text, S.lang);
   const idle = () => { busy = false; if (box.isConnected) state('idle', t('press')); };
-  await request('/api/ask', text ? {text} : {audio: [blob, name]}, {
+  await request('/api/ask', {key, ...(text ? {text} : {audio: [blob, name]})}, {
+    lost: k => resend(() => send({text, blob, name, key: k})),
     heard: e => { said(e.text, e.lang); state('waiting', t('writing')); }, nothing: idle, case: id => { busy = false; box.open.work(id); },
     reply: e => { idle(); $('.glass', box).replaceChildren(h('header', {}, h('span', {}, 'Arzi')), h('div.letter', tongue(e.lang), h('p', {}, e.text))); }});
   idle();
+}
+function resend(again) {                                                       // nothing has to be said or photographed twice
+  if (!box?.isConnected) return; $('.resend', box)?.remove(); $('.other', box).before(h('div.resend', {}, button('btn sun', 'back', t('again'), again)));
 }
 export function say(text) { send({text}); }
 export function listen() { if (!box?.isConnected || busy || ear) return; if ($('.typed', box).hidden) press(); else $('textarea', box).focus(); }   // the laptop app's shortcut
 function typing() { const f = $('.typed', box), open = f.hidden; f.hidden = !open; $('.askbar', box).hidden = open && true; $('.other .quiet', box).replaceChildren(icon(open ? 'mic' : 'keys'), h('span', {}, t(open ? 'speak' : 'type'))); if (open) $('textarea', f).focus(); }
 
 // a photo of a notice ---------------------------------------------------------------------------------------------
-export async function notice(file) {
-  if (busy) return; busy = true; clearInterval(timer);
+export async function notice(file, key) {
+  if (busy) return; busy = true; $('.resend', box)?.remove(); clearInterval(timer);
   if (box?.isConnected) { state('waiting', t('reading_any')); const src = /^image\//.test(file.type) ? URL.createObjectURL(file) : null; $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('reading_any')), h('span', {}, t('not_kept'))), src ? h('div.scan', {}, h('img', {src, alt: ''})) : ''); $('.said', box).replaceChildren(); }
   const idle = () => { busy = false; if (box?.isConnected) { state('idle', t('press')); show(false); } };
-  await readNotice(file, {nothing: idle, reply: e => { idle(); ask(() => h('p.told2', tongue(e.lang), e.text)); }, receipt: e => { idle(); belongs(e); }, case: id => { busy = false; box.open.work(id); }}); busy = false;
+  await readNotice(file, {nothing: idle, lost: k => resend(() => notice(file, k)), reply: e => { idle(); ask(() => h('p.told2', tongue(e.lang), e.text)); }, receipt: e => { idle(); belongs(e); }, case: id => { busy = false; box.open.work(id); }}, key); busy = false;
 }
 
 // a receipt: which paperwork is it for? Then the usual dialog, filled in, for the person to check

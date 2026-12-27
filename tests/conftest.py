@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from app import limits, main, sarvam_client as sc, translate
+from app import jobs, limits, main, sarvam_client as sc, translate
 from app.config import Settings
 from app.store import Store
 
@@ -23,6 +23,7 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(translate, "store", store)
     monkeypatch.setattr(sc, "meter", store.meter)
     limits.reset()
+    jobs.reset()
     sc.reset()
     yield store
     store.close()

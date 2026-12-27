@@ -230,6 +230,7 @@ app/                 the server
   came.py            the office's answer, compared with what was asked
   counter.py         the person and the officer, one phone
   helper.py          many people's papers: who needs something today
+  jobs.py            goes on writing when the phone loses its connection
   live.py            words that appear while you speak
   video.py           a short video, back in the person's language
   guardrails.py      ID numbers and hidden instructions

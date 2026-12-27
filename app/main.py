@@ -30,7 +30,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 
-from app import agent, came, clock, counter, details, helper, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate, video
+from app import agent, came, clock, counter, details, helper, jobs, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate, video
 from app.config import ROOT, Settings
 from app.guardrails import check_input
 from app.lang import LANGS, STATES, guess, normalise
@@ -175,19 +175,22 @@ def _sayable(text: str, lang: str) -> str | None:
     return token
 
 
-def _stream(events: Callable[[], Iterator[dict]]) -> StreamingResponse:
-    def run() -> Iterator[str]:
+def _stream(request: Request, secret: str, key: str, events: Callable[[], Iterator[dict]], case: str = "") -> StreamingResponse:
+    """The work goes on without the page (see jobs.py). The same key again joins it, and is not counted or paid for again."""
+    job = again = jobs.find(secret, key)
+
+    def lines(job: jobs.Job) -> Iterator[str]:
         lang = S.default_lang
-        try:
-            for e in events():
-                yield json.dumps(e, ensure_ascii=False) + "\n"
-                lang = e.get("lang") or (e.get("case") or {}).get("lang") or lang
-                if e["type"] in ("answer", "reply") and (token := _sayable(e.get("reply") or e.get("text"), lang)):
-                    yield json.dumps({"type": "say", "id": token}) + "\n"
-        except Exception:
-            log.exception("a request failed")
-            yield json.dumps({"type": "error"}) + "\n"
-    return StreamingResponse(run(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+        for e in events():
+            job.case = (e.get("case") or {}).get("id") or job.case
+            yield json.dumps(e, ensure_ascii=False) + "\n"
+            lang = e.get("lang") or (e.get("case") or {}).get("lang") or lang
+            if e["type"] in ("answer", "reply") and (token := _sayable(e.get("reply") or e.get("text"), lang)):
+                yield json.dumps({"type": "say", "id": token}) + "\n"
+    if not job:
+        costly(request)
+        job = jobs.start(secret, key, lines, lambda: store.forget(secret), case)
+    return StreamingResponse(job.listen(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no", **({"X-Arzi-Again": "1"} if again else {})})
 
 
 # pages ----------------------------------------------------------------------------------------------------
@@ -220,9 +223,9 @@ def setup(lang: str = "en-IN") -> dict:
 
 # asking ---------------------------------------------------------------------------------------------------
 
-@app.post("/api/ask", dependencies=[Depends(costly)])
-def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str = Form("auto"), state: str = Form(""), office: str = Form(""),
-        case: str = Form(""), who: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
+@app.post("/api/ask")
+def ask(request: Request, text: str = Form(""), audio: UploadFile | None = File(None), lang: str = Form("auto"), state: str = Form(""), office: str = Form(""),
+        case: str = Form(""), who: str = Form("", max_length=60), key: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
     data = _upload(audio) if audio else None
     if not data and not text.strip():
         raise HTTPException(422, "empty")
@@ -238,14 +241,14 @@ def ask(text: str = Form(""), audio: UploadFile | None = File(None), lang: str =
             spoken = hint or normalise(heard, guess(words, S.default_lang))
         yield from agent.ask(words[:3000], S, store, secret, lang=spoken if spoken in LANGS else None, state=state if state in STATES else "",
                              office=office if office in LANGS else None, case_id=case or None, steps=trace, who=helper.name(who))
-    return _stream(events)
+    return _stream(request, secret, key, events)
 
 
-@app.post("/api/notice", dependencies=[Depends(costly)])
-def read_notice(image: UploadFile = File(...), lang: str = Form("auto"), who: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
+@app.post("/api/notice")
+def read_notice(request: Request, image: UploadFile = File(...), lang: str = Form("auto"), who: str = Form("", max_length=60), key: str = Form("", max_length=60), secret: str = Depends(me)) -> StreamingResponse:
     data = _upload(image)
     kind = _kind(data)
-    return _stream(lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None, who=helper.name(who)))
+    return _stream(request, secret, key, lambda: agent.from_notice(data, f"notice.{kind}", S, store, secret, lang if lang in LANGS else None, who=helper.name(who)))
 
 
 SAMPLES: dict[str, dict] = json.loads((ROOT / "kb" / "samples.json").read_text(encoding="utf-8"))   # tools/samples.py made them
@@ -381,8 +384,17 @@ def cases(secret: str = Depends(me)) -> list[dict]:
 
 
 @app.get("/api/cases/{case_id}")
-def one(case: dict = Depends(mine)) -> dict:
-    return agent.full(case, S, store)
+def one(case: dict = Depends(mine), secret: str = Depends(me)) -> dict:
+    busy = jobs.writing(case["id"])   # asked first: work that ends in between has then been saved
+    return _full(case["id"], secret, writing=busy)
+
+
+@app.post("/api/cases/{case_id}/again")
+def write_again(request: Request, case: dict = Depends(mine), secret: str = Depends(me)) -> StreamingResponse:
+    """What is missing, because Sarvam or the server failed while it was written."""
+    if not agent.missing(case) or jobs.writing(case["id"]):
+        raise HTTPException(409, "not_missing")
+    return _stream(request, secret, "", lambda: agent.again(case, S, store, secret), case["id"])
 
 
 @app.delete("/api/cases/{case_id}", status_code=204)
@@ -393,6 +405,7 @@ def drop(case: dict = Depends(mine), secret: str = Depends(me)) -> None:
 @app.delete("/api/me")
 def forget(request: Request, response: Response, secret: str = Depends(me)) -> dict:
     response.headers["Set-Cookie"] = _cookie(request, "", 0)
+    jobs.forget(secret)
     return {"deleted": store.forget(secret)}
 
 

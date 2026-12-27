@@ -230,3 +230,74 @@ def test_the_video_screens_words_are_there_in_every_language_written_by_hand():
     ui = json.loads((main.ROOT / "kb" / "ui.json").read_text(encoding="utf-8"))
     mine = {k: v for k, v in ui.items() if k.startswith("v_")}
     assert len(mine) == 14 and all(len(v) == 13 and all(v.values()) and all(("{lang}" in x) == (k == "v_go") for x in v.values()) for k, v in mine.items())
+
+
+# a weak connection --------------------------------------------------------------------------------------------
+
+@WIDTHS
+def test_a_dropped_connection_comes_back_for_the_same_letter(site, online, page, width):
+    n = []
+
+    def cut(route):   # the request reaches Arzi, but its answer never reaches the page
+        n.append(route.request.post_data)
+        if len(n) == 1:
+            route.fetch()
+            return route.abort()
+        route.continue_()
+    page.route("**/api/ask", cut)
+    write(page)
+    assert len(n) == 2 and [w for w, _ in online["words"]].count("write") == 1, "the letter is paid for once"
+
+
+@WIDTHS
+def test_a_recording_that_could_not_be_sent_waits_for_try_again(site, online, page, width):
+    page.route("**/api/ask", lambda r: r.abort())
+    page.locator(".hero .mic").click()
+    page.wait_for_selector("[data-state=hearing]")
+    page.wait_for_timeout(500)
+    page.locator(".hero .mic").click()
+    again = page.locator(".hero .resend .btn")
+    again.wait_for(timeout=20000)   # it tries by itself first
+    shot(page, f"resend-{width}")
+    page.unroute("**/api/ask")
+    again.click()
+    page.wait_for_selector(".sheet .page .line .ink")
+
+
+@WIDTHS
+def test_a_sheet_without_its_letter_offers_to_write_it(site, online, page, width, monkeypatch):
+    real = main.letters.write
+    monkeypatch.setattr(main.letters, "write", lambda *a, **k: 1 / 0)
+    page.locator(".other .quiet").first.click()
+    page.locator(".typed textarea").fill("add my son to the ration card")
+    page.locator(".typed .go").click()
+    again = page.locator(".sheet .unwritten .btn")
+    again.wait_for()
+    shot(page, f"unwritten-{width}")
+    monkeypatch.setattr(main.letters, "write", real)
+    again.click()
+    page.wait_for_selector(".sheet .page .line .ink")
+    assert page.locator(".unwritten").count() == 0
+
+
+@WIDTHS
+def test_a_page_opened_while_arzi_writes_waits_for_the_letter(site, online, page, width, monkeypatch):
+    import threading
+    go, real = threading.Event(), main.letters.write
+    monkeypatch.setattr(main.letters, "write", lambda *a, **k: go.wait(8) and real(*a, **k))
+    page.locator(".other .quiet").first.click()
+    page.locator(".typed textarea").fill("add my son to the ration card")
+    page.locator(".typed .go").click()
+    page.wait_for_selector(".sheet .bones")
+    page.reload()
+    page.wait_for_selector(".sheet .bones")
+    go.set()
+    page.wait_for_selector(".sheet .page .line .ink")
+
+
+@WIDTHS
+def test_signs_of_life_do_not_disturb_the_page(site, online, page, width, monkeypatch):
+    real = main.letters.write
+    monkeypatch.setattr(main.jobs, "BEAT", .1)
+    monkeypatch.setattr(main.letters, "write", lambda *a, **k: time.sleep(1) or real(*a, **k))
+    write(page)
