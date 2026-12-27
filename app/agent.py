@@ -276,9 +276,10 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
         yield {"type": "reply", "text": run.say(BLOCKED, lang), "lang": lang}
         yield run.done()
         return
+    said = run.step(lambda: translate.readable(g.text, lang, s))
     chosen = store.case(secret, case_id) if case_id else None
     current = chosen or next((c for c in [c for c in store.cases(secret) if _of(c, who)][:1] if time.time() - c["touched"] < RECENT and not c["closed"]), None)
-    sid, how = ("follow_up", "case") if chosen else run.step(lambda: route(g.text, s, current))
+    sid, how = ("follow_up", "case") if chosen else run.step(lambda: route(said, s, current))
     if not sid:
         yield {"type": "reply", "text": run.say(UNKNOWN, lang), "lang": lang}
         yield run.done(how=how)
@@ -287,7 +288,7 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
     if not case:
         case = store.new_case(secret, sid, lang, office or office_lang(state, lang), state, who=who)
     with store.change(secret, case["id"]) as c:
-        c["words"] = [*c["words"][:1], *c["words"][1:][-10:], g.text]
+        c["words"] = [*c["words"][:1], *c["words"][1:][-10:], said]
         c["lang"] = lang
         if state:   # they chose the state themselves; a state worked out from an address can still change
             c["state"], c["picked"] = state, True
@@ -296,7 +297,7 @@ def ask(text: str, s: Settings, store: Store, secret: str, lang: str | None = No
         case = c
     store.event(case["id"], "said", lang=lang)
     yield {"type": "case", "case": run.step(lambda: brief(case, s))}
-    yield from _write(run, case, lang, g.text)
+    yield from _write(run, case, lang, said)
     yield run.done(how=how)
 
 

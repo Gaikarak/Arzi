@@ -136,3 +136,24 @@ def test_an_answer_made_of_dots_is_not_shown(db, sarvam, monkeypatch):
     monkeypatch.setitem(ANSWER, "steps", [{"do": "", "why": "...", "minutes": 15}, {"do": "...", "why": "", "minutes": 5}])
     _, e = ask("add my son", db, lang="en-IN")
     assert e["answer"]["by"] == "facts" and e["answer"]["steps"][0]["do"] == kb.get("ration_card")["facts"][0] and "..." not in e["answer"]["reply"]
+
+
+def test_a_language_the_chat_model_does_not_list_reaches_it_in_english(db, sarvam):
+    """Sarvam lists 10 Indian languages for its chat model, but 22 for Sarvam Translate, so the others go through that first."""
+    _, e = ask("ᱤᱧᱟᱜ ᱨᱮᱥᱚᱱ ᱠᱟᱨᱰ", db, lang="sat-IN")
+    assert e["heard"]["text"] == "ᱤᱧᱟᱜ ᱨᱮᱥᱚᱱ ᱠᱟᱨᱰ" and e["heard"]["lang"] == "sat-IN", "the person sees their own words"
+    assert sarvam["routed"][0][-1]["content"].startswith("en:") and sarvam["words"].startswith("en:")
+    ask("मेरा राशन कार्ड", db, lang="hi-IN", secret="other")
+    assert sarvam["routed"][-1][-1]["content"] == "मेरा राशन कार्ड" and sarvam["words"] == "मेरा राशन कार्ड"
+
+
+def test_long_words_are_translated_in_parts_and_a_failed_translator_stops_nothing(db, sarvam, monkeypatch):
+    sizes = []
+    monkeypatch.setattr(sc, "translate", lambda text, *a, **k: sizes.append(len(text)) or "x")
+    agent.translate.readable("राशन " * 700, "mai-IN", ON)
+    assert len(sizes) == 2 and max(sizes) <= 1900   # Sarvam Translate takes 2,000 letters at a time
+
+    def down(*a, **k):
+        raise RuntimeError("down")
+    monkeypatch.setattr(sc, "translate", down)
+    assert agent.translate.readable("हमर राशन कार्ड", "mai-IN", ON) == "हमर राशन कार्ड"

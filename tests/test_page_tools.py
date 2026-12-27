@@ -337,3 +337,51 @@ def test_what_went_wrong_is_shown_in_front_of_an_open_dialog(site, photo, page, 
     shot(page, f"unread-{width}")
     assert page.evaluate("document.querySelector('#toast').matches(':popover-open')"), "the dialog hides everything that is not in the top layer"
     assert page.locator("dialog .snapit").is_enabled() and page.locator("dialog .btn.strong").is_enabled(), "the number can still be typed"
+
+
+@WIDTHS
+def test_both_languages_are_chosen_beside_the_microphone_and_the_headline_says_them(site, online, page, width):
+    mine, office = page.locator(".ways [data-do=mine]"), page.locator(".ways [data-do=office]")
+    expect(mine).to_contain_text("English")
+    expect(page.locator(".hero h1 span").first).to_contain_text("English")   # never a language that nobody chose
+    expect(office).to_have_text("Where is the office?")
+    assert office.bounding_box()["y"] < page.locator(".hero .mic").bounding_box()["y"] < 780
+    shot(page, f"ways-{width}-before")
+    office.click()
+    shot(page, f"ways-{width}-states")
+    page.locator(".tongues button", has_text="Tamil Nadu").click()
+    expect(office).to_contain_text("Tamil Nadu")
+    expect(office).to_contain_text("தமிழ்")
+    expect(page.locator(".hero h1 span").nth(1)).to_contain_text("தமிழ்")
+    mine.click()
+    page.locator(".tongues button", has_text="Marathi").click()
+    expect(page.locator(".hero h1 span").first).to_contain_text("मराठी")
+    shot(page, f"ways-{width}-after")
+    page.reload()
+    expect(page.locator(".ways [data-do=office]")).to_contain_text("தமிழ்")
+
+
+@WIDTHS
+def test_the_letter_can_be_asked_for_in_another_language_than_the_states(site, online, page, width):
+    sent = []
+    page.on("request", lambda r: sent.append(r.post_data or "") if r.url.endswith("/api/ask") else None)
+    page.locator(".ways [data-do=office]").click()
+    page.locator(".tongues button", has_text="Tamil Nadu").click()
+    page.locator(".ways [data-do=office]").click()
+    page.locator(".tongues select").select_option("en-IN")
+    expect(page.locator(".ways [data-do=office]")).to_contain_text("English")
+    page.locator(".other .quiet").first.click()
+    page.locator(".typed textarea").fill("add my son to the ration card")
+    page.locator(".typed .go").click()
+    page.wait_for_selector(".sheet .page .line .ink")
+    assert 'name="state"\r\n\r\nTN' in sent[0] and 'name="office"\r\n\r\nen-IN' in sent[0]
+    page.goto(site + "/#/")
+    page.locator(".ways [data-do=office]").click()
+    page.locator(".tongues button", has_text="Kerala").click()
+    expect(page.locator(".ways [data-do=office]")).to_contain_text("മലയാളം")   # a new state starts with its own language
+
+
+@pytest.mark.parametrize("width", [1366])
+def test_without_a_key_typing_is_offered_once(site, page, width):
+    expect(page.locator(".hero .mic")).to_contain_text("Type instead")
+    assert page.locator(".hero").get_by_text("Type instead").locator("visible=true").count() == 1

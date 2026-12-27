@@ -1,6 +1,6 @@
 """The languages Arzi works in, the language each state's offices usually use, and a few script helpers.
 
-Saaras hears all 22 scheduled languages and English, Sarvam Translate writes them all, Bulbul speaks eleven.
+Saaras hears all 22 scheduled languages and English, Sarvam Translate writes them all, and Bulbul speaks eleven.
 The office language is only a starting point: the person can change it, since one office can use several.
 """
 from __future__ import annotations
@@ -44,6 +44,8 @@ LANGS = {
     "brx-IN": Lang("Bodo", "बर'"),
     "sa-IN": Lang("Sanskrit", "संस्कृतम्"),
 }
+CHAT = {"hi-IN", "bn-IN", "mr-IN", "te-IN", "ta-IN", "gu-IN", "kn-IN", "od-IN", "ml-IN", "pa-IN", "en-IN",   # Sarvam 105B is made for ten Indian languages and English
+        "ur-IN", "as-IN"}   # and these two did as well in eval/letters.py. The other ten reach it in English (translate.readable)
 MAYURA = {"bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"}   # the second translator
 
 STATES = {

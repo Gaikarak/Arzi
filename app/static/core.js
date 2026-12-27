@@ -1,7 +1,7 @@
 // What every screen shares: the person's language, small DOM helpers, and requests to Arzi's server.
 import {NAMES} from '/static/dates.js';
 
-export const S = {lang: 'en-IN', picked: false, place: '', who: '', big: false, setup: null, mine: {}, english: {}};   // who: the person whose papers are about to be made
+export const S = {lang: 'en-IN', picked: false, place: '', office: '', who: '', big: false, setup: null, mine: {}, english: {}};   // office: the letter's language, when it is not the state's usual one; who: the person whose papers are about to be made
 const keep = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } }};
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,7 +23,7 @@ const PATHS = {
   paper: '<path d="M6 3h8l5 5v13H6zM14 3v5h5M9.500 14.500l2 2 3.500-4"/>', pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.500v13l10.500-6.500z"/>', trash: '<path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13"/>', back: '<path d="m14.500 5.500-6.500 6.500 6.500 6.500"/>', pin: '<path d="M12 21c4.500-5 6.800-8.400 6.800-11.200a6.800 6.800 0 1 0-13.600 0C5.200 12.600 7.500 16 12 21z"/><circle cx="12" cy="9.800" r="2.400"/>',
   calendar: '<path d="M4.500 6h15v14h-15zM4.500 10.500h15M8.500 3.500V7M15.500 3.500V7"/>', pen: '<path d="m5 19 1-4L16.500 4.500l3 3L9 18z"/>', person: '<circle cx="12" cy="8" r="3.700"/><path d="M4.800 20c.6-4.200 3.400-6.300 7.200-6.300s6.600 2.100 7.200 6.300"/>', code: '<path d="M4.500 4.500h5.500v5.500H4.500zM14 4.500h5.500v5.500H14zM4.500 14h5.500v5.500H4.500zM14 14h2.200v2.200M19.500 14v5.500H14"/>',
   scan: '<path d="M4.500 8.500v-4h4M15.500 4.500h4v4M19.500 15.500v4h-4M8.500 19.500h-4v-4M8 8.500h8M8 12h8M8 15.500h5"/>', large: '<path d="M3.500 18.500 8.500 6l5 12.500M5.300 14.300h6.400M14.500 18.500l3-7.500 3 7.500M15.600 16h3.800"/>',
-  next: '<path d="m9.500 5.500 6.500 6.500-6.500 6.500"/>', warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17h.01"/>',
+  down: '<path d="m6 9.500 6 6 6-6"/>', next: '<path d="m9.500 5.500 6.500 6.500-6.500 6.500"/>', warn: '<path d="M12 4 2.800 19.500h18.400zM12 10v4.500M12 17h.01"/>',
 };
 export function icon(name) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -48,7 +48,7 @@ export const button = (cls, pic, words, onclick, more = {}) => h(`button.${cls.t
 
 // language ----------------------------------------------------------------------------------------------------
 export const langOf = code => S.setup?.langs.find(l => l.code === code) ?? {code, en: code, native: code, voice: false, rtl: false};
-export const officeLang = () => S.setup?.states.find(s => s.code === S.place)?.lang;
+export const officeLang = () => S.office || S.setup?.states.find(s => s.code === S.place)?.lang;
 export const tongue = code => ({lang: code, dir: langOf(code).rtl ? 'rtl' : 'ltr'});
 
 const EXTRA = {'ur-IN': 'Noto+Nastaliq+Urdu:wght@400..700', 'ks-IN': 'Noto+Nastaliq+Urdu:wght@400..700', 'sat-IN': 'Noto+Sans+Ol+Chiki:wght@400..700', 'mni-IN': 'Noto+Sans+Meetei+Mayek:wght@400..700'};
@@ -70,11 +70,11 @@ export async function setLang(code, picked = S.picked) {
 }
 export const wordsIn = async code => { const its = code === S.lang ? S.mine : await words(code).catch(() => ({})); return (key, vals) => put(its[key] ?? S.english[key] ?? '', vals); };   // one paper in the person's language, whatever the screen is in
 export function setBig(on) { S.big = on; keep.set('arzi-big', on ? '1' : ''); document.documentElement.toggleAttribute('data-big', on); dispatchEvent(new CustomEvent('lang')); }
-export function setPlace(code) { S.place = code; keep.set('arzi-place', code); dispatchEvent(new CustomEvent('place')); }
+export function setOffice(place, office = '') { Object.assign(S, {place, office}); keep.set('arzi-place', place); keep.set('arzi-office', office); dispatchEvent(new CustomEvent('place')); }
 export function remembered() {
   const known = S.setup.langs.map(l => l.code), like = (navigator.languages ?? []).map(x => known.find(k => k.slice(0, 2) === x.slice(0, 2))).find(k => k && k !== 'en-IN'), last = keep.get('arzi-lang');
   S.big = !!keep.get('arzi-big'); document.documentElement.toggleAttribute('data-big', S.big);
-  S.place = S.setup.states.some(s => s.code === keep.get('arzi-place')) ? keep.get('arzi-place') : '';
+  S.place = S.setup.states.some(s => s.code === keep.get('arzi-place')) ? keep.get('arzi-place') : ''; S.office = known.includes(keep.get('arzi-office')) ? keep.get('arzi-office') : '';
   return known.includes(last) ? [last, !!keep.get('arzi-picked')] : [like ?? 'en-IN', false];
 }
 
@@ -139,4 +139,11 @@ export function ask(build) {                                                  //
 export function tongues() {                                                    // every language, in its own script
   S.setup.langs.forEach(l => font(l.code));
   return ask(end => h('div.tongues', {}, h('h2', {}, t('pick_lang')), h('div', {}, ...S.setup.langs.map(l => h('button', {type: 'button', 'aria-pressed': l.code === S.lang, onclick: () => end(l.code)}, h('b', tongue(l.code), l.native), h('small', {}, l.en))))));
+}
+export const stateName = x => t(`state_${x.code}`) || x.name;
+export function offices() {                                                    // the state says which language the letter is in; some offices take another one
+  const all = S.setup.states.map(x => [stateName(x), x]).sort((a, b) => a[0].localeCompare(b[0], S.lang)), now = officeLang() ?? ''; all.forEach(([, x]) => font(x.lang));
+  return ask(end => h('div.tongues', {}, h('h2', {}, t('pick_state')),
+    h('div', {}, ...all.map(([name, x]) => h('button', {type: 'button', 'aria-pressed': x.code === S.place, onclick: () => end([x.code])}, h('b.name', {}, name), h('small', tongue(x.lang), langOf(x.lang).native)))),
+    h('label.field', {}, t('for_office'), h('select', {onchange: e => end([S.place, e.target.value])}, !now && h('option', {value: ''}, ''), ...S.setup.langs.map(l => h('option', {value: l.code, selected: l.code === now}, l.code === 'en-IN' ? l.en : `${l.native} (${l.en})`))))));
 }

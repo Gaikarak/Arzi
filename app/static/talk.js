@@ -1,5 +1,5 @@
 // The opening screen: say it in your language, over a sunrise flight across India.
-import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, setBig, toast, oops, font, ask, api} from '/static/core.js';
+import {S, $, h, t, icon, button, tongue, langOf, officeLang, setLang, setOffice, offices, stateName, setBig, toast, oops, font, ask, api} from '/static/core.js';
 import {Ear, hush, play} from '/static/voice.js';
 import {request, readNotice, put, cases, fetchCase} from '/static/work.js';
 import {submitted} from '/static/sheet.js';
@@ -14,6 +14,7 @@ export function talk(open) {
     h('div.land'), h('div.shade'),
     h('div.hero', {},
       h('h1', {}, h('span', {}), h('span', {})), h('p.sub', {}, t('sub')), S.who && h('p.forwho', {}, icon('person'), h('b', {}, t('h_for', {name: S.who})), h('button', {type: 'button', 'aria-label': t('cancel'), onclick: e => { S.who = ''; e.currentTarget.parentElement.remove(); }}, icon('close'))),
+      h('div.ways', {}),
       h('div.askbar', {}, h('button.mic', {type: 'button', onclick: press}, h('i', {}, icon('mic')), h('span.bars', {'aria-hidden': 'true'}, ...Array.from({length: BARS}, () => h('s'))), h('b', {role: 'status'}, t('press')))),
       h('form.typed', {hidden: true, onsubmit: e => { e.preventDefault(); const text = $('textarea', box).value.trim(); if (text) send({text}); }},
         h('textarea', {rows: 2, maxlength: 3000, placeholder: t('placeholder'), 'aria-label': t('placeholder'), onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } }}), h('button.go', {type: 'submit'}, t('send'))),
@@ -22,34 +23,42 @@ export function talk(open) {
     h('div.stagebox', {}, h('article.glass'), h('article.said')),
     h('div.langs', {role: 'group', 'aria-label': t('pick_lang')}, ...FIRST.map(c => h('button', {type: 'button', 'data-c': c, ...tongue(c), onclick: () => choose(c), title: langOf(c).en}, langOf(c).native)),
       h('button.more', {type: 'button', onclick: open.languages}, t('more', {n: S.setup.langs.length - FIRST.length})), h('button.pause', {type: 'button', 'aria-label': t('stop'), onclick: () => (stopped ? resume() : halt())}, icon('pause'))));
-  bars = [...box.querySelectorAll('.bars s')]; box.open = open;
-  if (!S.setup.online) $('.mic b', box).textContent = t('type');
+  bars = [...box.querySelectorAll('.bars s')]; box.open = open; ways(false);
+  if (!S.setup.online) { $('.mic b', box).textContent = t('type'); $('.other .quiet', box).hidden = true; }   // without a key the big button is for typing
   queueMicrotask(() => {
     const land = $('.land', box); if (!sky) sky = new India(land, PLACES[S.lang] ?? 1); else { land.replaceWith(sky.box); sky.wake(); if (S.picked) sky.go(PLACES[S.lang] ?? 1); }
     if (!shows.length) fetch('/static/examples.json').then(r => r.json()).then(x => { shows = x; begin(); }).catch(() => heads()); else begin();
   });
   return box;
 }
+// the person's language and the office's, side by side: what is said here, and what comes out there
+export function ways(again = true) {
+  const row = box && $('.ways', box); if (!row) return; const at = S.setup.states.find(x => x.code === S.place), out = officeLang();
+  const way = (what, small, code, words, onclick) => h('button', {type: 'button', 'data-do': what, 'aria-haspopup': 'dialog', onclick}, h('span', {}, small && h('small', {}, small), h('b', code ? tongue(code) : {}, words)), icon('down'));
+  row.replaceChildren(way('mine', t('pick_lang'), S.lang, langOf(S.lang).native, () => box.open.languages()), icon('next'),
+    way('office', out && (at ? t('office_in', {state: stateName(at)}) : t('pick_state')), out, out ? langOf(out).native : t('pick_state'), () => offices().then(x => x && setOffice(...x))));
+  if (out) font(out); if (again && box.isConnected && shows.length && !busy && !ear) begin();
+}
 export function leave() { clearInterval(timer); ear?.off(); ear = null; busy = false; }
 
 // the examples: real letters that Arzi wrote, one for each land --------------------------------------------------
 function begin() {
-  const here = sky?.place ?? 0, other = shows.filter(x => x.office_lang !== S.lang); turn = shows.indexOf((S.picked ? other : shows).find(x => x.place === here) ?? other[0]); show(false);
-  clearInterval(timer); if (!S.picked && !stopped && !calm.matches) timer = setInterval(() => { turn = (turn + 1) % shows.length; show(); }, 11000);
-  $('.pause', box).hidden = S.picked || calm.matches;
+  const here = sky?.place ?? 0, other = shows.filter(x => x.office_lang !== S.lang); turn = shows.indexOf(shows.find(x => x.office_lang === officeLang()) ?? other.find(x => x.place === here) ?? other[0]); show(false);
+  clearInterval(timer); if (!officeLang() && !stopped && !calm.matches) timer = setInterval(() => { turn = (turn + 1) % shows.length; show(); }, 11000);
+  $('.pause', box).hidden = !!officeLang() || calm.matches;
 }
 function halt() { stopped = true; clearInterval(timer); const p = $('.pause', box); p?.replaceChildren(icon('play')); p?.setAttribute('aria-label', t('listen')); }
 function resume() { stopped = false; $('.pause', box).replaceChildren(icon('pause')); begin(); }
 function show(fly = true) {
-  const x = shows[turn]; if (!x || !box?.isConnected) return; const spoke = S.picked ? S.lang : x.said.lang, text = S.picked ? t(x.key) : x.said.text;
-  if (fly) sky?.go(x.place); font(spoke); font(x.office_lang);
+  const x = shows[turn]; if (!x || !box?.isConnected) return; const spoke = S.lang, text = t(x.key);
+  if (fly && !S.picked) sky?.go(x.place); font(spoke); font(x.office_lang);
   const line = (l, i) => h('p', {}, i === x.mark ? h('mark', {}, l) : l);
   $('.glass', box).replaceChildren(h('header', {}, h('span', {}, t('example')), h('span', tongue(x.office_lang), langOf(x.office_lang).native)), h('div.letter', tongue(x.office_lang), !x.to.includes('[[') && h('p.to', {}, x.to), h('p.subj', {}, x.subject), ...x.lines.map(line)));
   $('.said', box).replaceChildren(h('small', {}, t('said')), h('p', tongue(spoke), text));
   $('.stagebox', box).animate?.([{opacity: 0}, {opacity: 1}], {duration: calm.matches ? 0 : 900, easing: 'ease-out'}); heads(x);
 }
 function heads(x) {
-  const mine = S.picked || !x ? S.lang : x.said.lang, office = S.picked && officeLang() ? officeLang() : x?.office_lang ?? officeLang() ?? 'mr-IN', [a, b] = $('h1', box).children;
+  const mine = S.lang, office = officeLang() ?? x?.office_lang ?? 'mr-IN', [a, b] = $('h1', box).children;
   const fill = (el, key, code) => { const [l, r] = t(key, {lang: '\u0000'}).split('\u0000'); el.replaceChildren(l, h('em', tongue(code), langOf(code).native), r ?? ''); };
   fill(a, 'hero1', mine); fill(b, 'hero2', office);
   fitter.disconnect(); for (const el of [a, b, a.parentElement]) fitter.observe(el);

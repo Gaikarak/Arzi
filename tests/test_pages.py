@@ -399,7 +399,7 @@ def test_the_bigger_and_simpler_screen_stays_on_and_fits_a_phone(browser, site):
     page.reload()
     page.wait_for_selector(":root[data-big] .hero .mic")
     assert page.locator(".hero .mic").bounding_box()["height"] >= 110 and not page.locator(".stagebox").is_visible()
-    tall = [b["height"] for b in (x.bounding_box() for x in page.locator(".other > *").all()) if b]
-    assert len(tall) == 4 and min(tall) >= 64 and page.locator("[data-do=big]").bounding_box()["height"] >= 44
+    tall = [b["height"] for b in (x.bounding_box() for x in page.locator(".other > *").all()) if b]   # there is no key here, so the big button itself is for typing
+    assert len(tall) == 3 and min(tall) >= 64 and page.locator("[data-do=big]").bounding_box()["height"] >= 44
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.close()

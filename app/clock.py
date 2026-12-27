@@ -106,7 +106,7 @@ def next_letter(case: dict, reply: str, s: Settings, today: date | None = None) 
     def words(lang: str) -> dict:
         """The values a sentence takes in this language. What the person wrote before is reused, not translated again."""
         mine = old.get(lang) or {}
-        return {"about": mine.get("subject") or case["letter"]["subject_en"], "sent": say_date(sent, lang), "last": say_date(sent + timedelta(days=r["days"]), lang),
+        return {"about": letter.topic(mine.get("subject") or case["letter"]["subject_en"]), "sent": say_date(sent, lang), "last": say_date(sent + timedelta(days=r["days"]), lang),
                 "days": str(r["days"]), "office": translate.say([YOUR_OFFICE], lang, s)[0] if unnamed else mine.get("to") or was,
                 "number": came.get("reference", ""), "answered": say_date(came["date"], lang) if came.get("date") else ""}
 

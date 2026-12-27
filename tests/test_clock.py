@@ -149,3 +149,11 @@ def test_a_day_as_people_name_it(day, date_):
 def test_a_day_that_is_no_day_is_not_guessed(day):
     with pytest.raises(ValueError):
         clock.reckon(day, "", datetime(2026, 12, 25, 19, 0, tzinfo=clock.IST))
+
+
+def test_a_subject_that_already_says_inquiry_does_not_say_it_twice(tr):
+    c = case(lang="en-IN")
+    c["letter"]["copies"].append({"lang": "en-IN", "subject": "Inquiry about Station Road repair works in Pune", "to": "The Public Information Officer"})
+    d = clock.next_letter(c, "", ON, today=date(2027, 1, 26))
+    text = lines(d) + " ".join(l["text"] for copy in d["copies"] for l in copy["lines"])
+    assert "information about Station Road repair works in Pune was" in text and "Inquiry" not in text

@@ -544,7 +544,7 @@ def plan(step: int = Form(...), text: str = Form(""), at: str = Form(""), audio:
             pass
     else:
         said = sc.transcribe(_upload(audio), audio.filename or "speech.webm", S, language=case["lang"])[0] if audio else text
-        when = clock.when(check_input(said).text, now, S) if said.strip() and not S.offline else None
+        when = clock.when(translate.readable(check_input(said).text, case["lang"], S), now, S) if said.strip() and not S.offline else None
     if not when or not now < when < now + timedelta(days=366):
         raise HTTPException(422, "no_time")
     with store.change(secret, case["id"]) as c:
@@ -644,7 +644,7 @@ def say_details(audio: UploadFile | None = File(None), text: str = Form("", max_
             log.warning("details failed: %s", type(e).__name__)
             raise HTTPException(502, "failed")
     else:
-        said = check_input(text).text
+        said = translate.readable(check_input(text).text, case["lang"], S)
         values = details.given({k: v for k, (_, v) in details.blanks(d).items()}, said, S)
     if not said.strip():
         raise HTTPException(422, "empty")

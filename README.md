@@ -37,7 +37,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 
 | | |
 |---|---|
-| ![The first screen: say it in English, submit it in Marathi](docs/start.jpg) | **1. Say it.** Press the yellow button and speak, type, or photograph any paper from an office. Choose the office's state at the top; the letter comes out in the language that state's offices use. |
+| ![The first screen: say it in English, submit it in Marathi](docs/start.jpg) | **1. Say it.** Press the yellow button and speak, type, or photograph any paper from an office. The two boxes above the button are the two languages: the one you speak, and the one the office gets. Choose the office's state and its usual language is filled in; you can pick another. |
 | ![The Marathi letter beside the same letter in Tamil, with one pair of lines lit up](docs/letter.jpg) | **2. Check it.** The office's copy is on the left and yours is on the right. Touch a line to see its twin. Say your name, address and whatever else is still empty in one go, and both copies fill in. Then print, sign and submit. |
 | ![The office's reply: one request answered, two not answered](docs/reply.jpg) | **3. Let it watch the office.** Press "I submitted it". Arzi counts the days. Photograph the reply, and it shows what was answered, what was left out, and the next letter. |
 | ![The counter: Marathi for the officer, Tamil for the person](docs/counter.jpg) | **4. Take it to the counter.** Put the phone between you and the officer. Each of you speaks your own language, or taps a ready sentence. |
@@ -297,5 +297,6 @@ The page talks to the server at `/api/ask` (say or type a request), `/api/notice
 - Steps that the agent finds can be incomplete or out of date. Check them with the office.
 - The app's words and legal sentences in most languages were written with AI help, and some by machine translation; those are marked in the app. Native speakers have not checked them all yet.
 - What an officer says is translated by a machine. Ask for anything important in writing.
-- Bulbul speaks 11 of the 23 languages; the others are shown as text.
+- Sarvam hears, translates and reads papers in all 22 Indian languages and English. Bulbul speaks 11 of them; the others are shown as text.
+- Sarvam's chat model is made for 10 Indian languages and English. In ten smaller languages, such as Santali or Bodo, your words are first put into English by Sarvam Translate, and the letters there have been tested less.
 - An Aadhaar number is recognised in digits, or read out digit by digit in any of the languages. Read out in pairs ("twenty-three forty-five") it can be missed.

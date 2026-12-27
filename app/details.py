@@ -75,11 +75,11 @@ def hear(audio: bytes, filename: str, d: dict, lang: str, s: Settings) -> tuple[
     try:
         said, values, _ = sc.dictate(audio, filename, s, language=lang, rules=rules(labels), reference=letter.spoken(names)[:4000])
         if values or not said:
-            return check_input(said).text, values
+            return translate.readable(check_input(said).text, lang, s), values
     except Exception as e:
         log.warning("dictate failed: %s", type(e).__name__)
         said = sc.transcribe(audio, filename, s, language=lang)[0]
-    said = check_input(said).text
+    said = translate.readable(check_input(said).text, lang, s)
     return said, given(labels, said, s) if said else {}
 
 

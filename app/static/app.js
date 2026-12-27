@@ -1,5 +1,5 @@
 // Starts Arzi in the browser: which screen is showing, the language, photos dropped on the page, and reminders.
-import {S, $, $$, h, t, api, setLang, setPlace, remembered, langOf, tongues, toast, day} from '/static/core.js';
+import {S, $, $$, h, t, api, setLang, remembered, langOf, tongues, toast, day} from '/static/core.js';
 import * as talk from '/static/talk.js';
 import * as sheet from '/static/sheet.js';
 import * as clock from '/static/clock.js';
@@ -25,8 +25,7 @@ async function route() {
 }
 
 function languages() { tongues().then(code => code && setLang(code, true)); }
-function places() {
-  const s = $('#place'); s.replaceChildren(h('option', {value: ''}, t('pick_state')), ...S.setup.states.map(x => h('option', {value: x.code, selected: x.code === S.place}, t(`state_${x.code}`) || x.name))); s.setAttribute('aria-label', t('pick_state'));
+function globe() {
   $('#lang span').textContent = langOf(S.lang).native; $('#lang').setAttribute('aria-label', `${t('pick_lang')}: ${langOf(S.lang).en}`);
 }
 
@@ -47,9 +46,9 @@ async function remind() {
 
 async function start() {
   try { S.setup = await api('/api/setup'); } catch { await setLang('en-IN'); $('#main').replaceChildren(h('div.down', {}, h('p', {}, t('e_net') || 'No connection. Check the internet and try again.'), h('button.btn.strong', {type: 'button', onclick: () => location.reload()}, t('again') || 'Try again'))); return; }
-  await setLang(...remembered()); places(); $('.top a[href="/line"]').hidden = !S.setup.line;                              // no call button before calls are set up
-  addEventListener('hashchange', () => { $$('dialog[open]').forEach(d => d.dataset.at !== location.hash && d.close()); route(); }); addEventListener('lang', () => { places(); route(); }); addEventListener('place', places);
-  $('#lang').onclick = languages; $('#place').onchange = e => setPlace(e.target.value);
+  await setLang(...remembered()); globe(); $('.top a[href="/line"]').hidden = !S.setup.line;                              // no call button before calls are set up
+  addEventListener('hashchange', () => { $$('dialog[open]').forEach(d => d.dataset.at !== location.hash && d.close()); route(); }); addEventListener('lang', () => { globe(); route(); }); addEventListener('place', talk.ways);
+  $('#lang').onclick = languages;
   $('#photo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); };
   for (const x of ['dragover', 'drop']) addEventListener(x, e => { if (![...e.dataTransfer?.types ?? []].includes('Files')) return; e.preventDefault(); document.body.classList.toggle('dropping', x === 'dragover'); if (x === 'drop' && e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
   addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });

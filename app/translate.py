@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 from collections import Counter
 from typing import TYPE_CHECKING
 
 from app import sarvam_client as sc
 from app.config import ROOT, Settings
-from app.lang import LANGS, MAYURA, ascii_digits, foreign
+from app.lang import CHAT, LANGS, MAYURA, ascii_digits, foreign, guess
 
 if TYPE_CHECKING:
     from app.store import Store
@@ -129,6 +130,16 @@ def lines(texts: list[str], langs: list[str], s: Settings) -> dict[str, list[dic
         names = got[l][n:] if got[l] else []
         out[l] = [{"text": _unpack(packed[i], got[l][i], names), "doubt": bad[(l, i)] >= WRONG} for i in range(n)] if got[l] else None
     return out
+
+
+def readable(text: str, lang: str, s: Settings) -> str:
+    """A person's words as the chat model can read them: as they are, or in English when it is not made for that language."""
+    if lang in CHAT or s.offline or guess(text) == "en-IN":
+        return text
+    try:
+        return "\n".join(sc.together([lambda t=t: sc.translate(t, lang, "en-IN", s).strip() for t in textwrap.wrap(text, 1900)])) or text
+    except Exception:   # the model still understands a good part of it
+        return text
 
 
 def to_english(text: str, lang: str, s: Settings) -> str:
