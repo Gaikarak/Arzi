@@ -124,6 +124,7 @@ export async function* stream(path, form) {                                   //
 let fade;
 export function toast(words, bad = false) {
   const box = $('#toast'); box.replaceChildren(words); box.className = bad ? 'bad on' : 'on'; clearTimeout(fade); fade = setTimeout(() => box.classList.remove('on'), 3500 + words.length * 45);
+  if (box.showPopover) { box.popover = 'manual'; if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); }   // an open dialog covers everything else on the page
 }
 export const oops = e => { if (!(e instanceof Fail)) console.error(e); toast(e instanceof Fail ? e.words : t('e_failed'), true); };
 

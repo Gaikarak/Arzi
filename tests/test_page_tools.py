@@ -310,3 +310,30 @@ def test_a_file_that_is_too_big_is_not_sent_at_all(site, page, width):
     code = page.evaluate("""async () => { const {api} = await import('/static/core.js'), f = new FormData();
         f.set('image', new Blob([new Uint8Array(11 * 1024 * 1024)]), 'a.jpg'); try { await api('/api/notice', f); } catch (e) { return e.code; } }""")
     assert code == "big" and sent == []
+
+
+@WIDTHS
+def test_a_receipt_can_be_a_pdf(site, photo, page, width):
+    write(page)
+    photo["found"] = ({"number": "MH-4471", "date": clock.today().strftime("%d/%m/%Y")}, {})
+    page.locator("aside > .btn.wide").click()
+    with page.expect_file_chooser() as f:
+        page.locator("dialog .btn.snapit").click()
+    f.value.set_files({"name": "receipt.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.7 receipt"})
+    expect(page.locator("dialog .field input").first).to_have_value("MH-4471")
+    shot(page, f"receipt-{width}")
+
+
+@WIDTHS
+def test_what_went_wrong_is_shown_in_front_of_an_open_dialog(site, photo, page, width):
+    write(page)
+    photo["look"], photo["found"] = {}, ({}, {})
+    page.locator("aside > .btn.wide").click()
+    with page.expect_file_chooser() as f:
+        page.locator("dialog .btn.snapit").click()
+    f.value.set_files(PIC)
+    page.wait_for_selector("#toast.bad.on")
+    page.wait_for_timeout(400)
+    shot(page, f"unread-{width}")
+    assert page.evaluate("document.querySelector('#toast').matches(':popover-open')"), "the dialog hides everything that is not in the top layer"
+    assert page.locator("dialog .snapit").is_enabled() and page.locator("dialog .btn.strong").is_enabled(), "the number can still be typed"

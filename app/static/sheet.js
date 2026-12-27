@@ -67,8 +67,8 @@ export function submitted(c, given = '', on = '') {                            /
   ask(end => {
     const iso = n => { const d = new Date(Date.now() - n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }, other = h('input', {type: 'date', max: iso(0), min: iso(364), 'aria-label': t('other_day')}), receipt = h('input', {type: 'text', maxlength: 60, autocomplete: 'off', value: given}); let when = iso(0);
     const note = h('p.checkit', {hidden: true, role: 'status'}, t('snap_ok')), snap = S.setup.online && button('btn snapit', 'photo', t('snap'), () => {
-      const file = h('input', {type: 'file', accept: 'image/*,application/pdf'}); file.onchange = async () => {
-        if (!file.files[0]) return; const w = $('span', snap); snap.disabled = true; w.textContent = t('reading_any');
+      const file = h('input', {type: 'file', accept: 'image/*,application/pdf', hidden: true}); snap.after(file); file.onchange = async () => {
+        file.remove(); if (!file.files[0]) return; const w = $('span', snap); snap.disabled = true; w.textContent = t('reading_any');
         try { const f = new FormData(); f.set('image', await smallPhoto(file.files[0]), 'receipt'); read(await api(`/api/cases/${c.id}/receipt`, f)); } catch (e) { oops(e); } finally { snap.disabled = false; w.textContent = t('snap'); }
       }; file.click();
     });

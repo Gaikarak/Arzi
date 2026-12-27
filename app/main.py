@@ -662,10 +662,10 @@ def say_details(audio: UploadFile | None = File(None), text: str = Form("", max_
 def read_receipt(image: UploadFile = File(...), case: dict = Depends(mine)) -> dict:
     """The number and day on the office's receipt, for the person to check. Neither they nor the photo are saved here."""
     data = _upload(image)
-    d = paper.look(data, _kind(data), S)
-    if not d.get("date") and not d.get("number"):
+    d = paper.read_receipt(data, _kind(data), S)
+    if not d["date"] and not d["number"]:
         raise HTTPException(422, "unread")
-    return {k: d[k] for k in ("date", "number")}
+    return d
 
 
 class Submitted(BaseModel):

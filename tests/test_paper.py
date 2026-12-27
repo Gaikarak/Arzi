@@ -83,3 +83,32 @@ def test_an_answer_that_makes_no_sense_is_read_as_a_notice(web, photo, odd):
 def test_a_box_without_an_explanation_is_still_listed(web, photo):
     photo["look"] = {"kind": "form", "about": "Water connection", "from": "", "boxes": [{"box": "Mobile number", "write": ""}]}
     assert events(send(web, "en-IN"))["answer"]["steps"][0]["do"] == "Mobile number"
+
+
+def _receipt(web, data=b"\xff\xd8photo", name="r.jpg"):
+    cid = ask(web)["case"]["case"]["id"]
+    return web.post(f"/api/cases/{cid}/receipt", files={"image": (name, data)})
+
+
+def test_a_receipt_can_be_a_pdf(web, photo):
+    photo["found"] = ({"number": "MH-4471", "date": "24/12/2026"}, {})
+    r = _receipt(web, b"%PDF-1.7 receipt", "r.pdf")
+    assert (r.status_code, r.json()) == (200, {"date": "2026-12-24", "number": "MH-4471"})
+
+
+@pytest.mark.parametrize("look", [{}, {"kind": "letter"}, {"kind": "receipt", "date": "", "number": ""}])
+def test_a_photo_that_the_first_model_cannot_read_is_read_word_for_word(web, photo, look):
+    photo["look"], photo["found"] = look, ({"number": "MH-4471", "date": ""}, {})
+    r = _receipt(web)
+    assert (r.status_code, r.json()) == (200, {"date": None, "number": "MH-4471"})
+
+
+def test_an_identity_paper_given_as_a_receipt_is_not_read_further(web, photo, monkeypatch):
+    monkeypatch.setattr(sc, "extract", lambda *a, **k: pytest.fail("an identity paper is not read"))
+    photo["look"] = {"kind": "identity"}
+    assert _receipt(web).status_code == 422
+
+
+def test_a_receipt_never_brings_an_id_number(web, photo):
+    photo["found"] = ({"number": "2345 6789 0124", "date": "24/12/2026"}, {})
+    assert _receipt(web, b"%PDF-1.7", "r.pdf").json() == {"date": "2026-12-24", "number": ""}

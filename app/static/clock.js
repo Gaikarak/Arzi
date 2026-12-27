@@ -78,9 +78,9 @@ function compared(c) {
     !c.next && h('div.row', {}, button(all ? 'btn' : 'btn strong', 'paper', t('rp_next'), () => came(c, 'refused')), button(all ? 'btn strong' : 'btn', 'check', t('r_done'), () => came(c, 'done')), S.setup.online && button('quiet', 'photo', t('rp_photo'), e => photo(c, e.currentTarget))));
 }
 function photo(c, b) {
-  const pick = h('input', {type: 'file', accept: 'image/*,application/pdf'});
+  const pick = h('input', {type: 'file', accept: 'image/*,application/pdf', hidden: true}); document.body.append(pick);   // on the page, or some phones forget it before a file is chosen
   pick.onchange = async () => {
-    if (!pick.files[0]) return; b.disabled = true; $('span', b).textContent = t('rp_reading'); b.classList.add('reading');
+    pick.remove(); if (!pick.files[0]) return; b.disabled = true; $('span', b).textContent = t('rp_reading'); b.classList.add('reading');
     try { const small = await smallPhoto(pick.files[0]), f = new FormData(); f.set('image', small, 'answer'); await act(c.id, '/came', f); $('.came', box)?.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (e) { oops(e); draw(); }
   };
   pick.click();

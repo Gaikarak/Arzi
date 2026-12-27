@@ -58,7 +58,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 
 **After you submit**
 - **The office's clock.** Arzi counts the days the rules give the office. When they are over, or you are refused, it writes the reminder, the first appeal or the complaint to the next authority.
-- **The receipt.** Photograph it, and Arzi fills in its number and date for you to check.
+- **The receipt.** Photograph it or choose its PDF, and Arzi fills in its number and date for you to check.
 - **What the office answered.** Photograph the reply. Arzi marks each request as answered or not, and writes the next letter about what was left out.
 - **Small steps and reminders.** "Tomorrow at ten" is enough. Steps can be made smaller, and reminders ring.
 
