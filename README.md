@@ -67,7 +67,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 - **Scan and submit.** Arzi straightens and whitens each photo, refuses a blurred one, and makes one PDF. The scans stay on the device; the server never gets them.
 
 **For everyone**
-- **Hear a video in your language.** Offices explain schemes in videos, often in a language the person does not speak. Add one of up to a minute, choose from 12 languages, and it comes back with a new voice, to watch, save or send. Arzi reads its length first, so nothing too long or without sound is sent, and it does not keep the video.
+- **Hear a video in your language.** Offices explain schemes in videos, often in a language the person does not speak. Add one of up to a minute, choose from 12 languages, and it comes back in that language, in the speaker's own voice, to watch, save or send. Arzi reads its length first, so nothing too long or without sound is sent, and it does not keep the video.
 - **One person helping many.** Arzi sorts the list by who needs something today: a visit, a late office, an unanswered request. Give the papers to their own phone with a code that works once, or print a slip in their language that says when to come back.
 - **Bigger and simpler.** One press makes the words and buttons large, for older people.
 - **No ID numbers.** Aadhaar, PAN and voter ID numbers are removed before a language model sees the text.
@@ -86,12 +86,27 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
 | Token Factory (Gemma 4) | Looks at a photo and says what kind of paper it is, the boxes of a form, and the number on a receipt | [`paper.py`](app/paper.py) |
 | Managed Agents | Searches government websites for work Arzi has no steps for, and for the office's own format | [`finder.py`](app/finder.py), [`tools/agent.py`](tools/agent.py) |
-| Content Studio (Sarvam Dubbing) | **Hear a video in your language**: a person adds a short video from an office and gets it back speaking one of 12 languages. It also made the voices of the film "How to use Arzi" in 11 Indian languages, from Bulbul's English | [`video.py`](app/video.py), [`sarvam_client.py`](app/sarvam_client.py), [`tools/howto.py`](tools/howto.py) |
+| **Content Studio** (Dubbing, instant voice cloning) | **Hear a video in your language**: a person adds a short video from an office and gets it back in one of 12 languages, in the speaker's own voice. [More below](#content-studio-in-arzi) | [`content_studio.py`](app/content_studio.py), [`video.py`](app/video.py) |
 | Samvaad | The Sahayak Line on `/line`: a live voice call with an agent that knows Arzi's facts. The caller's words become the letter | [`samvaad_proxy.py`](app/samvaad_proxy.py) |
 
 Dictate, the photo model and the agent are the newest parts. On 26 December each was tried a few times with real calls, on a synthetic recording and sample papers: Dictate filled the letter, the photo model told a notice, bill, form, receipt and refusal apart, and the agent found the steps and form for a caste certificate on a government website in about 20 seconds. That shows that they work, not how often they are right. The video screen was tried once with a real 13-second English video: it came back in Hindi in about a minute and a half, with the meaning right. The film speaks English and 11 Indian languages; their words and timing were checked by machine, not yet by native speakers. The agent needs `ARZI_AGENT_ID`; without it Arzi writes a plain application.
 
 Except for the live microphone and the voice line, every call goes through one file, [`sarvam_client.py`](app/sarvam_client.py), which also counts what it costs.
+
+### Content Studio in Arzi
+
+Offices explain schemes in videos, and someone who doesn't speak that language puts the work off. On the first screen, **Hear a video in your language** takes an MP4 of up to a minute and gives it back in the language the person chooses.
+
+| Step | Call to Content Studio | Code |
+|---|---|---|
+| Ask for a dub that keeps the speaker's voice | `client.dubbing.create(…, voice_cloning=True)` | [`content_studio.send`](app/content_studio.py) |
+| Send the video, then start | `client.dubbing.upload`, `client.dubbing.start` | [`content_studio.send`](app/content_studio.py) |
+| Show how far it is | `client.dubbing.get_live_status` | [`content_studio.look`](app/content_studio.py) |
+| Play, save or send the finished video | `client.dubbing.get_export_status` | [`content_studio.look`](app/content_studio.py), [`video.fetch`](app/video.py) |
+
+The page calls these through `/api/video` ([`main.py`](app/main.py), [`video.js`](app/static/video.js)), and [`tests/test_video.py`](tests/test_video.py) checks them. The page tells the person that a machine made the voice, and to check dates and amounts with the office.
+
+The film "How to use Arzi" on the first page was dubbed the same way into 11 Indian languages, from Bulbul's English ([`tools/howto.py`](tools/howto.py)).
 
 ## How it works
 
@@ -244,6 +259,7 @@ app/                 the server
   jobs.py            goes on writing when the phone loses its connection
   live.py            words that appear while you speak
   video.py           a short video, back in the person's language
+  content_studio.py  Sarvam Content Studio: dubbing that keeps the speaker's voice
   guardrails.py      ID numbers and hidden instructions
   sarvam_client.py   the calls to Sarvam, and what they cost
   store.py           saved paperwork, in one SQLite file

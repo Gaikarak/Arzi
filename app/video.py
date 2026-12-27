@@ -1,6 +1,6 @@
 """Hear a video in your language: a short video from an office comes back speaking the person's own language.
 
-Sarvam Dubbing, the API behind Content Studio, makes the new voice. It is paid by the minute, so the length is read here
+Sarvam's Content Studio dubs it and keeps the speaker's voice (content_studio.py). It is paid by the minute, so the length is read here
 from the file itself, before anything is sent, and not taken from the page. Arzi passes the video on without keeping it.
 
 POST /api/video             a video and a language -> its id
@@ -15,7 +15,7 @@ from typing import Any, BinaryIO, Iterator
 
 import httpx
 
-from app import clock, sarvam_client as sc
+from app import clock, content_studio
 from app.config import Settings
 from app.store import Store
 
@@ -109,7 +109,7 @@ def begin(f: BinaryIO, lang: str, secret: str, s: Settings, store: Store) -> dic
         raise Refused("video_limit")
     job = None
     try:
-        job = sc.dub(f, "video.mp4", "video/mp4", lang, seconds, s)
+        job = content_studio.send(f, "video/mp4", [lang], seconds, s)
     finally:
         store.dub_job(token, job)
     return {"id": token, "state": "working", "progress": 0, "lang": lang}
@@ -117,7 +117,7 @@ def begin(f: BinaryIO, lang: str, secret: str, s: Settings, store: Store) -> dic
 
 def look(mine: dict, s: Settings) -> tuple[dict, str]:
     """What the page is told about a video, and the address of the finished one, which stays on the server."""
-    state, progress, url = sc.dubbed(mine["job"], s)
+    state, progress, url = content_studio.look(mine["job"], s)
     return {"id": mine["id"], "state": state, "progress": progress, "lang": mine["lang"]}, url
 
 

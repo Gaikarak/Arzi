@@ -7,7 +7,7 @@ from types import SimpleNamespace as N
 import httpx
 import pytest
 
-from app import main, sarvam_client as sc, video
+from app import content_studio, main, sarvam_client as sc, video
 from app.lang import LANGS
 
 
@@ -89,6 +89,7 @@ def test_a_video_goes_to_dubbing_whole_in_the_persons_language(web, dubbing, fre
     r = send(web, film(), "od-IN")
     assert r.status_code == 200 and r.json() | {"id": ""} == {"id": "", "state": "working", "progress": 0, "lang": "od-IN"}
     assert dubbing.made[0]["target_language_codes"] == ["or-IN"] and dubbing.made[0]["register"] == "formal" and dubbing.made[0]["export_options"] == ["video"]
+    assert dubbing.made[0]["voice_cloning"] is True   # the speaker still sounds like themselves
     assert dubbing.sent == [film()] and dubbing.started == ["job1"]
     assert "job1" not in r.text
     assert web.get("/api/video").json()["progress"] == 40
@@ -102,7 +103,7 @@ def test_what_would_waste_minutes_is_refused_before_sarvam_is_asked(web, dubbing
 
 def test_only_languages_that_dubbing_speaks_are_offered(web, dubbing):
     assert send(web, film(), "ur-IN").status_code == 422 and not dubbing.made
-    assert set(web.get("/api/setup").json()["video"]) == set(sc.DUB_LANGS) <= set(LANGS)
+    assert set(web.get("/api/setup").json()["video"]) == set(content_studio.LANGS) <= set(LANGS)
 
 
 def test_the_day_has_a_limit_for_everyone_together(web, dubbing):
@@ -152,3 +153,10 @@ def test_a_failed_job_says_so(web, dubbing):
 def test_without_a_key_nothing_is_offered(web):
     assert web.get("/api/setup").json()["video"] == [] and web.get("/api/video").json() is None
     assert send(web, film()).status_code == 503
+
+
+def test_the_film_of_the_first_page_is_sent_the_same_way(dubbing):
+    job = content_studio.send(io.BytesIO(b"film"), "video/mp4", ["hi-IN", "od-IN"], 30, main.S, source="en-IN", export="audio", name="arzi-howto")
+    assert job == "job1" and dubbing.sent == [b"film"] and dubbing.started == ["job1"]
+    made = dubbing.made[0]
+    assert made["source_language_code"] == "en-IN" and made["target_language_codes"] == ["hi-IN", "or-IN"] and made["export_options"] == ["audio"]

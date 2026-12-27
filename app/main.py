@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 
-from app import agent, came, clock, counter, details, helper, jobs, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate, video
+from app import agent, came, clock, content_studio, counter, details, helper, jobs, kb, letter as letters, limits, live, paper, reminders, samvaad_proxy, sarvam_client as sc, translate, video
 from app.config import ROOT, Settings
 from app.guardrails import check_input
 from app.lang import LANGS, STATES, guess, normalise
@@ -242,7 +242,7 @@ def setup(lang: str = "en-IN") -> dict:
     lang = normalise(lang, "en-IN")
     known = list(kb.services().values())
     titles = translate.say([x["title"]["en-IN"] for x in known], lang, S)
-    return {"online": not S.offline, "line": samvaad_proxy.ready(), "finds": bool(S.agent_id) and not S.offline, "video": list(sc.DUB_LANGS) if not S.offline and S.dubs_per_day > 0 else [], "app": S.app_link, "keep_days": S.keep_days,
+    return {"online": not S.offline, "line": samvaad_proxy.ready(), "finds": bool(S.agent_id) and not S.offline, "video": list(content_studio.LANGS) if not S.offline and S.dubs_per_day > 0 else [], "app": S.app_link, "keep_days": S.keep_days,
             "langs": [{"code": k, "en": l.en, "native": l.native, "voice": bool(l.voice), "rtl": l.rtl} for k, l in LANGS.items()],
             "states": [{"code": k, "name": n, "lang": l} for k, (n, l) in STATES.items()],
             "services": [{"id": x["id"], "title": x["title"].get(lang) or t, "states": x.get("states") or []} for x, t in zip(known, titles)]}
@@ -337,7 +337,7 @@ def example(name: str, request: Request, lang: str = "en-IN", secret: str = Depe
 def start_video(film: UploadFile = File(...), lang: str = Form(...), secret: str = Depends(me)) -> dict:
     if S.offline:
         raise HTTPException(503, "no_key")
-    if lang not in sc.DUB_LANGS:
+    if lang not in content_studio.LANGS:
         raise HTTPException(422, "no_voice")
     try:
         return video.begin(film.file, lang, secret, S, store)

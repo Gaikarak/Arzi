@@ -1,7 +1,7 @@
 """The short film "How to use Arzi" on the first page: real screens from the demo recording, with a line of text for each part.
 
     python -m tools.howto --cut    # cut the film from demo/work/take.mp4. Free: Sarvam is not called
-    python -m tools.howto --dub hi-IN    # Bulbul speaks the lines in English and Sarvam Dubbing makes the languages named (about 26 rupees each)
+    python -m tools.howto --dub hi-IN    # Bulbul speaks the lines in English and Sarvam's Content Studio (Dubbing) makes the languages named (about 26 rupees each)
     python -m tools.howto --get JOB 1      # fetch that many voices of a job that was already paid for
 
 The lines are hw1 to hw5 in kb/ui.json, so the film can be followed in every language even without sound.
@@ -49,9 +49,7 @@ def cut() -> None:
 
 
 def dub(langs: list[str]) -> None:
-    from pydantic import ValidationError
-
-    from app import sarvam_client as sc
+    from app import content_studio, sarvam_client as sc
     from app.config import Settings
     s, ui = Settings(), json.loads((ROOT / "kb" / "ui.json").read_text(encoding="utf-8"))
     if not langs or set(langs) - set(DUBBED):
@@ -74,15 +72,10 @@ def dub(langs: list[str]) -> None:
         wav.write_bytes(sound.getvalue())
         ffmpeg("-i", str(FILM), "-i", str(wav), "-c:v", "copy", "-c:a", "aac", "-shortest", str(film))
         ffmpeg("-i", str(wav), "-c:a", "aac", "-b:a", "64k", str(STATIC / "howto-en-IN.m4a"))
-        c = sc.client(s).dubbing
-        job = c.create(source_language_code="en-IN", target_language_codes=langs, export_options=["audio"], register="formal", editor_flow=False, job_name="arzi-howto").data
-        print(f"job {job.job_id}; if this stops: python -m tools.howto --get {job.job_id}", flush=True)
-        c.upload(job.upload_url, str(film))
-        try:
-            c.start(job.job_id)
-        except ValidationError:   # the job has started: sarvamai 0.1.52 expects a job_id that the answer does not have
-            pass
-    get(job.job_id, len(langs))
+        with film.open("rb") as f:
+            job = content_studio.send(f, "video/mp4", langs, at[-1], s, source="en-IN", export="audio", name="arzi-howto")
+        print(f"job {job}; if this stops: python -m tools.howto --get {job}", flush=True)
+    get(job, len(langs))
 
 
 def get(job: str, count: int = 1) -> None:
