@@ -1,4 +1,6 @@
 """Work Arzi does not know: an agent looks on government websites, and the letter takes the office's own format."""
+import threading
+import time
 from dataclasses import replace
 
 import pytest
@@ -114,3 +116,19 @@ def test_long_names_are_shortened_between_words_and_the_office_is_one_office(web
     cid = ask(web, "caste certificate")["case"]["case"]["id"]
     d = web.get(f"/api/cases/{cid}").json()
     assert d["letter"]["to_en"] == "Sub-Divisional Officer" and d["documents"] == ["Proof of address (ration card, electricity bill, water bill, telephone bill, property tax receipt…)"]
+
+
+def test_searches_do_not_hold_up_other_peoples_letters(web, agent, monkeypatch):
+    go = threading.Event()
+    monkeypatch.setattr(finder, "_turn", lambda words, s: go.wait(8) and None)
+    others = [threading.Thread(target=ask, args=(web, f"certificate {i}")) for i in range(20)]
+    for t in others:
+        t.start()
+    time.sleep(1.5)
+    agent["service"], t0 = "ration_card", time.perf_counter()
+    got = ask(web, "add my son")
+    took = time.perf_counter() - t0
+    go.set()
+    for t in others:
+        t.join()
+    assert "letter" in got and took < 3

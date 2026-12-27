@@ -23,6 +23,7 @@ from datetime import date, datetime, time as clock_time, timedelta
 from typing import Callable, Iterator, Literal
 
 import segno
+from anyio import to_thread
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket
 from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -55,6 +56,7 @@ async def _life(_: FastAPI):
             store.purge(S.keep_days)
             await asyncio.sleep(6 * 3600)
     job = asyncio.create_task(tidy())
+    to_thread.current_default_thread_limiter().total_tokens = 100   # short requests, each on a thread; 40 is the usual number
     sc.warm(S)
     yield
     job.cancel()

@@ -228,10 +228,10 @@ class _Run:
     def done(self, **k) -> dict:
         return {"type": "done", "ms": self.ms(), "trace": self.trace, "rupees": round(sum(x["rupees"] for x in self.trace), 4), **k}
 
-    def parts(self, case: dict, work: dict) -> Iterator[dict]:
+    def parts(self, case: dict, work: dict, searches: bool = False) -> Iterator[dict]:
         """Run the parts side by side, and save and send each one as soon as it is ready."""
         s, store = self.s, self.store
-        jobs = {sc.start(fn, self.trace): kind for kind, fn in work.items()}
+        jobs = {sc.start(fn, self.trace, search=searches and kind == "answer"): kind for kind, fn in work.items()}
         for job in as_completed(jobs):
             kind = jobs[job]
             try:
@@ -311,7 +311,7 @@ def _write(run: _Run, case: dict, lang: str, last: str, only: tuple[str, ...] = 
     elif not case["submitted"]:   # a letter the office already has is not rewritten
         work["letter"] = lambda: letter.write(words, service, lang, s, case.get("office"), case["state"] if case.get("picked") else "", case.get("fixed"))
     work = {k: v for k, v in work.items() if k in only}
-    yield from run.parts(case, work)
+    yield from run.parts(case, work, searches=not service["facts"])
     case = store.case(secret, case["id"])
     if case and "letter" in work and case.get("found") and case.get("letter") and not case["submitted"]:   # the office's own format, once the agent has found it
         form, to = case.get("format") or {}, case.get("to_office") or ""

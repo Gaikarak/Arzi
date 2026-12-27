@@ -15,9 +15,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import AsyncIterator, Callable, Iterator
 
+from app import sarvam_client as sc
+
 log = logging.getLogger("arzi")
 KEEP, MOST, BEAT = 600, 300, 15   # seconds a finished answer is kept, how many are, and seconds between signs of life
-_pool = ThreadPoolExecutor(64, "ask")   # nothing else runs here, so an answer never waits for a thread that waits for it
+PATIENCE = 120   # seconds a letter may wait for its turn when Sarvam's requests for the minute are used up
+_pool = ThreadPoolExecutor(128, "ask")   # nothing else runs here, so an answer never waits for a thread that waits for it
 _jobs: dict[tuple[str, str], Job] = {}
 _lock = threading.Lock()
 
@@ -78,10 +81,11 @@ def start(secret: str, key: str, lines: Callable[[Job], Iterator[str]], after: C
     def run() -> None:
         failed = False
         try:
-            for line in lines(job):
-                if job.gone:
-                    break
-                job._tell(line)
+            with sc.patient(PATIENCE):
+                for line in lines(job):
+                    if job.gone:
+                        break
+                    job._tell(line)
         except Exception:
             failed = True
             log.exception("a request failed")

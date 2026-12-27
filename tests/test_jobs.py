@@ -118,3 +118,16 @@ def test_a_long_wait_sends_signs_of_life_and_the_answer_still_comes(site, slow, 
         threading.Timer(.6, slow.set).start()
         lines = c.post(f"{site}/api/ask", data={"text": "add my son", "lang": "en-IN"}).text.split("\n")
         assert lines.count("") > 3 and [json.loads(l)["type"] for l in lines if l][-1] == "done"
+
+
+def test_a_request_is_patient_with_sarvams_limits():
+    seen = []
+    def lines(job):
+        seen.append(sc.start(lambda: sc._patience.get()).result())
+        yield "{}\n"
+    job = jobs.start("s", "", lines, lambda: None)
+    for _ in range(100):
+        if job.done:
+            break
+        time.sleep(.02)
+    assert seen == [jobs.PATIENCE] and jobs.PATIENCE >= 60

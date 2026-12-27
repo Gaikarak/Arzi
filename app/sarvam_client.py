@@ -2,8 +2,9 @@
 
 Saaras hears, Sarvam 105B thinks, Sarvam Prism checks, Sarvam Translate and Mayura translate, Bulbul speaks and
 Document AI reads photos. Dictate fills a form from speech, and a model on Token Factory
-looks at a picture and says what it is. Each call has a time limit and one retry, and is timed and priced. When Sarvam asks for a
-pause, because many people are using Arzi at once, the call waits and goes on. When Sarvam keeps failing, that service
+looks at a picture and says what it is. Each call has a time limit and one retry, and is timed and priced. Sarvam allows an account
+so many requests a minute. When they are used up, a letter waits its turn for up to two minutes, because a person would rather
+have the right letter a little later; anything that somebody is waiting to hear gives up after a few seconds. When Sarvam keeps failing, that service
 is skipped for a short while, so a person gets the fallback at once instead of waiting.
 
 Without SARVAM_API_KEY these raise OfflineError and the app answers from its own official facts.
@@ -13,6 +14,7 @@ from __future__ import annotations
 import base64
 import contextvars
 import io
+import itertools
 import json
 import random
 import threading
@@ -31,7 +33,7 @@ TRANSLATE, TRANSLATE_2, CHECK, EXTRACT = "sarvam-translate:v1", "mayura:v1", "sa
 CHAT_IN, CHAT_CACHED, CHAT_OUT, CHECK_RATE, TEXT_RATE, HEAR_RATE, PAGE_RATE = 10.0, 0.25, 25.0, 4.0, 2.0, 0.49, 1.0
 DICTATE_RATE, LOOK_IN, LOOK_CACHED, LOOK_OUT = 0.5, 35.0, 10.0, 90.0   # Dictate per minute; gemma4 on Token Factory per million tokens
 TRIP, COOL = 3, 20.0   # after 3 failures in a row, wait 20 seconds before trying that service again
-WAITS = (0.6, 1.2, 2.4)   # seconds, when Sarvam says "too many requests": its allowance refills all the time
+WAITS, LONGEST, ASKED = (0.6, 1.2, 2.4), 3.0, 20.0   # seconds, when Sarvam says "too many requests": its allowance refills all the time. ASKED: the longest pause taken from its Retry-After
 
 
 class OfflineError(RuntimeError):
@@ -43,10 +45,14 @@ class Busy(RuntimeError):
 
 
 _trace: contextvars.ContextVar[list | None] = contextvars.ContextVar("trace", default=None)
+_patience: contextvars.ContextVar[float] = contextvars.ContextVar("patience", default=0.0)   # seconds this piece of work may wait for its turn
 _down: dict[str, tuple[int, float]] = {}
+_full: dict[str, float] = {}   # until when each model has said "too many requests"
 _lock = threading.Lock()
-_leaves = ThreadPoolExecutor(32, "sarvam")   # single calls; nothing in this pool ever waits for the pool itself
-_jobs = ThreadPoolExecutor(16, "work")       # longer pieces, such as a whole letter, which use the pool above
+# These threads mostly wait for Sarvam, so there can be many. More of them than Sarvam allows requests does no harm: they take turns.
+_leaves = ThreadPoolExecutor(128, "sarvam")   # single calls; nothing in this pool ever waits for the pool itself
+_jobs = ThreadPoolExecutor(128, "work")       # longer pieces, such as a whole letter, which use the pool above
+_searches = ThreadPoolExecutor(16, "search")  # searches of government websites take up to 75 seconds, so they never use the letters' places
 meter: Callable[..., None] | None = None     # main.py points this at the store
 
 
@@ -55,7 +61,7 @@ def _line(key: str):
     """Connections stay open between requests: measured from India, a call on a new one takes 135 ms and on an open one 58."""
     import httpx
 
-    return httpx.Client(timeout=30, follow_redirects=True, limits=httpx.Limits(max_connections=80, max_keepalive_connections=40, keepalive_expiry=300))
+    return httpx.Client(timeout=30, follow_redirects=True, limits=httpx.Limits(max_connections=300, max_keepalive_connections=60, keepalive_expiry=300))
 
 
 @lru_cache(maxsize=4)
@@ -78,6 +84,7 @@ def client(s: Settings):
 
 def reset() -> None:
     _down.clear()
+    _full.clear()
 
 
 @contextmanager
@@ -103,9 +110,19 @@ def together(fns: list[Callable[[], Any]]) -> list[Any]:
     return [f.result() for f in [_submit(_leaves, fn) for fn in fns]]
 
 
-def start(fn: Callable[[], Any], steps: list | None = None) -> Future:
+def start(fn: Callable[[], Any], steps: list | None = None, search: bool = False) -> Future:
     """Run a longer piece of work in the background, adding what it does to `steps`."""
-    return _submit(_jobs, fn, steps)
+    return _submit(_searches if search else _jobs, fn, steps)
+
+
+@contextmanager
+def patient(seconds: float) -> Iterator[None]:
+    """Work inside may wait this long for its turn, each time Sarvam's requests for the minute are used up."""
+    token = _patience.set(seconds)
+    try:
+        yield
+    finally:
+        _patience.reset(token)
 
 
 def _record(what: str, model: str, units: float, rupees: float, t: float, ok: bool) -> None:
@@ -131,18 +148,41 @@ def _mark(what: str, error: Exception | None) -> None:
             _down[what] = (_down.get(what, (0, 0.0))[0] + 1, time.monotonic())
 
 
+def _pause(model: str, n: int, error: Exception) -> float:
+    """Sarvam said "too many requests" for the nth time. Everybody who can wait now does, without asking again first."""
+    try:
+        said = float((getattr(error, "headers", None) or {}).get("retry-after") or 0)
+    except (TypeError, ValueError, AttributeError):
+        said = 0.0
+    wait = min(said, ASKED) or (WAITS[n] if n < len(WAITS) else LONGEST)
+    _full[model] = time.monotonic() + wait
+    return wait
+
+
+def _wait_turn(model: str, end: float) -> None:
+    while (left := min(_full.get(model, 0.0), end) - time.monotonic()) > 0:
+        time.sleep(min(left * random.uniform(1, 1.6), max(end - time.monotonic(), 0)) or .01)   # not all at the same moment
+
+
 def _call(what: str, model: str, fn: Callable[[], Any], cost: Callable[[Any], tuple[float, float]]) -> Any:
     """cost(result) gives (units, rupees)."""
     _guard(what)
-    t = time.perf_counter()
-    for wait in (*WAITS, 0):
+    t, patience = time.perf_counter(), _patience.get()
+    end = time.monotonic() + patience
+    for n in itertools.count():
+        if patience:
+            _wait_turn(model, end)
         try:
             r = fn()
             break
         except Exception as e:
-            if wait and getattr(e, "status_code", None) == 429:
-                time.sleep(wait * random.uniform(0.7, 1.4))   # not all at the same moment
-                continue
+            if getattr(e, "status_code", None) == 429:
+                wait = _pause(model, n, e)
+                if patience and time.monotonic() + wait <= end:
+                    continue
+                if not patience and n < len(WAITS):
+                    time.sleep(min(wait, WAITS[n]) * random.uniform(0.7, 1.4))
+                    continue
             _mark(what, e)
             _record(what, model, 0, 0.0, t, False)
             raise

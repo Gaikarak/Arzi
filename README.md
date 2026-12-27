@@ -80,7 +80,7 @@ It is for anyone who has to deal with an office in a language that isn't their o
 | Saaras (realtime and file) | Live words while you speak, and the whole recording if the live line drops | [`live.py`](app/live.py) |
 | Sarvam 105B | Understands the request, the steps, the letter's facts and changes to it, and what is said across the counter | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`counter.py`](app/counter.py) |
 | Dictate | One recording fills every empty place in the letter, as a form | [`details.py`](app/details.py) |
-| Prism | Quick yes/no decisions: which service, and whether each sentence and each detail is supported by what was said | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`details.py`](app/details.py) |
+| Prism | Quick yes/no decisions: which office suits the letter, and whether each sentence and each detail is supported by what was said | [`agent.py`](app/agent.py), [`letter.py`](app/letter.py), [`details.py`](app/details.py) |
 | Mayura / Sarvam Translate | The second copy, and the app's own words in 22 languages | [`translate.py`](app/translate.py) |
 | Bulbul | Reads the answer and either copy aloud, in 11 languages | [`main.py`](app/main.py) |
 | Document AI | Reads photographed notices and the office's replies | [`notice.py`](app/notice.py), [`came.py`](app/came.py) |
@@ -97,7 +97,7 @@ Except for the live microphone and the voice line, every call goes through one f
 
 ```
  speech ──> Saaras live ─┐
- typing ─────────────────┼─> ID numbers removed ──> Prism + 105B: what is this about?
+ typing ─────────────────┼─> ID numbers removed ──> Sarvam 105B: what is this about?
  photo ──> which paper? ─┘                                   │
                                     ┌────────────────────────┴───────────────┐
                              official facts (kb/)                      facts of the letter
@@ -113,7 +113,7 @@ Except for the live microphone and the voice line, every call goes through one f
 One request, from start to finish:
 
 1. **Heard.** Speech becomes text while you are still speaking. ID numbers and hidden instructions are taken out first (`guardrails.py`).
-2. **Understood.** Prism and Sarvam 105B decide which kind of work it is, or whether it belongs to work you already started (`agent.py`).
+2. **Understood.** Sarvam 105B decides which kind of work it is, or whether it belongs to work you already started (`agent.py`).
 3. **Two things at once.** The steps come from the official facts in `kb/services.json`, each with its source page, or from a government page that the agent just opened (`finder.py`). The letter takes its facts only from your words, and Prism checks every one (`letter.py`).
 4. **Two languages.** Legal sentences are not left to a translator: they are fixed per language. The rest is translated and checked by translating it back, and a line that may differ is marked for you to read (`translate.py`).
 5. **Shown as it is made.** The answer streams to the page. Arzi has understood the request in about 2 seconds, and the whole letter is ready in about 5.
@@ -136,6 +136,17 @@ Measured with real Sarvam calls; run them yourself with the commands below.
 | Questions of an information request kept or stopped correctly (`eval.questions`) | 23 of 23 |
 
 These are small sets written for this project, not an independent benchmark. They were measured before the five newest kinds of work and the tools named above were added.
+
+### When many people ask at once
+
+`python -m eval.load` starts Arzi with a pretend Sarvam that answers about as fast as the real one and refuses requests at the limits of Sarvam's pay-as-you-go plan, so it costs nothing. Measured on a laptop on 27 December 2026:
+
+| At the same moment | Letters written properly | 19 of 20 had theirs after |
+|---|---|---|
+| 20 people | 20 of 20 | 5 seconds |
+| 50 people | 50 of 50 | 3 minutes |
+
+Sarvam's requests per minute set the pace, not Arzi's server. When they are used up, letters wait their turn, and the page may be closed meanwhile. Searches of government websites have their own 16 places: with 20 of them running, a new person's letter still comes in 5 seconds.
 
 ## Run it
 

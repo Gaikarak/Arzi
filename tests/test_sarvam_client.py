@@ -126,3 +126,65 @@ def test_a_picture_goes_to_token_factory_and_comes_back_as_facts(monkeypatch):
     part = sent["messages"][-1]["content"][-1]
     assert part["type"] == "image_url" and part["image_url"]["url"].startswith("data:image/jpeg;base64,") and sent["model"] == S.vision_model
     assert trace[0]["what"] == "look" and trace[0]["rupees"] == pytest.approx(0.044)
+
+
+# many people at once: Sarvam allows only so many requests a minute --------------------------------------
+
+def test_work_that_goes_on_without_the_page_waits_its_turn(monkeypatch):
+    calls, now = [], [0.0]
+    monkeypatch.setattr(sc.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sc.time, "sleep", lambda x: now.__setitem__(0, now[0] + x))
+    def full(**k):
+        calls.append(1)
+        if now[0] < 50:
+            raise Slow()
+        return SimpleNamespace(translated_text="नमस्कार")
+    fake(monkeypatch, full)
+    with sc.patient(120):
+        assert sc.translate("a", "en-IN", "mr-IN", S) == "नमस्कार"
+    assert 50 <= now[0] < 60 and len(calls) < 25
+
+
+def test_even_patience_ends(monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(sc.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sc.time, "sleep", lambda x: now.__setitem__(0, now[0] + x))
+    def full(**k):
+        raise Slow()
+    fake(monkeypatch, full)
+    with sc.patient(20), pytest.raises(Slow):
+        sc.translate("a", "en-IN", "mr-IN", S)
+    assert 14 < now[0] <= 20
+
+
+def test_one_refusal_is_enough_for_everybody_who_can_wait(monkeypatch):
+    calls, now = [], [0.0]
+    monkeypatch.setattr(sc.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sc.time, "sleep", lambda x: now.__setitem__(0, now[0] + x))
+    def full(**k):
+        calls.append(now[0])
+        raise Slow()
+    fake(monkeypatch, full)
+    with pytest.raises(Slow):
+        sc.translate("a", "en-IN", "mr-IN", S)
+    was, n = now[0], len(calls)
+    with sc.patient(20), pytest.raises(Slow):
+        sc.translate("b", "en-IN", "mr-IN", S)
+    assert calls[n] > was, "it did not ask before the pause was over"
+
+
+def test_the_pause_that_sarvam_names_is_kept(monkeypatch):
+    calls, now = [], [0.0]
+    monkeypatch.setattr(sc.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(sc.time, "sleep", lambda x: now.__setitem__(0, now[0] + x))
+    class Named(Slow):
+        headers = {"retry-after": "9"}
+    def full(**k):
+        calls.append(now[0])
+        if len(calls) == 1:
+            raise Named()
+        return SimpleNamespace(translated_text="नमस्कार")
+    fake(monkeypatch, full)
+    with sc.patient(60):
+        sc.translate("a", "en-IN", "mr-IN", S)
+    assert len(calls) == 2 and calls[1] >= 9
