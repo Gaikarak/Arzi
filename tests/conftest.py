@@ -21,6 +21,7 @@ def fresh(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "S", s)
     monkeypatch.setattr(main, "store", store)
     monkeypatch.setattr(translate, "store", store)
+    monkeypatch.setattr(limits, "store", store)
     monkeypatch.setattr(sc, "meter", store.meter)
     limits.reset()
     jobs.reset()

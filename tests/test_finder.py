@@ -19,7 +19,6 @@ def agent(online, monkeypatch):
     monkeypatch.setattr(main, "S", replace(main.S, agent_id="agent-1"))
     online["service"], online["got"], online["turns"] = "application", (GOT, [SITE]), []
     monkeypatch.setattr(finder, "_turn", lambda words, s: online["turns"].append(words) or online["got"])
-    finder.reset()
     return online
 
 

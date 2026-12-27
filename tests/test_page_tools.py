@@ -116,7 +116,6 @@ def test_an_identity_paper_gets_an_answer_and_leaves_nothing(site, photo, page, 
 def test_steps_from_the_agent_say_where_they_come_from(site, online, page, width, monkeypatch):
     monkeypatch.setattr(main, "S", replace(main.S, agent_id="agent-1"))
     monkeypatch.setattr(finder, "_turn", lambda words, s: (GOT, [SITE]))
-    finder.reset()
     online["service"] = "application"
     page.reload()
     page.wait_for_selector(".hero .mic")
@@ -301,3 +300,13 @@ def test_signs_of_life_do_not_disturb_the_page(site, online, page, width, monkey
     monkeypatch.setattr(main.jobs, "BEAT", .1)
     monkeypatch.setattr(main.letters, "write", lambda *a, **k: time.sleep(1) or real(*a, **k))
     write(page)
+
+
+@WIDTHS
+def test_a_file_that_is_too_big_is_not_sent_at_all(site, page, width):
+    page.goto(site)
+    sent = []
+    page.on("request", lambda r: r.method == "POST" and sent.append(r.url))
+    code = page.evaluate("""async () => { const {api} = await import('/static/core.js'), f = new FormData();
+        f.set('image', new Blob([new Uint8Array(11 * 1024 * 1024)]), 'a.jpg'); try { await api('/api/notice', f); } catch (e) { return e.code; } }""")
+    assert code == "big" and sent == []

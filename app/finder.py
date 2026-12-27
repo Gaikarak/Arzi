@@ -10,13 +10,11 @@ from __future__ import annotations
 import json
 import logging
 import re
-import threading
 import time
 import uuid
-from datetime import date
 from urllib.parse import urlsplit
 
-from app import sarvam_client as sc
+from app import limits, sarvam_client as sc
 from app.config import Settings
 from app.guardrails import check_input, clean_output
 
@@ -41,20 +39,11 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["found",
     "steps": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["do", "why", "url"], "properties": {"do": _text, "why": _text, "url": _text}}}}}
 SETTINGS = {"version": 1, "temperature": 0.1, "output_schema": SCHEMA, "limits": {"max_turns": 8, "max_tool_calls_per_turn": 5, "max_tokens_per_turn": 150000}, "builtin_tools": {
     "web_search": {"allowed_domains": ["gov.in", "nic.in"]}, "sandbox": False, "code_mode": False, "todo": False, "schedules": False, "clarify": False, "subagents": False}}
-_lock, _today = threading.Lock(), [date.min, 0]
-
-
-def reset() -> None:
-    _today[:] = [date.min, 0]
 
 
 def _may_look(s: Settings) -> bool:
     """Its price is not published, so there is a limit on how often it runs each day."""
-    with _lock:
-        if _today[0] != date.today():
-            _today[:] = [date.today(), 0]
-        _today[1] += 1
-        return _today[1] <= s.finds_per_day
+    return bool(limits.take("search", s.finds_per_day))
 
 
 def official(url) -> bool:

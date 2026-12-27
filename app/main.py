@@ -42,6 +42,7 @@ S = Settings()
 store: Store | None = None   # opened when the server starts
 STATIC = ROOT / "app" / "static"
 MAX_UPLOAD = 10 * 1024 * 1024
+ROOM = 1024 * 1024   # for the rest of a form, beside its file
 YEAR = 365 * 86400
 
 
@@ -49,7 +50,7 @@ YEAR = 365 * 86400
 async def _life(_: FastAPI):
     global store
     store = store or Store(S.db_path)
-    translate.store, sc.meter = store, store.meter
+    translate.store, limits.store, sc.meter = store, store, store.meter
 
     async def tidy() -> None:
         while True:
@@ -83,13 +84,31 @@ class Shell:
         if api and not limits.own_page(conn):
             return await Response('{"detail":"not_here"}', 403, media_type="application/json")(scope, receive, send)
         secret = conn.cookies.get("arzi", "")
-        new = not re.fullmatch(r"[\w-]{43}", secret)
+        new = not limits.SECRET.fullmatch(secret)
         if new:
             secret = secrets.token_urlsafe(32)
         scope.setdefault("state", {})["secret"] = secret
         keep = new and api and scope["method"] == "POST"   # nothing is stored in the browser before it is needed
 
+        most = ROOM + (video.MOST_BYTES if scope["path"] == "/api/video" else MAX_UPLOAD)
+        said, got, over, started = conn.headers.get("content-length", ""), 0, False, False
+        big = Response('{"detail":"big"}', 413, media_type="application/json", headers={"Connection": "close"})
+        if said.isdigit() and int(said) > most:   # refused before any of it is read
+            return await big(scope, receive, send)
+
+        async def some():
+            """The body, piece by piece. One that turns out to be too big ends here."""
+            nonlocal got, over
+            message = await receive()
+            got += len(message.get("body", b""))
+            over = over or got > most
+            return {"type": "http.disconnect"} if over else message
+
         async def reply(message):
+            nonlocal started
+            if over and not started:   # what the app makes of half a file is not sent
+                return
+            started = True
             if message["type"] == "http.response.start":
                 h = MutableHeaders(scope=message)
                 for k, v in self.HEADERS.items():
@@ -98,7 +117,13 @@ class Shell:
                 if keep:
                     h.append("Set-Cookie", _cookie(conn, secret))
             await send(message)
-        await self.app(scope, receive, reply)
+        try:
+            await self.app(scope, some, reply)
+        except Exception:
+            if not over or started:
+                raise
+        if over and not started:
+            await big(scope, receive, send)
 
 
 def _cookie(conn: HTTPConnection, secret: str, age: int = YEAR) -> str:

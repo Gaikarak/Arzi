@@ -13,9 +13,10 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import date
 from pathlib import Path
 from typing import Iterator
+
+from app import clock
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS cases(
@@ -31,6 +32,7 @@ CREATE INDEX IF NOT EXISTS usage_by_day ON usage(day);
 CREATE TABLE IF NOT EXISTS hands(token TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES cases(id) ON DELETE CASCADE, until REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS dubs(id TEXT PRIMARY KEY, sid TEXT NOT NULL, job TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL, seconds REAL NOT NULL, day TEXT NOT NULL, at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS phrases(src TEXT NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, PRIMARY KEY(src, lang));
+CREATE TABLE IF NOT EXISTS places(day TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, what));
 PRAGMA user_version = 1;
 """
 HAND_HOURS = 24
@@ -183,10 +185,23 @@ class Store:
 
     # spending ---------------------------------------------------------------------------------------------
     def meter(self, what: str, model: str, units: float, rupees: float, ms: int, ok: bool) -> None:
-        self._run("INSERT INTO usage VALUES(?,?,?,?,?,?,?,?)", date.today().isoformat(), time.time(), what, model, units, rupees, ms, int(ok))
+        self._run("INSERT INTO usage VALUES(?,?,?,?,?,?,?,?)", clock.today().isoformat(), time.time(), what, model, units, rupees, ms, int(ok))
 
     def spent_today(self) -> float:
-        return self._all("SELECT COALESCE(SUM(rupees), 0) AS r FROM usage WHERE day=?", date.today().isoformat())[0]["r"]
+        return self._all("SELECT COALESCE(SUM(rupees), 0) AS r FROM usage WHERE day=?", clock.today().isoformat())[0]["r"]
+
+    # how many searches and calls started on a day ----------------------------------------------------------
+    def take_place(self, day: str, what: str, most: int) -> bool:
+        with self._lock:
+            self._run("DELETE FROM places WHERE day < ?", day)
+            rows = self._all("SELECT n FROM places WHERE day=? AND what=?", day, what)
+            if (rows[0]["n"] if rows else 0) >= most:
+                return False
+            self._run("INSERT INTO places VALUES(?,?,1) ON CONFLICT(day, what) DO UPDATE SET n = n + 1", day, what)
+            return True
+
+    def give_place_back(self, day: str, what: str) -> None:
+        self._run("UPDATE places SET n = n - 1 WHERE day=? AND what=? AND n > 0", day, what)
 
     # translations of Arzi's own fixed sentences, never of anything a person said ----------------------------
     def phrase(self, src: str, lang: str) -> str | None:

@@ -1,13 +1,15 @@
 """Sahayak Line: the agent's instructions, and the route that keeps the Samvaad key on the server."""
 import json
+from dataclasses import replace
 from datetime import timedelta
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import clock, kb, main, samvaad_proxy as sp
+from app import clock, kb, limits, main, samvaad_proxy as sp
 from app.config import ROOT, Settings
+from app.store import Store
 from scripts.samvaad_prompt import build
 
 KEY = "test-secret-key"
@@ -28,7 +30,6 @@ def line(monkeypatch):
     monkeypatch.setattr(sp, "S", Settings(samvaad_key=KEY, samvaad_org="org1", samvaad_workspace="ws1", samvaad_app="app1", calls_per_day=99))
     monkeypatch.setattr(sp, "transport", httpx.MockTransport(samvaad))
     sp.recent.clear()
-    sp.today[:] = [None, 0]
     return TestClient(main.app), seen, reply
 
 
@@ -123,3 +124,35 @@ def test_the_agent_calls_the_button_what_the_page_calls_it():
     for lang in ("hi-IN", "mr-IN", "ta-IN", "bn-IN"):
         page = json.loads((ROOT / "app" / "static" / "text" / f"{lang}.json").read_text(encoding="utf-8"))
         assert page["c_write"] in text, lang
+
+
+def _calls(monkeypatch, n):
+    monkeypatch.setattr(sp, "S", Settings(samvaad_key=KEY, samvaad_org="org1", samvaad_workspace="ws1", samvaad_app="app1", calls_per_day=n))
+
+
+def test_a_call_that_did_not_start_is_not_counted(line, monkeypatch):
+    client, _, reply = line
+    _calls(monkeypatch, 1)
+    reply["down"] = True
+    assert [client.get(PATH).status_code for _ in range(sp.MAX_CALLS + 1)] == [502] * (sp.MAX_CALLS + 1)
+    reply["down"] = False
+    assert [client.get(PATH).status_code for _ in range(2)] == [200, 429]
+
+
+def test_a_restart_does_not_give_the_days_calls_again(line, monkeypatch, fresh):
+    client, _, _ = line
+    _calls(monkeypatch, 1)
+    assert client.get(PATH).status_code == 200
+    again = Store(main.S.db_path)   # what a new server finds
+    monkeypatch.setattr(limits, "store", again)
+    sp.recent.clear()
+    assert client.get(PATH).status_code == 429
+    again.close()
+
+
+def test_one_person_cannot_keep_asking_for_calls(line, monkeypatch):
+    client, _, reply = line
+    monkeypatch.setattr(sp, "S", replace(sp.S, per_minute=2))
+    client.cookies.set("arzi", "a" * 43)
+    reply["down"] = True
+    assert [client.get(PATH).status_code for _ in range(3)] == [502, 502, 429]

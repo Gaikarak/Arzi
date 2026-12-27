@@ -92,7 +92,10 @@ export const clockTime = (iso, lang) => day(iso, {weekday: 'long', day: 'numeric
 const SAY = {empty: 'e_empty', big: 'e_big', not_a_photo: 'e_big', no_key: 'e_key', slow: 'e_slow', budget: 'e_budget', no_time: 'e_time', unread: 'e_unread', offline: 'e_net', link_gone: 'tk_gone', video_long: 'v_long', video_bad: 'v_bad', video_limit: 'v_limit'};
 export class Fail extends Error { constructor(code) { super(code); this.code = code; } get words() { return t(SAY[this.code] ?? 'e_failed'); } }
 
+const MOST = {'/api/video': 80, other: 10};                                   // MB; the server refuses more, but a phone would first have to send it all
 async function send(path, options) {
+  const files = options.body instanceof FormData ? [...options.body.values()].filter(v => v instanceof Blob) : [];
+  if (files.reduce((n, f) => n + f.size, 0) > (MOST[path] ?? MOST.other) * 1048576) throw new Fail('big');
   let r;
   try { r = await fetch(path, options); } catch { throw new Fail('offline'); }
   if (r.ok) return r;

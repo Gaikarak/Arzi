@@ -186,12 +186,12 @@ All are in `.env`, and only the key is needed.
 |---|---|---|
 | `SARVAM_API_KEY` | Your Sarvam key. It stays on the server | offline mode |
 | `ARZI_AGENT_ID` | The agent that searches government websites. `python -m tools.agent` makes it and prints this line | no search |
-| `ARZI_FINDS_PER_DAY` | How often the agent may search each day | 40 |
+| `ARZI_FINDS_PER_DAY` | How often the agent may search each day. All days here are India's | 40 |
 | `ARZI_CALLS_PER_DAY` | How many Sahayak Line calls may start each day (a call costs ₹3.50 a minute) | 8 |
 | `ARZI_DUBS_PER_DAY` | How many videos may get a new voice each day, for everyone together. 0 hides the screen | 4 |
 | `ARZI_DUB_MINUTES` | Minutes of video in any 90 days. Keep it under the free minutes of your Sarvam account: longer use is paid and is not part of the daily limit below | 15 |
 | `ARZI_DAILY_RUPEES` | Sarvam spending stops here each day | 250 |
-| `ARZI_PER_MINUTE` | Costly requests allowed from one address each minute | 40 |
+| `ARZI_PER_MINUTE` | Costly requests one person may make each minute. Everyone on one network together may make six times as many | 40 |
 | `ARZI_KEEP_DAYS` | Paperwork is deleted after this many days without use | 90 |
 | `ARZI_DB` | Where paperwork is saved | `data/arzi.db` |
 | `SAMVAAD_ORG_ID`, `SAMVAAD_WORKSPACE_ID`, `SAMVAAD_APP_ID` | Switch on the Sahayak Line | the line stays hidden |
