@@ -29,7 +29,7 @@ function draw() {
   box.replaceChildren(
     h('header', {}, h('a.back2', {href: `#/work/${id}/letter`, 'aria-label': t('back')}, icon('back')), h('h1', {}, t('counter')),
       h('label', {}, h('span', {}, t('ct_lang')), h('select', {onchange: e => { theirs = e.target.value; talk = []; draw(); load(); }}, ...S.setup.langs.map(l => h('option', {value: l.code, selected: l.code === theirs}, l.native)))),
-      button('btn turn', 'turn', t('ct_turn'), () => { turned = !turned; box.classList.toggle('turned', turned); }), button('btn sun', 'check', t('ct_finish'), finish)),
+      button('btn turn', 'turn', t('ct_turn'), () => { turned = !turned; box.classList.toggle('turned', turned); }, {'aria-label': t('ct_turn')}), button('btn sun', 'check', t('ct_finish'), finish)),
     h('div.side.desk', tongue(theirs), h('div.said1', {}, talk.length ? lines('desk') : h('p.first', {}, their('ct_officer'))), mic('desk')),
     h('div.side.me', tongue(c.lang), h('div.said1', {}, talk.length ? lines('me') : h('p.first', {}, t('ct_intro'))),
       h('div.quick', {role: 'group', 'aria-label': t('ct_say')}, h('small', {}, t('ct_say')), h('div', {}, ...ready.map(p => h('button', {type: 'button', onclick: () => tell(p)}, p.mine)))),

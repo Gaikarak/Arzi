@@ -493,3 +493,27 @@ def test_a_line_can_be_changed_in_a_browser_without_plain_text_editing(site, onl
     page.keyboard.type(" Thank you")
     page.keyboard.press("Enter")
     expect(line).to_contain_text("Thank you")
+
+
+@pytest.mark.parametrize("lang", ["ta-IN", "ml-IN", "kn-IN", "te-IN"])
+def test_long_words_fit_a_small_phone(browser, site, lang):
+    page = browser.new_page(viewport={"width": 360, "height": 740}, reduced_motion="reduce")
+    page.route("https://fonts.googleapis.com/**", lambda r: r.fulfill(body="", content_type="text/css"))
+    page.add_init_script(f"localStorage.setItem('arzi-lang', '{lang}'); localStorage.setItem('arzi-picked', '1')")
+    cut = "[...document.querySelectorAll('.today .btn, .shows button')].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth).map(b => b.innerText)"
+    broken = """[...document.querySelectorAll('.today .btn span, .shows b')].flatMap(e => [...(e.firstChild?.data ?? '').matchAll(/\\S+/g)].filter(m => {
+        const r = document.createRange(); r.setStart(e.firstChild, m.index); r.setEnd(e.firstChild, m.index + m[0].length); return new Set([...r.getClientRects()].map(x => Math.round(x.top / 8))).size > 1; }).map(m => m[0]))"""
+    page.goto(site)
+    page.locator(".other .quiet").last.click()
+    page.wait_for_selector(".shows button")
+    assert page.evaluate(cut) == [] and page.evaluate(broken) == []
+    made = page.evaluate(f"fetch('/api/examples/notice?lang={lang}', {{method: 'POST'}}).then(r => r.json()).then(c => c.id)")
+    page.goto(f"{site}/#/work/{made}/letter")
+    page.reload()
+    page.wait_for_selector(".today .btn")
+    assert page.evaluate(cut) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate(broken) == [], "a word is cut in two"
+    letter = page.evaluate(f"fetch('/api/examples/ex1?lang={lang}', {{method: 'POST'}}).then(r => r.json()).then(c => c.id)")
+    page.goto(f"{site}/#/work/{letter}/counter")
+    assert page.locator(".counter .turn").get_attribute("aria-label")
+    page.close()
