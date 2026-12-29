@@ -32,7 +32,7 @@ async function* parts(path, form) {
 // on.lost: it could not be sent or done. Calling request again with the same fields.key does not do or pay for anything twice.
 export async function request(path, fields, on = {}) {
   const form = new FormData(); let id = fields.case || null, said = false, lost = false; fields = {...fields, key: fields.key ?? newKey()};
-  for (const [k, v] of Object.entries({lang: S.picked || fields.case ? S.lang : 'auto', state: S.place, office: fields.case ? '' : S.office, who: fields.case ? '' : S.who, ...fields})) if (Array.isArray(v)) form.set(k, ...v); else if (v) form.set(k, v);
+  for (const [k, v] of Object.entries({lang: S.picked || fields.case ? S.lang : 'auto', state: S.place, office: fields.case ? '' : S.office, who: fields.case ? '' : S.who, ...fields})) if (Array.isArray(v)) { if (v[0]) form.set(k, ...v); } else if (v) form.set(k, v);
   if (id) put({id, busy: {letter: true}}, 'busy');
   try {
     for await (const e of parts(path, form)) {

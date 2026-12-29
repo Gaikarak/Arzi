@@ -385,3 +385,111 @@ def test_the_letter_can_be_asked_for_in_another_language_than_the_states(site, o
 def test_without_a_key_typing_is_offered_once(site, page, width):
     expect(page.locator(".hero .mic")).to_contain_text("Type instead")
     assert page.locator(".hero").get_by_text("Type instead").locator("visible=true").count() == 1
+
+
+# quick hands and slow answers ---------------------------------------------------------------------------------
+
+SLOW_MIC = """{ const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.mics = [];
+  navigator.mediaDevices.getUserMedia = async x => { if (window.hold) await new Promise(ok => { (window.waiting ??= []).push(ok); }); const m = await real(x); mics.push(m); return m; };
+  window.allow = () => { window.hold = false; (window.waiting ?? []).splice(0).forEach(ok => ok()); }; }"""
+
+
+def until(page, js, seconds=3):
+    """The page's own rules do not let Playwright's wait_for_function run."""
+    end = time.monotonic() + seconds
+    while not page.evaluate(js):
+        assert time.monotonic() < end, js
+        page.wait_for_timeout(50)
+
+
+OPEN_MICS = "mics.flatMap(m => m.getTracks()).filter(x => x.readyState === 'live').length"
+
+
+@WIDTHS
+def test_a_second_blank_can_be_typed_while_the_first_is_being_saved(site, online, page, width, monkeypatch):
+    write(page)
+    quick = main.sc.translate
+    monkeypatch.setattr(main.sc, "translate", lambda *a, **k: time.sleep(.8) or quick(*a, **k))
+    line = page.locator(".page").first.locator("[data-id=me]")
+    line.locator(".blank").first.click()
+    page.keyboard.type("Sunita Patil")
+    line.locator(".blank").first.click()   # the address, at once
+    page.keyboard.type("Vadgaon", delay=250)
+    page.keyboard.type(" village")
+    page.keyboard.press("Enter")
+    expect(line.locator(".blank, .fill")).to_have_count(0)
+    assert "Sunita Patil" in line.inner_text() and "Vadgaon village" in line.inner_text()
+
+
+@WIDTHS
+def test_closing_the_question_when_turns_the_microphone_off(site, online, page, width):
+    page.evaluate(SLOW_MIC)
+    write(page)
+    page.locator(".today .btn.line").nth(1).click()
+    page.locator("dialog .btn.sun").click()
+    expect(page.locator("dialog .btn.sun span")).to_have_text("Listening")
+    assert page.evaluate(OPEN_MICS) == 1
+    page.locator("dialog .x").click()
+    until(page, f"{OPEN_MICS} === 0")
+
+
+@WIDTHS
+@pytest.mark.parametrize("key", [".bar .mic", ".empty .btn", "counter"])
+def test_leaving_before_the_microphone_is_allowed_leaves_it_off(site, online, page, width, key):
+    page.evaluate(SLOW_MIC)
+    write(page)
+    if key == "counter":
+        page.locator(".head a[href$=counter]").click()
+        key = ".side.me .talkkey"
+    page.evaluate("window.hold = true")
+    page.locator(key).click()
+    until(page, "window.waiting?.length === 1")
+    page.evaluate("location.hash = '#/work'")
+    page.wait_for_selector(".shelf")
+    page.evaluate("allow()")
+    until(page, "mics.length === 1")
+    page.wait_for_timeout(400)
+    assert page.evaluate(OPEN_MICS) == 0
+
+
+@WIDTHS
+def test_two_quick_taps_open_one_microphone(site, online, page, width):
+    page.evaluate(SLOW_MIC)
+    write(page)
+    page.evaluate("window.hold = true")
+    page.locator(".empty .btn").click()
+    page.locator(".empty .btn").click()
+    page.evaluate("allow()")
+    page.wait_for_selector(".empty.hearing")
+    page.wait_for_timeout(300)
+    assert page.evaluate(OPEN_MICS) == 1
+
+
+@WIDTHS
+def test_a_microphone_that_stops_by_itself_still_sends_what_was_heard(site, online, page, width):
+    page.evaluate(SLOW_MIC)
+    write(page)
+    page.locator(".bar .mic").click()
+    page.wait_for_selector(".bar.hearing")
+    page.wait_for_timeout(900)
+    page.evaluate("mics.forEach(m => m.getTracks().forEach(x => x.stop()))")   # a phone call, or a headset pulled out
+    page.wait_for_timeout(300)
+    with page.expect_request("**/api/ask") as sent:
+        page.locator(".bar .mic").click()
+    assert b'name="audio"' in sent.value.post_data_buffer
+    page.wait_for_selector(".sheet .bar:not(.busy)")
+
+
+@WIDTHS
+def test_a_line_can_be_changed_in_a_browser_without_plain_text_editing(site, online, page, width):
+    page.evaluate("""{ const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'contentEditable');
+        Object.defineProperty(HTMLElement.prototype, 'contentEditable', {...d, set(v) { if (v === 'plaintext-only') throw new DOMException('no', 'SyntaxError'); d.set.call(this, v); }}); }""")
+    write(page)
+    line = page.locator(".page").first.locator("[data-id=r1]")
+    line.click(position={"x": 6, "y": 8})
+    if width < 1080:
+        line.click(position={"x": 6, "y": 8})
+    page.wait_for_selector(".tools")
+    page.keyboard.type(" Thank you")
+    page.keyboard.press("Enter")
+    expect(line).to_contain_text("Thank you")

@@ -9,6 +9,7 @@ export class Ear {
 
   async open(lang) {
     this.mic = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+    if (this.over) return this.off();                                          // they left while the browser was still asking
     const kind = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(k => window.MediaRecorder?.isTypeSupported(k));
     this.rec = new MediaRecorder(this.mic, kind ? {mimeType: kind, audioBitsPerSecond: 32000} : {}); this.parts = []; this.rec.ondataavailable = e => e.data.size && this.parts.push(e.data); this.rec.start(500);
     if (lang !== 'auto' && this.wantsLive) this.live(lang);
@@ -37,7 +38,7 @@ export class Ear {
   }
   async close() {                                                              // {text} or {blob, name}
     this.ending = true;
-    const blob = new Promise(done => { if (this.rec.state === 'inactive') return done(null); this.rec.onstop = () => done(new Blob(this.parts, {type: this.rec.mimeType})); this.rec.stop(); });
+    const blob = new Promise(done => { if (this.rec.state === 'inactive') return done(this.parts.length ? new Blob(this.parts, {type: this.rec.mimeType}) : null); this.rec.onstop = () => done(new Blob(this.parts, {type: this.rec.mimeType})); this.rec.stop(); });
     let text = '';
     if (this.ws) {
       const words = new Promise(done => { this.final = done; setTimeout(() => done(''), 1800); });

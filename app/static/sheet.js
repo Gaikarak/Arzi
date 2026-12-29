@@ -7,26 +7,30 @@ import {whose} from '/static/people.js';
 import {papers} from '/static/scan.js';
 
 const BLANK = /\[\[([^\]]*)\]\]/g, wide = matchMedia('(min-width: 1080px)');
-let box, id, go, active = null, reading = 0, ear = null, side = 0, fresh = [];
+let box, id, go, active = null, reading = 0, ear = null, opening = null, side = 0, fresh = [], stale = false, saving = Promise.resolve();
 
 export function sheet(caseId, open) {
   [id, go, active, side, fresh] = [caseId, open, null, 0, []]; box = h('section.sheet');
   draw(); if (!cases.get(id)?.letter && !cases.get(id)?.busy?.letter) fetchCase(id).then(() => watch(caseId)).catch(e => { oops(e); go.list(); });
   return box;
 }
-export function leave() { quiet(); ear?.off(); ear = null; }
+export function leave() { quiet(); ear?.off(); opening?.off(); ear = opening = null; }
+async function hears(m, lang) {                                                // one microphone at a time, and none after the person has left
+  if (opening) return false; opening = m;
+  try { await m.open(lang); return !m.over; } catch { m.off(); toast(t('e_mic'), true); return false; } finally { if (opening === m) opening = null; }
+}
 const C = () => cases.get(id), mine = () => C().letter?.copies.length - 1;
 
 addEventListener('case', e => {
   if (!box?.isConnected || e.detail.id !== id) return; const k = e.detail.kind;
-  if ($('.line[contenteditable]', box) && k === 'all') return;
+  if ($('.line[contenteditable], .fill:not(.kept)', box) && k === 'all') { stale = true; return; }   // drawn when they have finished typing
   draw();
 });
 addEventListener('resize', () => box?.isConnected && ribbon());
 
 function draw() {
   const c = C(); if (!c) return box.replaceChildren(h('div.waiting', {}, h('p', {}, t('wait'))));
-  const spot = $('.sheet .bar input', box)?.value; font(c.lang); font(c.office_lang);
+  stale = false; const spot = $('.sheet .bar input', box)?.value; font(c.lang); font(c.office_lang);
   box.replaceChildren(...[head(c), c.sample && h('p.sampled', {}, t('ex_note')), h('div.bench', {}, h('aside', {}, ...today(c)), h('div.main', {}, c.notice && notice(c), (c.letter || writing(c)) ? pair(c) : c.missing && unwritten(c), c.letter && empty(c), c.letter && bar(c), papers(c), how(c)))].filter(Boolean));
   if (spot) $('.bar input', box).value = spot;
   requestAnimationFrame(ribbon);
@@ -79,13 +83,13 @@ export function submitted(c, given = '', on = '') {                            /
   }).then(async v => { if (!v) return; try { await act(c.id, '/submitted', v); go.clock(c.id); } catch (e) { oops(e); } });
 }
 function plan(c, i) {
-  ask(end => {
-    const at = h('input', {type: 'datetime-local', 'aria-label': t('when')}), say = h('input', {type: 'text', placeholder: t('when_hint'), 'aria-label': t('when_hint')}); let talk = null;
+  let talk = null; ask(end => {
+    const at = h('input', {type: 'datetime-local', 'aria-label': t('when')}), say = h('input', {type: 'text', placeholder: t('when_hint'), 'aria-label': t('when_hint')});
     const set = async more => { const f = new FormData(); f.set('step', i); for (const [k, v] of Object.entries(more)) Array.isArray(v) ? f.set(k, ...v) : f.set(k, v); try { end(await act(id, '/plan', f)); } catch (e) { oops(e); } };
     const mic = S.setup.online && button('btn sun', 'mic', t('press'), async e => { const b = e.currentTarget, w = $('span', b); if (talk) { const m = talk; talk = null; w.textContent = t('wait'); const got = await m.close(); await set(got.text ? {text: got.text} : {audio: [got.blob, got.name]}); w.textContent = t('press'); return; }
-      const m = new Ear({words: x => { say.value = x; }, quiet: () => talk && b.click()}); try { await m.open(c.lang); talk = m; w.textContent = t('listening'); } catch { m.off(); toast(t('e_mic'), true); } });
+      const m = new Ear({words: x => { say.value = x; }, quiet: () => talk && b.click()}); if (await hears(m, c.lang)) { talk = m; w.textContent = t('listening'); } });
     return h('form', {onsubmit: e => { e.preventDefault(); if (at.value) set({at: at.value}); else if (say.value.trim()) set({text: say.value.trim()}); }}, h('h2', {}, t('when')), h('p', {}, c.steps[i].do), mic, h('label.field', {}, S.setup.online ? say : null), h('label.field', {}, at), h('button.btn.strong', {type: 'submit'}, t('save')));
-  }).then(done => { if (!done) return; const x = done.steps[i]; toast(clockTime(x.at)); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); ask(() => h('div', {}, h('h2', {}, clockTime(x.at)), h('p', {}, x.do), h('a.btn.strong', {href: `/api/cases/${id}/reminder.ics`, download: 'arzi-reminder.ics'}, icon('calendar'), h('span', {}, t('calendar'))))); });
+  }).then(done => { talk?.off(); opening?.off(); talk = null; if (!done) return; const x = done.steps[i]; toast(clockTime(x.at)); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); ask(() => h('div', {}, h('h2', {}, clockTime(x.at)), h('p', {}, x.do), h('a.btn.strong', {href: `/api/cases/${id}/reminder.ics`, download: 'arzi-reminder.ics'}, icon('calendar'), h('span', {}, t('calendar'))))); });
 }
 
 // the two copies --------------------------------------------------------------------------------------------------
@@ -107,7 +111,7 @@ function ink(text, n, lid) {
   for (const m of text.matchAll(BLANK)) { const which = k++; out.push(text.slice(at, m.index), h('button.blank', {type: 'button', onclick: e => { e.stopPropagation(); fill(e.currentTarget, n, lid, which); }}, m[1])); at = m.index + m[0].length; }
   return [...out, text.slice(at)];
 }
-const textOf = (n, lid) => { const x = C().letter.copies[n]; return lid === 'to' ? x.to : lid === 'subject' ? x.subject : x.lines.find(l => l.id === lid)?.text ?? ''; };
+const textOf = (n, lid, c = C()) => { const x = c.letter.copies[n]; return lid === 'to' ? x.to : lid === 'subject' ? x.subject : x.lines.find(l => l.id === lid)?.text ?? ''; };
 
 function link(lid) { if (reading || $('.line[contenteditable]', box)) return; active = lid; ribbon(); }
 function ribbon() {
@@ -124,22 +128,28 @@ function tap(e, n, lid) {
   const o = C().letter.copies[1 - n]; if (o) p.after(h('div.twin', tongue(o.lang), words(textOf(1 - n, lid))));
 }
 function edit(p, n, lid) {
-  quiet(); active = lid; ribbon(); const old = textOf(n, lid); p.contentEditable = 'plaintext-only'; if (p.contentEditable !== 'plaintext-only') p.contentEditable = 'true';
+  quiet(); active = lid; ribbon(); const old = textOf(n, lid); try { p.contentEditable = 'plaintext-only'; } catch { p.contentEditable = 'true'; }
   p.textContent = old; p.focus(); getSelection().selectAllChildren(p); getSelection().collapseToEnd(); let over = false;
   const end = async keep => {
     if (over) return; over = true; tools.remove(); const text = p.innerText.replace(/\s+/g, ' ').trim(); p.removeAttribute('contenteditable'); p.replaceChildren(h('span.ink', {}, ...ink(keep && text ? text : old, n, lid)));
-    if (keep && text && text !== old) await change(n, lid, text); else ribbon();
+    if (keep && text && text !== old) await change(n, lid, () => text); else if (stale) draw(); else ribbon();
   };
   const voice = langOf(C().letter.copies[n].lang).voice, tools = h('div.tools', {onpointerdown: e => e.preventDefault()}, button('btn strong', 'check', t('save'), () => end(true)), button('btn', '', t('cancel'), () => end(false)), voice && button('btn', 'speaker', t('listen'), () => play(`/api/cases/${id}/copies/${n}/say?line=${lid}`).catch(oops)));
   p.after(tools); p.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') end(false); }; p.onblur = () => setTimeout(() => { if (!tools.contains(document.activeElement)) end(true); }, 120);
 }
 function fill(b, n, lid, which) {
+  const name = b.textContent, after = [...textOf(n, lid).matchAll(BLANK)].slice(which + 1).filter(m => m[1] === name).length;   // the one before it may be gone by the time this is saved
   const i = h('input.fill', {type: 'text', placeholder: b.textContent, 'aria-label': b.textContent, size: Math.max(12, b.textContent.length + 2), onclick: e => e.stopPropagation()}); b.replaceWith(i); i.focus(); let over = false;
-  const end = async keep => { if (over) return; over = true; const v = i.value.trim(); if (!keep || !v) return i.replaceWith(b); let k = 0; await change(n, lid, textOf(n, lid).replace(BLANK, m => (k++ === which ? v : m))); };
+  const end = async keep => { if (over) return; over = true; const v = i.value.trim(); if (!keep || !v) return stale ? draw() : i.replaceWith(b); i.classList.add('kept'); i.readOnly = true;
+    await change(n, lid, now => { const m = [...now.matchAll(BLANK)].filter(x => x[1] === name).at(-1 - after); return m ? now.slice(0, m.index) + v + now.slice(m.index + m[0].length) : now; }); };
   i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') end(false); }; i.onblur = () => end(true);
 }
-async function change(n, line, text) {
-  $$(`.line[data-id="${line}"]`, box).forEach(x => x.classList.add('moving')); try { await act(id, '/line', {copy: n, line, text}); active = line; ribbon(); } catch (e) { oops(e); draw(); }
+function change(n, line, make) {                                               // one after the other, each on what the last one left, so nothing typed is lost
+  const of = id; $$(`.line[data-id="${line}"]`, box).forEach(x => x.classList.add('moving'));
+  return saving = saving.then(async () => {
+    try { await act(of, '/line', {copy: n, line, text: make(textOf(n, line, cases.get(of)))}); if (of === id) { active = line; ribbon(); } }
+    catch (e) { oops(e); if (of === id) { if ($('.fill:not(.kept)', box)) stale = true; else draw(); } }
+  });
 }
 async function office(lang) { $('.pair', box).classList.add('moving'); try { await act(id, '/office', {lang}); } catch (e) { oops(e); draw(); } }
 
@@ -168,7 +178,7 @@ function empty(c) {
       return;
     }
     quiet(); const m = new Ear({live: false, longest: 28, level: v => card.style.setProperty('--v', Math.min(1, v * 7).toFixed(2)), quiet: () => ear === m && b.click()});
-    try { await m.open(S.lang); ear = m; card.classList.add('hearing'); w.textContent = t('listening'); } catch { m.off(); toast(t('e_mic'), true); }
+    if (await hears(m, S.lang)) { ear = m; card.classList.add('hearing'); w.textContent = t('listening'); }
   }), card = h('section.empty', {}, h('div', {}, h('h3', {}, t('blanks')), h('ul', tongue(x.lang), ...left.map(s => h('li', {}, s))), h('p', {}, t('fill_any'))), b);
   return card;
 }
@@ -182,7 +192,7 @@ function bar(c) {
     S.setup.online && h('button.mic', {type: 'button', 'aria-label': t('press'), onclick: async () => {
       if (ear) { const m = ear; ear = null; b.classList.remove('hearing'); b.classList.add('busy'); const got = await m.close(); text.value = got.text ?? ''; return tell(got.text ? {text: got.text} : {audio: [got.blob, got.name]}); }
       quiet(); const m = new Ear({level: v => bars.forEach((x, k) => { x.style.transform = `scaleY(${.12 + Math.min(1, v * 7) * Math.abs(Math.sin(k * 1.7 + performance.now() / 160))})`; }), words: x => { text.value = x; }, quiet: () => ear && $('.mic', b).click()});
-      try { await m.open(S.lang); ear = m; b.classList.add('hearing'); text.value = ''; } catch { m.off(); toast(t('e_mic'), true); text.focus(); }
+      if (await hears(m, S.lang)) { ear = m; b.classList.add('hearing'); text.value = ''; } else if (!opening) text.focus();
     }}, icon('mic')), text, h('span.bars', {'aria-hidden': 'true'}, ...bars), h('em', {}, icon('shield'), t('no_ids')), h('button.go', {type: 'submit', 'aria-label': t('send')}, icon('check')));
   if (c.busy?.letter) b.classList.add('busy'); return b;
 }
@@ -195,7 +205,7 @@ function notice(c) {
     h('div', tongue(c.lang), h('h2', {}, t(n.kind && n.kind !== 'notice' ? 'n_paper' : 'n_title')), h('dl', {}, fact('n_from', n.from_mine || n.from), fact('n_about', n.about_mine || n.about), n.kind !== 'form' && h('div.by', {}, h('dt', {}, t('n_by')), h('dd', {}, n.deadline ? [h('b', {}, day(n.deadline)), h('span', {}, t('n_left', {n: n.left})), n.counted && h('small', {}, t('n_counted'))] : t('n_none')))),
       !c.letter && c.choices && h('div.choices', {}, h('p', {}, c.choices.ask), ...c.choices.items.map(x => h('button', {type: 'button', onclick: () => reply({text: x})}, x)), S.setup.online && button('btn sun', 'mic', t('press'), async e => {
         const w = $('span', e.currentTarget); if (ear) { const m = ear; ear = null; w.textContent = t('wait'); const got = await m.close(); return reply(got.text ? {text: got.text} : {audio: [got.blob, got.name]}); }
-        const m = new Ear({quiet: () => ear && w.parentElement.click(), words: x => { w.textContent = x; }}); try { await m.open(S.lang); ear = m; w.textContent = t('listening'); } catch { m.off(); toast(t('e_mic'), true); } }))));
+        const m = new Ear({quiet: () => ear && w.parentElement.click(), words: x => { w.textContent = x; }}); if (await hears(m, S.lang)) { ear = m; w.textContent = t('listening'); } }))));
 }
 
 async function reply(words) {                                                   // the answer to a notice is written, and the page moves to it
