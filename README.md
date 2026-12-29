@@ -10,13 +10,17 @@ A pension that stopped. A name missing from the ration card. A complaint nobody 
 
 With Arzi (the word means "application") you say what is wrong, in any of 22 Indian languages or English. It gives you one small step for today, writes the application in the language the office works in, and shows you every line in your own language before you sign. Then it counts the office's days, and writes the next letter if the office doesn't answer.
 
+**Or just call.** On the **Sahayak Line** a person talks to a live voice agent, as on the phone. It answers from the same official facts, asks what is missing, and when the call ends their own words become the letter. Nobody has to read a screen, fill a form or type.
+
 Built for the Sarvam Year-End Hackathon, track **Stop Procrastinating**.
 
 https://github.com/user-attachments/assets/fcf0f3ac-f224-4fc9-bbdf-2f2b3bafe1bb
 
 **The demo video** (4 minutes, with sound and captions). The first part is one real take of the running app, with live Sarvam calls. The second part shows the helper's screens with the app's ready-made examples, and says so.
 
-[Try it in one minute](#try-it-in-one-minute) · [The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [Limits](#limits)
+**The newest film** (5½ minutes) adds the live voice call, the choice of two languages and a video given a Hindi voice: [app/static/demo.mp4](app/static/demo.mp4). The call and the voice are real results from 26 December, shown again, and the captions say so.
+
+[Try it in one minute](#try-it-in-one-minute) · [The main job](#the-main-job) · [How to use it](#how-to-use-it) · [What it can do](#what-it-can-do) · [Sarvam products](#sarvam-products-used) · [How it works](#how-it-works) · [Results](#how-well-it-works) · [Run it](#run-it) · [Code](#where-things-are) · [As a public service](#from-here-to-a-public-service) · [Limits](#limits)
 
 ## Try it in one minute
 
@@ -57,6 +61,12 @@ It is for anyone who has to deal with an office in a language that isn't their o
 **To look around without a key or any cost:** press *Open an example* on the first screen, or open *My paperwork* and press *Show an example day*.
 
 ## What it can do
+
+**On a call: the Sahayak Line**
+- **A live conversation.** Open **Call Arzi**, press the button and talk. The agent, built on Sarvam's Samvaad, listens, asks one thing at a time and answers aloud. Both sides also appear as text.
+- **The call becomes the letter.** In a real test call on 26 December, with a synthetic caller, a complaint told in Hindi became a letter in Tamil for the Chennai Corporation, with the Hindi copy beside it, 5 seconds after the call.
+- **Safe by design.** The agent is told never to ask for ID numbers or an OTP, and long numbers are hidden in the text. A forgotten call ends by itself after 10 minutes.
+- **Today it runs in the browser**, on a phone or a laptop. A phone number that any basic phone can dial is the next step, not something it has now.
 
 **The letter**
 - **Two linked copies.** The office's copy and yours sit side by side, line by line. Change either one, by voice or by typing, and both change.
@@ -300,6 +310,21 @@ The page talks to the server at `/api/ask` (say or type a request), `/api/notice
 - Sarvam hears your voice and reads your photo as they are. This holds for an identity paper photographed by mistake too: it is looked at once to see what it is, and nothing from it is saved. ID numbers are taken out of the words that come back, before those are saved or sent to a language model.
 - Photos of papers, receipts and replies, sound, and what is said at the counter are not kept. Scans never leave the device.
 - Paperwork is deleted after 90 days without use, or at once with *Delete everything*.
+
+## From here to a public service
+
+Arzi works today and anyone with the link can use it. It has no government partnership yet. This is what we would do to run it as a public service:
+
+| Step | What it takes | How we would know it works |
+|---|---|---|
+| **1. Pilot** | One Common Service Centre or ward office, two languages, one trained helper | Letters finished, days saved, letters sent back by the office |
+| **2. A number to dial** | The Sahayak Line on a phone number, for people without a smartphone | Calls that end in a letter |
+| **3. State by state** | Officers check each state's steps, time limits and formats, and native speakers check the wording. A service is one entry with its sources in `kb/services.json`, so a new state means checked facts, not a new app | Every step has an official source and a date on which it was checked |
+| **4. Many people at once** | A shared database such as PostgreSQL in place of the one SQLite file, several servers, and a larger Sarvam quota: today the quota sets the pace, not the server | The load test above, with thousands instead of 50 |
+| **5. Trust** | An independent security review, a review under the Digital Personal Data Protection Act, 2023, and an accessibility check | Published results |
+| **6. A direct link** | With permission, official grievance portals, so that a letter can be sent and followed from one place. The person still checks and sends it | Answers received within the office's own time limit |
+
+What is already in place for that: every letter's sentences are checked against the person's words, ID numbers are removed before a language model sees them, scans stay on the device, paperwork deletes itself, spending has a daily limit, and every push is tested.
 
 ## Limits
 

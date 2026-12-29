@@ -1,4 +1,4 @@
-"""Step 3: put the take, its captions and every sound together, with a title, the laptop app and the end card."""
+"""Step 3: put the films, their captions and every sound together, with a title, the laptop app and the end card."""
 from __future__ import annotations
 
 import html
@@ -18,7 +18,7 @@ CSS = """*{margin:0;box-sizing:border-box}body{width:1920px;height:1080px;font-f
 
 def end_card(cfg: dict) -> str:
     return (f"<div class=logo><img src='{(STATIC / 'logo.svg').as_uri()}'>Arzi</div><h1>{html.escape(cfg['promise'])}</h1><p class=made>{html.escape(cfg['credit'])}</p>"
-            f"<p class=small>Built on Sarvam AI: Saaras, Sarvam 105B, Prism, Translate, Bulbul and Document AI<br>{html.escape(cfg['code'])}</p>")
+            f"<p class=small>Built on Sarvam AI: Saaras, Sarvam 105B, Prism, Translate, Bulbul, Dictate, Document AI, Token Factory, Managed Agents, Samvaad and Content Studio<br>{html.escape(cfg['code'])}</p>")
 
 
 def captions(marks: list, start: float, end: float) -> list[tuple[str, float]]:
@@ -53,7 +53,7 @@ def main() -> None:
     words, logo = {x["id"]: x["text"] for x in cfg["scenes"]}, f"<img src='{(STATIC / 'logo.svg').as_uri()}'>"
     cap = lambda text: f"<div class=cap>{logo}<p>{html.escape(text)}</p></div>"
     films = {}                                                             # the live take, then the screens filmed from the examples
-    for name in ("take", "more"):
+    for name in ("take", "call", "more", "new"):
         if (RAW / name).is_dir():
             film = json.loads((WORK / f"{name}.json").read_text(encoding="utf-8"))
             films[name] = {**film, "start": film["shots"][0], "caps": captions(film["captions"], film["shots"][0], film["end"])}
@@ -90,7 +90,9 @@ def main() -> None:
              "-filter_complex", "[0:v]fps=30,setsar=1[a];[1:v]fps=30,scale=in_range=pc:out_range=tv,format=yuv420p,setsar=1[b];[a][b]overlay=160:20:eof_action=repeat[v]", "-map", "[v]", "-map", "2:a", "-t", f"{long:.3f}", *out, str(WORK / f"{name}.mp4")])
         parts.append(f"{name}.mp4")
     join("take")
+    join("call")
     join("more")
+    join("new")
     if laptop:
         secs = wav_seconds(AUDIO / "n11.wav") + 1.0
         rows = listed("laps", [(f"{cards}/lap{i}.png", secs / len(laptop)) for i in range(len(laptop))])

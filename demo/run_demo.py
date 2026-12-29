@@ -7,7 +7,7 @@ import sys
 
 from common import DEMO, OUT, WORK
 
-for step in ("make_audio.py", "record.py", "record_more.py", "stitch.py"):
+for step in ("make_audio.py", "record.py", "record_more.py", "record_new.py", "stitch.py"):
     print(f"\n== {step} ==")
     r = subprocess.run([sys.executable, str(DEMO / step)])
     if r.returncode != 0:
